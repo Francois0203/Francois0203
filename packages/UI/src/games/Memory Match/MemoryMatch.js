@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useTheme } from '../../../../packages/UI/src/hooks/useTheme';
+import { useTheme } from '../../hooks/useTheme';
 
 /* Styling */
 import styles from './MemoryMatch.module.css';
