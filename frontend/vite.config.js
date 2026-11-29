@@ -56,7 +56,8 @@ const seoPages = () => ({
   apply: 'build',
   enforce: 'post',
   generateBundle(_, bundle) {
-    const shell = bundle['index.html'].source
+    // LF everywhere, so a Windows checkout builds the same bytes (and script hash) as CI.
+    const shell = bundle['index.html'].source.replace(/\r\n/g, '\n')
     checkInlineScripts(shell)
     const stripped = shell
       .replace(/\s*<title>[\s\S]*?<\/title>/, '')
