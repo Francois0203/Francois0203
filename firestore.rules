@@ -13,17 +13,23 @@ service cloud.firestore {
            ];
     }
 
+    // Public lists must ask for a limit, so a bot cannot read a whole collection per request.
+    // Keep in sync with PUBLIC_LIST_LIMIT in frontend/src/firebase/index.js.
+    function canList() {
+      return request.query.limit <= 200 || isAdmin();
+    }
+
     // Public, read-only portfolio content, writable only by an admin.
-    match /portfolio/{doc}      { allow read: if true; allow write: if isAdmin(); }
-    match /experience/{doc}     { allow read: if true; allow write: if isAdmin(); }
-    match /education/{doc}      { allow read: if true; allow write: if isAdmin(); }
-    match /certifications/{doc} { allow read: if true; allow write: if isAdmin(); }
-    match /projects/{doc}       { allow read: if true; allow write: if isAdmin(); }
-    match /githubProjects/{doc} { allow read: if true; allow write: if isAdmin(); }
+    match /portfolio/{doc}      { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
+    match /experience/{doc}     { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
+    match /education/{doc}      { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
+    match /certifications/{doc} { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
+    match /projects/{doc}       { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
+    match /githubProjects/{doc} { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
     // Client sites, synced from the FM-Web-Studio org by syncStudioSites.mjs.
-    match /studioSites/{doc}    { allow read: if true; allow write: if isAdmin(); }
+    match /studioSites/{doc}    { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
     // Photo gallery; the image files live in Storage under photos/.
-    match /photos/{doc}         { allow read: if true; allow write: if isAdmin(); }
+    match /photos/{doc}         { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
 
     // Letters arrive only through the sendMessage function, which checks for spam first.
     // The admin may read and delete them. Rate limit records are server only.

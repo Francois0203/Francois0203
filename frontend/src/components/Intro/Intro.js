@@ -96,7 +96,7 @@ const Intro = () => {
         <div ref={lensRef} className={styles.lens}>
           <span className={styles.rim} />
           <span className={styles.disc} />
-          <img className={styles.logo} src="/logo-mark.png" alt="" width="412" height="343" />
+          <img className={styles.logo} src="/logo-mark.webp" alt="" width="412" height="343" />
           <span className={styles.pulse} />
         </div>
 

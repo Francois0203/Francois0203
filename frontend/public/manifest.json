@@ -1,9 +1,12 @@
 {
   "short_name": "Francois Meiring",
   "name": "Francois Meiring",
-  "icons": [{ "src": "logo.png", "sizes": "512x512", "type": "image/png" }],
-  "start_url": ".",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "start_url": "/",
   "display": "standalone",
-  "theme_color": "#06070b",
-  "background_color": "#06070b"
+  "theme_color": "#121214",
+  "background_color": "#121214"
 }

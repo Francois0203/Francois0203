@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { defineConfig, transformWithEsbuild } from 'vite'
 import react from '@vitejs/plugin-react'
 import {
@@ -38,6 +40,16 @@ const headFor = (page) => {
   return tags.join('\n    ')
 }
 
+// The CSP in firebase.json allows the inline theme script by hash, so any edit to it must update the hash there too.
+const checkInlineScripts = (html) => {
+  const csp = JSON.parse(readFileSync(new URL('../firebase.json', import.meta.url), 'utf8'))
+    .hosting.headers.flatMap(h => h.headers).find(h => h.key === 'Content-Security-Policy').value
+  for (const [, body] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`
+    if (!csp.includes(hash)) throw new Error(`Inline script changed: put ${hash} in script-src in firebase.json`)
+  }
+}
+
 // One HTML file per page with its own head, plus the sitemap and robots.txt.
 const seoPages = () => ({
   name: 'seo-pages',
@@ -45,6 +57,7 @@ const seoPages = () => ({
   enforce: 'post',
   generateBundle(_, bundle) {
     const shell = bundle['index.html'].source
+    checkInlineScripts(shell)
     const stripped = shell
       .replace(/\s*<title>[\s\S]*?<\/title>/, '')
       .replace(/\s*<meta name="description"[^>]*>/, '')
@@ -55,7 +68,8 @@ const seoPages = () => ({
       else this.emitFile({ type: 'asset', fileName: page.file, source: render(page) })
     }
 
-    const urls = PAGE_META.map(p => `  <url><loc>${absoluteUrl(p.path)}</loc></url>`).join('\n')
+    const lastmod = new Date().toISOString().slice(0, 10)
+    const urls = PAGE_META.map(p => `  <url><loc>${absoluteUrl(p.path)}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')
     this.emitFile({
       type: 'asset',
       fileName: 'sitemap.xml',

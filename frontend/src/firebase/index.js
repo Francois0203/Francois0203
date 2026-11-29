@@ -19,10 +19,16 @@ export const app = initializeApp(firebaseConfig);
 // Locally, set FIREBASE_APPCHECK_DEBUG_TOKEN=true and register the printed token under App Check > Apps > Manage debug tokens.
 const appCheckKey = import.meta.env.FIREBASE_APPCHECK_SITE_KEY;
 if (appCheckKey) {
-  const debugToken = String(import.meta.env.FIREBASE_APPCHECK_DEBUG_TOKEN ?? '').trim();
-  if (import.meta.env.DEV && debugToken && debugToken !== 'false') self.FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken === 'true' ? true : debugToken;
+  // Read only inside the DEV check, so a local production build never ships the token.
+  if (import.meta.env.DEV) {
+    const debugToken = String(import.meta.env.FIREBASE_APPCHECK_DEBUG_TOKEN ?? '').trim();
+    if (debugToken && debugToken !== 'false') self.FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken === 'true' ? true : debugToken;
+  }
   initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(appCheckKey), isTokenAutoRefreshEnabled: true });
 }
+
+// Must match the list limit in firestore.rules; public queries over it are refused.
+export const PUBLIC_LIST_LIMIT = 200;
 
 export const db             = getFirestore(app);
 export const auth           = getAuth(app);
