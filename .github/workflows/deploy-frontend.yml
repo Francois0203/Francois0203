@@ -25,15 +25,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          registry-url: "https://npm.pkg.github.com/"
-          scope: '@francois0203'
 
       - name: Install dependencies
         run: |
           cd frontend
           npm install
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GH_PAT }}
 
       # The sendMessage function refuses calls without App Check, so a build without the key
       # would ship a contact form that always fails.

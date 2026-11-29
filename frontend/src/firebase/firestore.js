@@ -1,5 +1,5 @@
-import { collection, doc, getDoc, getDocs, orderBy, query } from 'firebase/firestore';
-import { db } from './index';
+import { collection, doc, getDoc, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { db, PUBLIC_LIST_LIMIT } from './index';
 
 // Portfolio document reads (semi-static sections)
 
@@ -15,11 +15,11 @@ const getInterests = ()  => portfolioDoc('interests').then(d => d?.items ?? []);
 
 const orderedCollection = async (col) => {
   try {
-    const snap = await getDocs(query(collection(db, col), orderBy('order')));
+    const snap = await getDocs(query(collection(db, col), orderBy('order'), limit(PUBLIC_LIST_LIMIT)));
     return snap.docs.map(d => ({ id: d.id, ...d.data() }));
   } catch {
     // Without an index, sort in the browser instead
-    const snap = await getDocs(collection(db, col));
+    const snap = await getDocs(query(collection(db, col), limit(PUBLIC_LIST_LIMIT)));
     const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     return docs.sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
   }

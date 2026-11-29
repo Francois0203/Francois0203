@@ -116,6 +116,15 @@ npm install
 GH_PAT=ghp_… node syncStudioSites.mjs
 ```
 
+Or keep the tokens in an env file outside the repo (never in `frontend/`):
+
+```bash
+node --env-file="$HOME/.secrets/francois-portfolio/scripts.env" syncStudioSites.mjs
+```
+
+That file holds only `GH_PAT` and `STUDIO_PAT`. Firebase access comes from the `gcloud` login
+above, so no service-account key is kept on this machine.
+
 The first line of output says which credentials were used. The rest names, per
 repo, how many urls were found, which strategy found them, whether a screenshot
 was taken, and anything unreachable or malformed.

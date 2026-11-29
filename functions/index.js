@@ -37,6 +37,8 @@ exports.onContactMessage = onDocumentCreated(
 
     secrets: [SMTP_PASSWORD],
     maxInstances: 5,
+    timeoutSeconds: 60,
+    memory: '256MiB',
   },
   async (event) => {
     const data = event.data?.data();
@@ -46,7 +48,7 @@ exports.onContactMessage = onDocumentCreated(
     }
 
     const payload = {
-      name: (data.name || '').trim() || 'Anonymous',
+      name: oneLine(data.name) || 'Anonymous',
       email: (data.email || '').trim(),
       message: (data.message || '').trim() || '(empty message)',
       when: formatWhen(data.createdAt),
@@ -102,6 +104,10 @@ const clientIp = (req) => {
 };
 
 const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+// Line breaks in a name would otherwise end up in the email subject line.
+const oneLine = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '');
+// Comfortably above the largest real letter (100 + 254 + 5000 characters).
+const MAX_BODY_BYTES = 32 * 1024;
 
 // Link spam is dropped with a quiet success; anything that only looks like spam is saved but flagged, so no real enquiry is lost.
 const LINK = /(https?:\/\/|www\.|\[url|<a\s|\b[a-z0-9-]+\.(ru|cn|xyz|top|click|link|shop|online|site|info|biz)\b)/gi;
@@ -141,13 +147,19 @@ exports.sendMessage = onCall(
   {
     region: 'europe-west1',
     maxInstances: 5,
-    cors: [/francois-portfolio\.(web\.app|firebaseapp\.com)$/, /^https?:\/\/localhost(:\d+)?$/],
+    timeoutSeconds: 30,
+    memory: '256MiB',
+    // Anchored, so a look-alike site such as xfrancois-portfolio.web.app cannot call it.
+    cors: [/^https:\/\/francois-portfolio\.(web\.app|firebaseapp\.com)$/,/^https?:\/\/localhost(:\d+)?$/],
     // Refuse any call without a valid App Check (reCAPTCHA Enterprise) token from this site.
     enforceAppCheck: true,
   },
   async (request) => {
+    if (Number(request.rawRequest?.headers?.['content-length'] ?? 0) > MAX_BODY_BYTES) {
+      throw new HttpsError('invalid-argument', 'The message is too long.');
+    }
     const d = request.data ?? {};
-    const name = text(d.name, 100);
+    const name = oneLine(text(d.name, 100));
     const email = text(d.email, 254);
     const message = text(d.message, 5000);
 
