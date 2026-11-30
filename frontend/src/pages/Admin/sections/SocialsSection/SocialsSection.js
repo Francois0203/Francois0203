@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { MdAdd, MdDeleteOutline } from 'react-icons/md';
 import { subscribeSocial, updateSocial } from '../../../../firebase/admin';
 import { useToast, SearchableDropdown, KebabMenu } from '../../../../components';
-import { SortableList, DragHandle, withIds, stripIds } from '../../parts/Sortable';
+import { SortableList, DragHandle, withIds, stripIds, moveItems } from '../../parts/Sortable';
 import { PLATFORMS } from '../../../../components/SocialIcon';
 import useUnsaved from '../../hooks/useUnsaved';
 import { ListSkeleton } from '../../parts/Skeletons';
@@ -60,7 +60,7 @@ const SocialsSection = () => {
   };
 
   const remove = (i) => {
-    if (!window.confirm('Remove this social link?')) return;
+    if (!window.confirm('Delete this social link?')) return;
     change(prev => prev.filter((_, idx) => idx !== i));
   };
 
@@ -100,8 +100,11 @@ const SocialsSection = () => {
             <DragHandle {...handle} label={`Move ${p.platform || p.key}`} />
             <strong className={formStyles.cardTitle}>{p.platform || p.key}</strong>
             <KebabMenu
-              ariaLabel={`Options for ${p.platform || p.key}`}
-              items={[{ label: 'Remove', icon: <MdDeleteOutline />, danger: true, onSelect: () => remove(i) }]}
+              ariaLabel={`More actions for ${p.platform || p.key}`}
+              items={[
+                ...moveItems(platforms, i, next => change(() => next)),
+                { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => remove(i) },
+              ]}
             />
           </div>
           <div className={formStyles.row}>

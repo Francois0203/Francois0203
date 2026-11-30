@@ -15,6 +15,9 @@ export const SITE_FIELDS = [
 
   { key: 'privacyLink', label: 'Footer - privacy link', type: 'text', default: 'Privacy' },
   { key: 'termsLink', label: 'Footer - terms link', type: 'text', default: 'Terms' },
+  { key: 'adminLink', label: 'Menu - admin shortcut (only you see it)', type: 'text', default: 'Admin' },
+  { key: 'signInDenied', label: 'Admin sign-in - account not allowed', type: 'text', default: 'That account cannot open this.' },
+  { key: 'signInFailed', label: 'Admin sign-in - error', type: 'text', default: 'Sign-in did not work. Please try again.' },
   { key: 'dragHint', label: 'Hint on things you can drag', type: 'text', default: 'Drag me' },
 
   { key: 'loading', label: 'Loading screen - text for screen readers', type: 'text', default: 'Loading the page' },

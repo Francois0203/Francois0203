@@ -48,15 +48,13 @@ export const PAGE_META = [
   },
 ];
 
-// Pages that must never be indexed. They still get their own file so the noindex is in the HTML.
-export const PRIVATE_META = [
-  { path: '/admin', file: 'admin.html', title: 'Admin | Francois Meiring', noindex: true },
-];
-
 export const NOT_FOUND_META = { file: '404.html', title: 'Not found | Francois Meiring', noindex: true };
 
+// Used in the browser only once an admin is signed in. It has no file, so the server answers /admin with the 404.
+export const ADMIN_META = { path: '/admin', title: 'Admin | Francois Meiring', noindex: true };
+
 export const metaFor = (pathname) =>
-  [...PAGE_META, ...PRIVATE_META].find(p => p.path === pathname) ?? NOT_FOUND_META;
+  PAGE_META.find(p => p.path === pathname) ?? NOT_FOUND_META;
 
 export const absoluteUrl = (path) => new URL(path, SITE_URL).href;
 

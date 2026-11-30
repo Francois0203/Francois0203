@@ -6,6 +6,7 @@ import usePortfolioData from '../../hooks/usePortfolioData';
 import useSiteCopy from '../../hooks/useSiteCopy';
 import { scrollPageTo } from '../../hooks';
 import { resolveGroup } from '../../content/copy/resolve';
+import useSecretAdminEntry from '../../hooks/useSecretAdminEntry';
 import { FOOTER_FIELDS } from '../../content/copy/footer';
 import Button from '../Button';
 import Headline from '../Headline';
@@ -26,6 +27,7 @@ const Foot = () => {
   const site = useCopy('site');
   const words = useCopy('a11y');
   const pages = useNavPages();
+  const onSecretTap = useSecretAdminEntry();
   const name = personal.name || site.name;
 
   const toolGroups = (data?.skills?.categories ?? []).map(c => ({
@@ -91,7 +93,7 @@ const Foot = () => {
           </div>
 
           <div className={styles.fine}>
-            <p className={styles.sign}><Monogram size={24} /> &copy; {year} {name}</p>
+            <p className={styles.sign} onClick={onSecretTap}><Monogram size={24} /> &copy; {year} {name}</p>
             <nav className={styles.legal} aria-label={words.legalNav}>
               <Link to="/privacy">{site.privacyLink}</Link>
               <Link to="/terms">{site.termsLink}</Link>

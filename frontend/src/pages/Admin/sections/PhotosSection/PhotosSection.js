@@ -4,7 +4,7 @@ import { Modal, useToast, KebabMenu } from '../../../../components';
 import { subscribePhotos, uploadPhoto, updatePhoto, deletePhoto, replacePhotoImage } from '../../../../firebase/photos';
 import { toast as notify } from '../../../../components/Toast';
 import { subscribeExperience, subscribeEducation, reorderCollection } from '../../../../firebase/admin';
-import { SortableList, DragHandle } from '../../parts/Sortable';
+import { SortableList, DragHandle, moveItems } from '../../parts/Sortable';
 import { ListSkeleton } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
 import Button from '../../../../components/Button';
@@ -284,9 +284,10 @@ const PhotosSection = () => {
                 </span>
               </div>
               <KebabMenu
-                ariaLabel={`Options for photo ${i + 1}`}
+                ariaLabel={`More actions for ${photo.caption || `photo ${i + 1}`}`}
                 items={[
                   { label: 'Edit', icon: <MdEdit />, onSelect: () => setEditing(photo) },
+                  ...moveItems(photos, i, handleReorder),
                   { label: 'Replace image', icon: <MdSwapHoriz />, onSelect: () => pickReplacement(photo) },
                   { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => handleDelete(photo) },
                 ]}

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { MdAdd, MdDeleteOutline } from 'react-icons/md';
 import { subscribeSkills, updateSkills } from '../../../../firebase/admin';
 import { useToast, KebabMenu } from '../../../../components';
-import { SortableList, DragHandle, withIds, stripIds } from '../../parts/Sortable';
+import { SortableList, DragHandle, withIds, stripIds, moveItems } from '../../parts/Sortable';
 import TagInput from '../../parts/TagInput';
 import useUnsaved from '../../hooks/useUnsaved';
 import { ListSkeleton } from '../../parts/Skeletons';
@@ -71,7 +71,7 @@ const SkillsSection = () => {
   };
 
   const removeCategory = (i) => {
-    if (!window.confirm('Remove this group and all its skills?')) return;
+    if (!window.confirm('Delete this group and all its skills?')) return;
     change(prev => prev.filter((_, idx) => idx !== i));
   };
 
@@ -98,8 +98,11 @@ const SkillsSection = () => {
               placeholder="Group name"
             />
             <KebabMenu
-              ariaLabel={`Options for ${cat.name}`}
-              items={[{ label: 'Remove group', icon: <MdDeleteOutline />, danger: true, onSelect: () => removeCategory(i) }]}
+              ariaLabel={`More actions for ${cat.name || 'this group'}`}
+              items={[
+                ...moveItems(categories, i, next => change(() => next)),
+                { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => removeCategory(i) },
+              ]}
             />
           </div>
           <TagInput

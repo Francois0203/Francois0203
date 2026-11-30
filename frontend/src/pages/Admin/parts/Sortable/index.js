@@ -1,1 +1,1 @@
-export { SortableList, DragHandle, withIds, stripIds } from './Sortable';
+export { SortableList, DragHandle, withIds, stripIds, moveItems } from './Sortable';

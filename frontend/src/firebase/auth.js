@@ -6,8 +6,12 @@ const ADMIN_EMAILS = (import.meta.env.ADMIN_EMAILS || '')
   .map(e => e.trim().toLowerCase())
   .filter(Boolean);
 
-export const isAdminEmail = (email) =>
+const isAdminEmail = (email) =>
   ADMIN_EMAILS.includes((email || '').toLowerCase());
+
+// Same test as isAdmin() in firestore.rules: a verified email on the admin list.
+export const isAdminUser = (user) =>
+  !!user && user.emailVerified === true && isAdminEmail(user.email);
 
 export const signInWithGoogle = () => signInWithPopup(auth, googleProvider);
 export const signOutUser      = () => signOut(auth);

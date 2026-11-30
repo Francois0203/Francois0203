@@ -7,54 +7,6 @@
     color: var(--ink);
 }
 
-/* Sign-in and access screens */
-.gate {
-    display: grid;
-    flex: 1;
-    place-items: center;
-    padding: var(--gutter);
-}
-
-.gateCard {
-    display: grid;
-    justify-items: center;
-    gap: 0.9rem;
-    width: min(26rem, 100%);
-    padding: clamp(2rem, 5vw, 2.75rem);
-    text-align: center;
-    animation: arrive 700ms var(--spring) both;
-}
-
-.gateMark {
-    display: grid;
-    place-items: center;
-    width: 4.5rem;
-    height: 4.5rem;
-    margin-bottom: 0.4rem;
-    border-radius: var(--r-card);
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--edge), var(--bevel), 0 4px 0 var(--side), var(--lift);
-    animation: float 5s ease-in-out infinite alternate;
-}
-
-.gateMark[data-denied] {
-    color: var(--danger);
-    font-size: 2rem;
-    box-shadow: inset 0 0 0 1.5px var(--danger), var(--bevel), 0 4px 0 var(--side), var(--lift);
-    animation: denied 0.5s var(--ease) both;
-}
-
-.gateTitle { font-size: var(--display-md); }
-.gateText { margin: 0 0 0.6rem; color: var(--ink-2); }
-
-@keyframes arrive { from { opacity: 0; transform: translateY(24px) scale(0.94); } }
-@keyframes float { to { transform: translateY(-6px) rotate(-4deg); } }
-
-@keyframes denied {
-    20%, 60% { transform: translateX(-8px); }
-    40%, 80% { transform: translateX(8px); }
-}
-
 /* Top bar */
 .topbar {
     position: relative;
