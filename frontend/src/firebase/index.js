@@ -33,3 +33,5 @@ export const PUBLIC_LIST_LIMIT = 200;
 export const db             = getFirestore(app);
 export const auth           = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+// Always show the account picker, so you never sign in with the wrong Google account by accident.
+googleProvider.setCustomParameters({ prompt: 'select_account' });
