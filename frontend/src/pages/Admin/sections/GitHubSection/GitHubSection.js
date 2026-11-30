@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { subscribeGitHubProjects, deleteGitHubProject, reorderCollection } from '../../../../firebase/admin';
 import { MdDeleteOutline, MdOpenInNew } from 'react-icons/md';
 import { useToast, KebabMenu } from '../../../../components';
-import { SortableList, DragHandle } from '../../parts/Sortable';
+import { SortableList, DragHandle, moveItems } from '../../parts/Sortable';
 import { ListSkeleton } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
 import styles from './GitHubSection.module.css';
@@ -31,7 +31,7 @@ const GitHubSection = () => {
   };
 
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`Remove "${name}" from the portfolio?`)) return;
+    if (!window.confirm(`Delete "${name}" from the portfolio?`)) return;
     try {
       await deleteGitHubProject(id);
       toast.success(`${name} removed`);
@@ -65,11 +65,12 @@ const GitHubSection = () => {
               <span className={formStyles.rowMeta}>{[p.language, p.stars != null ? `${p.stars} stars` : null].filter(Boolean).join(', ')}</span>
             </div>
             <KebabMenu
-              ariaLabel={`Options for ${p.name}`}
+              ariaLabel={`More actions for ${p.name}`}
               items={[
+                ...moveItems(projects, i, handleReorder),
                 p.url && { label: 'Open on GitHub', icon: <MdOpenInNew />, onSelect: () => window.open(p.url, '_blank', 'noopener') },
-                { label: 'Remove', icon: <MdDeleteOutline />, danger: true, onSelect: () => handleDelete(p.id, p.name) },
-              ].filter(Boolean)}
+                { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => handleDelete(p.id, p.name) },
+              ]}
             />
           </>
         )}

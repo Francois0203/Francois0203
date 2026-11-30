@@ -3,13 +3,13 @@ import { MdAdd, MdEdit, MdDeleteOutline } from 'react-icons/md';
 import { Modal, useToast, KebabMenu } from '../../../../components';
 import Button from '../../../../components/Button';
 import RecordForm from '../../parts/RecordForm';
-import { SortableList, DragHandle } from '../../parts/Sortable';
+import { SortableList, DragHandle, moveItems } from '../../parts/Sortable';
 import { ListSkeleton } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
 import styles from './RecordSection.module.css';
 
 // A drag-ordered list of records with an add and edit form in a modal.
-const RecordSection = ({ title, tone, fields, subscribe, onCreate, onUpdate, onDelete, onReorder, renderSummary, openAddOnMount }) => {
+const RecordSection = ({ title, tone, fields, subscribe, onCreate, onUpdate, onDelete, onReorder, renderSummary, nameOf, openAddOnMount }) => {
   const { toast } = useToast();
   const [records, setRecords] = useState([]);
   const [loaded, setLoaded] = useState(false);
@@ -84,9 +84,10 @@ const RecordSection = ({ title, tone, fields, subscribe, onCreate, onUpdate, onD
               {rec.showOnHome === false && <span className={formStyles.notOnCv}>not on home</span>}
             </button>
             <KebabMenu
-              ariaLabel={`Options for ${title.toLowerCase()} entry ${i + 1}`}
+              ariaLabel={`More actions for ${nameOf(rec) || `${title.toLowerCase()} entry ${i + 1}`}`}
               items={[
                 { label: 'Edit', icon: <MdEdit />, onSelect: () => setModal({ mode: 'edit', record: rec }) },
+                ...moveItems(records, i, handleReorder),
                 { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => handleDelete(rec) },
               ]}
             />

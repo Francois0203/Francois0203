@@ -1,11 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaGoogle } from 'react-icons/fa';
-import { MdMenu, MdHome, MdLogout, MdClose, MdSearch } from 'react-icons/md';
+import { MdMenu, MdHome, MdLogout, MdSearch } from 'react-icons/md';
 import useAuth from '../../hooks/useAuth';
 import useMomentumScroll from '../../hooks/useMomentumScroll';
-import useAsyncAction from '../../hooks/useAsyncAction';
-import { signInWithGoogle, signOutUser } from '../../firebase/auth';
+import { signOutUser } from '../../firebase/auth';
 import { sweepPhotos } from '../../firebase/photos';
 import {
   subscribeExperience, createExperience, updateExperience, deleteExperience,
@@ -15,7 +13,6 @@ import {
 } from '../../firebase/admin';
 import { useToast } from '../../components';
 import Button from '../../components/Button';
-import Spinner from '../../components/Spinner';
 import Monogram from '../../components/Monogram';
 import ThemeSwitch from '../../components/ThemeSwitch';
 import MotionSwitch from '../../components/MotionSwitch';
@@ -39,19 +36,11 @@ import formStyles from './AdminForms.module.css';
 
 const meta = (...parts) => parts.filter(Boolean).join(', ');
 
-// The sign-in and access screens share this card.
-const Gate = ({ children }) => (
-  <div className={styles.page}>
-    <div className={styles.gate}>
-      <div className={`panel ${styles.gateCard}`} data-tone="blue">{children}</div>
-    </div>
-  </div>
-);
-
 let swept = false;
 
+// Only routed for a signed-in admin (see App.js); signing in happens from the footer.
 const Admin = () => {
-  const { user, loading, isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [find, setFind] = useState('');
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -87,51 +76,11 @@ const Admin = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [navOpen]);
 
-  const signIn = useAsyncAction(async () => {
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      toast.error('Could not sign in with Google.', { title: 'Sign-in failed' });
-      throw err;
-    }
-  });
-
+  // Leave first, so the page never shows the 404 that /admin becomes once signed out.
   const handleSignOut = async () => {
+    navigate('/', { replace: true });
     try { await signOutUser(); } catch { toast.error('Sign-out failed'); }
   };
-
-  if (loading) {
-    return (
-      <div className={styles.page}>
-        <div className={styles.gate}><Spinner size="2.5rem" label="Checking your sign-in" /></div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <Gate>
-        <span className={styles.gateMark}><Monogram size={48} /></span>
-        <h1 className={styles.gateTitle}>Portfolio admin</h1>
-        <p className={styles.gateText}>Sign in with your Google account to edit the site.</p>
-        <Button variant="primary" tone="blue" size="lg" full icon={<FaGoogle />} status={signIn.status} onClick={() => signIn.run()}>
-          Sign in with Google
-        </Button>
-        <Button variant="text" onClick={() => navigate('/')}>Back to the site</Button>
-      </Gate>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <Gate>
-        <span className={styles.gateMark} data-denied=""><MdClose /></span>
-        <h1 className={styles.gateTitle}>Access denied</h1>
-        <p className={styles.gateText}>{user.email} is not on the admin list.</p>
-        <Button variant="danger" full icon={<MdLogout />} onClick={handleSignOut}>Sign out</Button>
-      </Gate>
-    );
-  }
 
   const active = SECTIONS.find(s => s.id === view.id) ?? SECTIONS[0];
 
@@ -140,6 +89,7 @@ const Admin = () => {
       title: 'Experience', fields: EXPERIENCE_FIELDS,
       subscribe: subscribeExperience, onCreate: createExperience, onUpdate: updateExperience, onDelete: deleteExperience,
       onReorder: ids => reorderCollection('experience', ids),
+      nameOf: r => r.role,
       renderSummary: r => (
         <>
           <span className={formStyles.rowTitle}>{r.role}</span>
@@ -151,6 +101,7 @@ const Admin = () => {
       title: 'Education', fields: EDUCATION_FIELDS,
       subscribe: subscribeEducation, onCreate: createEducation, onUpdate: updateEducation, onDelete: deleteEducation,
       onReorder: ids => reorderCollection('education', ids),
+      nameOf: r => r.institution,
       renderSummary: r => (
         <>
           <span className={formStyles.rowTitle}>{r.institution}</span>
@@ -162,6 +113,7 @@ const Admin = () => {
       title: 'Certifications', fields: CERTIFICATION_FIELDS,
       subscribe: subscribeCertifications, onCreate: createCertification, onUpdate: updateCertification, onDelete: deleteCertification,
       onReorder: ids => reorderCollection('certifications', ids),
+      nameOf: r => r.credential,
       renderSummary: r => (
         <>
           <span className={formStyles.rowTitle}>{r.credential}</span>

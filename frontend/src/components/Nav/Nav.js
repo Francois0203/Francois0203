@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import Monogram from '../Monogram';
 import ThemeSwitch from '../ThemeSwitch';
 import MotionSwitch from '../MotionSwitch';
 import CvButton from '../CvButton';
+import Chip from '../Chip';
+import useAuth from '../../hooks/useAuth';
 import usePortfolioData from '../../hooks/usePortfolioData';
 import { useCopy } from '../../content/copy/store';
 import styles from './Nav.module.css';
@@ -16,6 +18,7 @@ const Nav = ({ links = [] }) => {
   const words = useCopy('a11y');
   const site = useCopy('site');
   const { data } = usePortfolioData();
+  const { isAdmin } = useAuth();
   const name = data?.personal?.name || site.name;
   const railRef = useRef(null);
   const pages = links.filter(l => l.to !== '/');
@@ -96,6 +99,10 @@ const Nav = ({ links = [] }) => {
           </nav>
 
           <div className={styles.controls}>
+            {/* Only a signed-in admin ever sees this shortcut. */}
+            {isAdmin && (
+              <Chip as={Link} to="/admin" dot="ink" className={styles.admin}>{site.adminLink}</Chip>
+            )}
             <CvButton className={styles.cv} />
             <ThemeSwitch />
             <MotionSwitch />

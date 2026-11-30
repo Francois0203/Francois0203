@@ -53,7 +53,7 @@ const MessagesSection = () => {
             <div className={formStyles.listRowActions}>
               <span className={formStyles.meta}>{fmt(m.createdAt)}</span>
               <KebabMenu
-                ariaLabel={`Options for the message from ${m.name}`}
+                ariaLabel={`More actions for the message from ${m.name}`}
                 items={[
                   { label: 'Reply by email', icon: <MdReply />, onSelect: () => { window.location.href = `mailto:${m.email}`; } },
                   { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => handleDelete(m.id) },

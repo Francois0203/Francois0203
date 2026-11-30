@@ -32,9 +32,12 @@
     animation: menuIn 200ms var(--spring) both;
 }
 
-.menu[data-up] { transform-origin: bottom right; }
+.menu[data-up] { transform-origin: bottom right; animation-name: menuUp; }
 
 @keyframes menuIn { from { opacity: 0; transform: translateY(-6px) scale(0.92); } }
+@keyframes menuUp { from { opacity: 0; transform: translateY(6px) scale(0.92); } }
+
+.sep { height: 1px; margin: 0.3rem 0.4rem; background: var(--edge); }
 
 .item {
     display: flex;

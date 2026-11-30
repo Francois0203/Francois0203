@@ -104,7 +104,8 @@
     color: var(--ink-3);
 }
 
-.sign { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--ink-2); font-size: var(--text-sm); }
+/* No double-tap zoom, so quick taps on phones all count as taps. */
+.sign { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--ink-2); font-size: var(--text-sm); touch-action: manipulation; }
 
 .legal { display: flex; gap: 1rem; }
 .legal a { color: var(--ink-2); text-decoration: none; }

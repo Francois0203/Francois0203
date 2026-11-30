@@ -7,6 +7,7 @@ import {
   verticalListSortingStrategy, rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { MdArrowUpward, MdArrowDownward } from 'react-icons/md';
 import styles from './Sortable.module.css';
 
 export const DragHandle = ({ label = 'Drag to reorder', ...props }) => (
@@ -80,3 +81,9 @@ export const SortableList = ({
 let seq = 0;
 export const withIds = (list = []) => list.map(v => ({ ...v, _id: `k${(seq += 1)}` }));
 export const stripIds = (list = []) => list.map(({ _id, ...rest }) => rest);
+
+// Kebab menu items that move one entry, for keyboards and phones where dragging is awkward.
+export const moveItems = (items, i, onReorder) => [
+  i > 0 && { label: 'Move up', icon: <MdArrowUpward />, onSelect: () => onReorder(arrayMove(items, i, i - 1)) },
+  i < items.length - 1 && { label: 'Move down', icon: <MdArrowDownward />, onSelect: () => onReorder(arrayMove(items, i, i + 1)) },
+];

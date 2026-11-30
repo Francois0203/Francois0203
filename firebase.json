@@ -5,7 +5,7 @@
     "trailingSlash": false,
     "redirects": [
       { "source": "/index.html", "destination": "/", "type": 301 },
-      { "regex": "^/(?P<page>bio|projects|connect|privacy|terms|admin)\\.html$", "destination": "/:page", "type": 301 },
+      { "regex": "^/(?P<page>bio|projects|connect|privacy|terms)\\.html$", "destination": "/:page", "type": 301 },
       { "source": "/about", "destination": "/bio", "type": 301 },
       { "source": "/contact", "destination": "/connect", "type": 301 }
     ],
@@ -14,8 +14,7 @@
       { "source": "/projects", "destination": "/projects.html" },
       { "source": "/connect", "destination": "/connect.html" },
       { "source": "/privacy", "destination": "/privacy.html" },
-      { "source": "/terms", "destination": "/terms.html" },
-      { "source": "/admin", "destination": "/admin.html" }
+      { "source": "/terms", "destination": "/terms.html" }
     ],
     "headers": [
       {
@@ -43,7 +42,7 @@
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
       },
       {
-        "source": "/@(admin|admin.html|404.html)",
+        "source": "/404.html",
         "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
       }
     ]

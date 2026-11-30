@@ -10,7 +10,8 @@ import { useScrollReveal } from './hooks/useReveal';
 import useMomentumScroll from './hooks/useMomentumScroll';
 import { ContentProvider } from './context/ContentContext';
 import { useNavPages } from './content/navigation';
-import { metaFor, absoluteUrl } from './content/seo';
+import { metaFor, absoluteUrl, ADMIN_META } from './content/seo';
+import useAuth from './hooks/useAuth';
 import styles from './App.module.css';
 
 const ScrollToTop = () => {
@@ -79,17 +80,17 @@ const setHeadTag = (selector, create, attr, value) => {
   tag.setAttribute(attr, value);
 };
 
-const usePageMeta = () => {
+const usePageMeta = (isAdmin) => {
   const { pathname } = useLocation();
   useEffect(() => {
-    const page = metaFor(pathname);
+    const page = isAdmin && pathname === ADMIN_META.path ? ADMIN_META : metaFor(pathname);
     const url = page.noindex ? null : absoluteUrl(page.path);
     document.title = page.title;
     const meta = (key, name) => () => Object.assign(document.createElement('meta'), { [key]: name });
     setHeadTag('meta[name="description"]', meta('name', 'description'), 'content', page.description ?? null);
     setHeadTag('meta[name="robots"]', meta('name', 'robots'), 'content', page.noindex ? 'noindex, nofollow' : null);
     setHeadTag('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), 'href', url);
-  }, [pathname]);
+  }, [pathname, isAdmin]);
 };
 
 // A lighter glide than the one in admin: quick enough that reveals fire where the eye already is.
@@ -123,9 +124,10 @@ const AppLayout = () => {
 };
 
 const App = () => {
+  const { isAdmin, adminPending } = useAuth();
   useThemeSetup();
   useAnimations();
-  usePageMeta();
+  usePageMeta(isAdmin);
 
   return (
     <ToastProvider>
@@ -134,7 +136,8 @@ const App = () => {
 
       <Suspense fallback={<Loading />}>
         <Routes>
-          <Route path="/admin" element={<Admin />} />
+          {/* Only routed for an admin; everyone else falls through to the ordinary 404 below. */}
+          {(isAdmin || adminPending) && <Route path="/admin" element={isAdmin ? <Admin /> : <Loading />} />}
 
           <Route path="/" element={<AppLayout />}>
             <Route index element={<Home />} />
