@@ -1,10 +1,11 @@
 // A glass window whose picture is made of particles and plays as it scrolls through the screen, then plays
 // backwards when you scroll back. The pointer stirs the particles.
 // scene: (narrow) => a particle scene (see particles/field.js). Its `labels` are laid over the picture as real text.
+// A label may also set wide (most width, as a share of the picture), tone: 'quiet', sub (a second, quieter line) and align: 'end'.
 // label: what the picture shows, for screen readers. children: the same facts as visible text, under the picture.
 // from / to: where on the screen (share of its height, at the window's top edge) the play starts and ends.
 // Motion off shows the finished picture.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { watchProgress } from '../../scroll/progress';
 import Particles from '../Particles';
 import styles from './DiagramWindow.module.css';
@@ -21,7 +22,9 @@ const DiagramWindow = ({ title, label, scene, from = 0.92, to = 0.28, className 
   useEffect(() => watchProgress(node.current, { from, to, draw: (p) => field.current?.progress(p) }), [from, to]);
 
   // Only crossing the one breakpoint changes state, so resizing does not re-render on every pixel.
-  useEffect(() => {
+  // Measured before the first paint, so a narrow window never shows its wide shape first and then jumps.
+  useLayoutEffect(() => {
+    setNarrow(stage.current.getBoundingClientRect().width < NARROW);
     const sized = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < NARROW));
     sized.observe(stage.current);
     return () => sized.disconnect();
@@ -41,10 +44,12 @@ const DiagramWindow = ({ title, label, scene, from = 0.92, to = 0.28, className 
             key={`${item.text}-${i}`}
             className={styles.label}
             data-align={item.align}
+            data-tone={item.tone}
             aria-hidden="true"
-            style={{ left: `${item.x * 100}%`, top: `${item.y * 100}%`, '--from': item.from, '--over': item.over, '--floor': item.floor }}
+            style={{ left: `${item.x * 100}%`, top: `${item.y * 100}%`, maxWidth: item.wide ? `${item.wide * 100}%` : undefined, '--from': item.from, '--over': item.over, '--floor': item.floor }}
           >
             {item.text}
+            {item.sub && <small className={styles.sub}>{item.sub}</small>}
           </span>
         ))}
       </div>

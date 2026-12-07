@@ -16,7 +16,7 @@ export const HOME_FIELDS = [
   { key: 'stageScan', label: 'Pipeline - step 4', type: 'text', default: 'Scan' },
   { key: 'stageDeploy', label: 'Pipeline - step 5', type: 'text', default: 'Deploy' },
   { key: 'pipelineLive', label: 'Pipeline - last line of the step list', type: 'text', default: 'Live in production' },
-  { key: 'pipelineAlt', label: 'Pipeline - description for screen readers', type: 'text', default: 'A pipeline drawn in particles. Each step forms in turn as you scroll, and the last one ends on a tick. The steps are listed below it.' },
+  { key: 'pipelineAlt', label: 'Pipeline - description for screen readers', type: 'text', default: 'A pipeline drawn in particles: a commit graph, a box, a flask, a shield and a rocket, joined by flowing streams and ending on a tick. Each forms in turn as you scroll. The steps are listed below it.' },
 
   { key: 'skillsGroup', label: 'Skills picture - name of the skill group to draw (the first group is used if none matches)', type: 'text', default: 'Platform and DevOps' },
   { key: 'skillsHeading', label: 'Skills picture - heading', type: 'text', default: 'The tools I reach for' },

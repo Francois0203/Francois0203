@@ -1,0 +1,41 @@
+// Wording on the Experience page. Roles, dates, degrees and certifications come from the record, never from here.
+export const EXPERIENCE_FIELDS = [
+  { key: 'intro', label: 'Intro under the title', type: 'textarea', default: 'Where I have worked, what I studied and the certifications I hold. Scroll and the pictures at the side draw themselves.' },
+  { key: 'rolesHeading', label: 'Roles - heading', type: 'text', default: 'Roles' },
+  { key: 'earlierHeading', label: 'Roles - heading over the roles left off the CV', type: 'text', default: 'Earlier work' },
+  { key: 'nowLabel', label: 'Roles - badge on a current role', type: 'text', default: 'Current role' },
+  { key: 'studyNow', label: 'Education - badge on a degree still being studied', type: 'text', default: 'In progress' },
+  { key: 'yr', label: 'Length of a role - one year', type: 'text', default: 'yr' },
+  { key: 'yrs', label: 'Length of a role - years', type: 'text', default: 'yrs' },
+  { key: 'mo', label: 'Length of a role - one month', type: 'text', default: 'mo' },
+  { key: 'mos', label: 'Length of a role - months', type: 'text', default: 'mos' },
+  { key: 'jumpLabel', label: 'Name of the row of links to each part, for screen readers', type: 'text', default: 'On this page' },
+  { key: 'aboutLink', label: 'Link to the About page at the end', type: 'text', default: 'Skills, interests and the CV' },
+
+  { key: 'riverWindow', label: 'Career picture - window title', type: 'text', default: 'Career so far' },
+  { key: 'riverAlt', label: 'Career picture - description for screen readers', type: 'text', default: 'A river drawn in particles, running from the earliest entry to today. Each role and each degree is a pool on it that fills as you scroll. They are listed below it.' },
+  { key: 'riverNote', label: 'Career picture - line under it', type: 'text', default: 'One pool for each role and each degree, oldest at the top. Green is work, clay is study, and longer ones make bigger pools.' },
+  { key: 'riverWork', label: 'Career picture - word for a role', type: 'text', default: 'Work' },
+  { key: 'riverStudy', label: 'Career picture - word for a degree', type: 'text', default: 'Study' },
+  { key: 'to', label: 'Career picture - word between two years', type: 'text', default: 'to' },
+  { key: 'now', label: 'Career picture - word for today', type: 'text', default: 'now' },
+
+  { key: 'orgTag', label: 'Accounts picture - shown beside the first role with this tag', type: 'text', default: 'AWS' },
+  { key: 'orgWindow', label: 'Accounts picture - window title', type: 'text', default: 'A multi-account structure' },
+  { key: 'orgRoot', label: 'Accounts picture - name of the root', type: 'text', default: 'Organisation' },
+  { key: 'orgAccounts', label: 'Accounts picture - accounts, split by commas (a group is "Name: one / two / three")', type: 'textarea', default: 'Management, Security, Shared services, Workloads: Dev / Staging / Prod' },
+  { key: 'orgNote', label: 'Accounts picture - line under it', type: 'text', default: 'An illustration of the kind of account structure I design, not a list of real accounts.' },
+  { key: 'orgAlt', label: 'Accounts picture - description for screen readers', type: 'text', default: 'A tree drawn in particles: one organisation at the root, branching into accounts and groups of accounts that light up in turn. They are listed below it.' },
+
+  { key: 'clusterTag', label: 'Services picture - shown beside the first role with this tag', type: 'text', default: 'Kubernetes' },
+  { key: 'clusterWindow', label: 'Services picture - window title', type: 'text', default: 'Microservices behind one API' },
+  { key: 'clusterServices', label: 'Services picture - services, split by commas', type: 'text', default: 'Web apps, Auth, Email, Workers' },
+  { key: 'clusterApi', label: 'Services picture - name of the API', type: 'text', default: 'Shared API' },
+  { key: 'clusterDatabase', label: 'Services picture - name of the database when the role has no database tag', type: 'text', default: 'Database' },
+  { key: 'clusterNote', label: 'Services picture - line under it', type: 'text', default: 'An illustration of the shape of the system: every service calls one shared API, and only the API reads and writes the data.' },
+  { key: 'clusterAlt', label: 'Services picture - description for screen readers', type: 'text', default: 'A cluster drawn in particles: groups of pods, one per service, each sending calls to one shared API in the middle, which alone talks to the data stores below. The parts are listed below it.' },
+  { key: 'servicesLabel', label: 'Services picture - word before the list of services', type: 'text', default: 'Services' },
+  { key: 'dataLabel', label: 'Services picture - word before the list of data stores', type: 'text', default: 'Data' },
+
+  { key: 'loading', label: 'Loading - words for screen readers', type: 'text', default: 'Loading experience' },
+];

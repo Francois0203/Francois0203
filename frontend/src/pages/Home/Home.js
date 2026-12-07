@@ -13,7 +13,7 @@ import { pipelineScene } from '../../particles/scenes/pipeline';
 import { skillsScene } from '../../particles/scenes/skills';
 import styles from './Home.module.css';
 
-// The opening sentence of the summary, so the hero says one thing clearly.
+// The opening sentence of the summary, for when the record has no one-line pitch.
 const firstSentence = (text = '') => {
   const clean = String(text).trim().split(/\n/)[0];
   const end = clean.search(/[.!?](\s|$)/);
@@ -28,18 +28,24 @@ const Home = () => {
   const { data, loading, failed, retry } = usePortfolio();
   const t = useCopy('home');
   const personal = data?.personal ?? {};
+  // Availability lives on the contact record; only an open status earns the chip.
+  const avail = data?.contact?.availability;
+  const availability = avail?.status === 'open' ? avail.message : '';
   const photo = personal.photoUrl || githubAvatar(data?.social);
   const job = newestFirst(data?.experience ?? []).find(isCurrent);
   const town = area(data?.contact?.location);
+  const pitch = personal.description || firstSentence(personal.summary);
 
   // The skills picture is drawn from one group of the record: the one named in the copy, or else the first.
   const groups = skillGroups(data?.skills);
   const core = groups.find(g => g.name.trim().toLowerCase() === t.skillsGroup.trim().toLowerCase()) ?? groups[0];
   const skillKey = (core?.items ?? []).join('|');
   const skills = useMemo(() => (skillKey ? skillKey.split('|') : []), [skillKey]);
-  const stageKey = [t.stageCommit, t.stageBuild, t.stageTest, t.stageScan, t.stageDeploy].filter(Boolean).join('|');
-  const stages = useMemo(() => stageKey.split('|'), [stageKey]);
-  const pipeline = useCallback((narrow) => pipelineScene(stages, narrow), [stages]);
+  // Each step keeps its own picture, whatever it is renamed to.
+  const stageKey = [['commit', t.stageCommit], ['build', t.stageBuild], ['test', t.stageTest], ['scan', t.stageScan], ['deploy', t.stageDeploy]]
+    .filter(([, name]) => name).map(pair => pair.join(':')).join('|');
+  const stages = useMemo(() => stageKey.split('|').map((pair) => { const cut = pair.indexOf(':'); return { kind: pair.slice(0, cut), name: pair.slice(cut + 1) }; }), [stageKey]);
+  const pipeline = useCallback((narrow) => pipelineScene(stages, narrow, t.pipelineLive), [stages, t.pipelineLive]);
   const graph = useCallback((narrow) => skillsScene(skills, narrow), [skills]);
 
   return (
@@ -68,14 +74,14 @@ const Home = () => {
                   </span>
                 )}
                 <ul className={styles.facts}>
-                  {personal.availability && <li><Chip tone="ok">{personal.availability}</Chip></li>}
+                  {availability && <li><Chip tone="ok">{availability}</Chip></li>}
                   {job?.company && <li><Chip tone="accent">{t.nowAt} {job.company}</Chip></li>}
                   {town && <li><Chip tone="earth">{t.basedIn} {town}</Chip></li>}
                 </ul>
               </div>
               <h1 className={styles.name}>{personal.name}</h1>
               {personal.title && <p className={styles.role}>{personal.title}</p>}
-              {personal.summary && <p className={styles.intro}>{firstSentence(personal.summary)}</p>}
+              {pitch && <p className={styles.intro}>{pitch}</p>}
             </>
           )}
 
@@ -96,7 +102,7 @@ const Home = () => {
         </div>
         <DiagramWindow title={t.pipelineWindow} label={t.pipelineAlt} scene={pipeline} className={styles.window}>
           <ol className={styles.steps}>
-            {stages.map(stage => <li key={stage}>{stage}</li>)}
+            {stages.map(stage => <li key={stage.kind}>{stage.name}</li>)}
             <li>{t.pipelineLive}</li>
           </ol>
         </DiagramWindow>
