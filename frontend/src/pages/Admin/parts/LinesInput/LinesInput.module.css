@@ -1,0 +1,24 @@
+.list { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
+
+.row { display: flex; align-items: flex-start; gap: 0.4rem; }
+.row[data-dragging] { z-index: 2; }
+.row textarea { min-height: 0; flex: 1; }
+
+/* Removing is destructive, so it is red. */
+.remove {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.2rem;
+    height: 2.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-field);
+    background: none;
+    color: var(--danger);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.remove:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); }

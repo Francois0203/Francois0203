@@ -1,0 +1,44 @@
+.window {
+    --p: 0;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--r-card);
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 2.75rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--rule);
+    background: linear-gradient(180deg, var(--glass-sheen), transparent);
+}
+
+.grip { display: inline-flex; gap: 0.3rem; }
+.grip i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--glass-well); box-shadow: var(--glass-well-shade); }
+
+.title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+
+/* How far the scroll has played it. */
+.meter { flex: none; width: 3.5rem; height: 0.3rem; overflow: hidden; border-radius: var(--r-pill); background: var(--glass-well); box-shadow: var(--glass-well-shade); }
+.fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(var(--p)); transform-origin: 0 50%; }
+
+.stage { position: relative; aspect-ratio: 16 / 8.4; }
+.canvas { position: absolute; inset: 0; }
+
+/* Real text over the particles. Each label fades in as the scroll reaches its part of the picture. */
+.label {
+    position: absolute;
+    max-width: 9.5rem;
+    transform: translate(-50%, -50%);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--ink);
+    opacity: clamp(var(--floor, 0), (var(--p) - var(--from, 0)) / var(--over, 1), 1);
+}
+.label[data-align='start'] { transform: translate(0, -50%); text-align: left; }
+
+.facts { padding: 0.9rem 1.1rem 1.1rem; border-top: 1px solid var(--rule); font-size: var(--text-sm); color: var(--ink-2); }

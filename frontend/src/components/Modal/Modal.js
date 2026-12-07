@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useCopy } from '../../content/copy/store';
+import { lockScroll } from '../../scroll/smooth';
 import styles from './Modal.module.css';
 
-// A solid dialog. Escape, the scrim and the close button all close it.
-const Modal = ({ open, onClose, title, size = 'md', tone = 'blue', children, className = '' }) => {
+// A glass dialog. Escape, the scrim and the close button all close it.
+const Modal = ({ open, onClose, title, size = 'md', tone, children, className = '' }) => {
   const words = useCopy('a11y');
   const panelRef = useRef(null);
   const returnTo = useRef(null);
@@ -15,8 +16,7 @@ const Modal = ({ open, onClose, title, size = 'md', tone = 'blue', children, cla
     if (!open) return undefined;
 
     returnTo.current = document.activeElement;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockScroll();
 
     const onKey = (e) => {
       if (e.key === 'Escape') { close(); return; }
@@ -39,7 +39,7 @@ const Modal = ({ open, onClose, title, size = 'md', tone = 'blue', children, cla
 
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlock();
       returnTo.current?.focus?.();
     };
   }, [open, close]);
@@ -47,10 +47,12 @@ const Modal = ({ open, onClose, title, size = 'md', tone = 'blue', children, cla
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className={styles.scrim} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className={styles.layer} data-lenis-prevent onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      {/* The dark veil is a sibling, not a parent: a fading parent would stop the glass from blurring the page. */}
+      <div className={styles.scrim} aria-hidden="true" />
       <div
         ref={panelRef}
-        className={`panel ${styles.panel} ${styles[size]} ${className}`}
+        className={`glass-panel ${styles.panel} ${styles[size]} ${className}`}
         data-tone={tone}
         role="dialog"
         aria-modal="true"

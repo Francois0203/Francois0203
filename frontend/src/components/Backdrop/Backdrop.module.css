@@ -1,40 +1,51 @@
-/* A still, matte ground lit softly from the top. Nothing here moves. */
 .backdrop {
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
+    background: linear-gradient(180deg, var(--sky-top), var(--ground) 62%);
     pointer-events: none;
-    background: radial-gradient(110% 70% at 50% -10%, var(--ground-2), transparent 62%), var(--ground);
+    contain: strict;
 }
 
-.grain {
+/* By day the warm patch is the sun; at night the same patch is the moon's glow. */
+.fields {
     position: absolute;
     inset: 0;
-    opacity: var(--grain);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background:
+        radial-gradient(52vmax 44vmax at 88% -6%, var(--sky-sun), transparent 68%),
+        radial-gradient(46vmax 40vmax at -8% 28%, var(--sky-leaf), transparent 70%),
+        radial-gradient(50vmax 38vmax at 100% 78%, var(--sky-lake), transparent 70%),
+        radial-gradient(44vmax 34vmax at 18% 108%, var(--sky-clay), transparent 70%);
 }
 
-/* Tap rings sit above the page and only move with transforms. */
-.light {
-    position: fixed;
+.contours {
+    position: absolute;
+    inset: -2%;
+    background: var(--contour);
+    -webkit-mask: url('../../assets/backdrop/contours.svg') center / cover no-repeat;
+    mask: url('../../assets/backdrop/contours.svg') center / cover no-repeat;
+}
+
+/* The moon and a handful of stars, each painted once. Only the night theme shows this layer. */
+.stars {
+    position: absolute;
     inset: 0;
-    z-index: var(--z-overlay);
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.ring {
-    position: fixed;
-    width: 20px;
-    height: 20px;
-    margin: -10px 0 0 -10px;
-    border-radius: 50%;
-    border: 1.5px solid var(--ink-3);
-    animation: wave 700ms var(--ease-out) forwards;
-}
-
-@keyframes wave {
-    from { transform: scale(0.4); opacity: 0.7; }
-    to { transform: scale(5); opacity: 0; }
+    opacity: var(--stars);
+    background-image:
+        radial-gradient(circle at 84% 9.5rem, rgb(232 242 247 / 0.82) 0 1.05rem, rgb(226 240 248 / 0.16) 1.12rem, rgb(226 240 248 / 0.05) 3.4rem, transparent 8rem),
+        radial-gradient(1.1px 1.1px at 12% 14%, rgb(226 240 248 / 0.9) 50%, transparent 51%),
+        radial-gradient(1px 1px at 27% 31%, rgb(226 240 248 / 0.55) 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 41% 9%, rgb(226 240 248 / 0.8) 50%, transparent 51%),
+        radial-gradient(1px 1px at 58% 22%, rgb(226 240 248 / 0.5) 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 69% 6%, rgb(255 244 214 / 0.8) 50%, transparent 51%),
+        radial-gradient(1px 1px at 81% 34%, rgb(226 240 248 / 0.6) 50%, transparent 51%),
+        radial-gradient(1.3px 1.3px at 93% 44%, rgb(226 240 248 / 0.7) 50%, transparent 51%),
+        radial-gradient(1px 1px at 6% 47%, rgb(226 240 248 / 0.45) 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 34% 55%, rgb(226 240 248 / 0.4) 50%, transparent 51%),
+        radial-gradient(1px 1px at 52% 41%, rgb(255 244 214 / 0.55) 50%, transparent 51%),
+        radial-gradient(1px 1px at 74% 58%, rgb(226 240 248 / 0.35) 50%, transparent 51%),
+        radial-gradient(1.1px 1.1px at 19% 68%, rgb(226 240 248 / 0.3) 50%, transparent 51%),
+        radial-gradient(1px 1px at 88% 17%, rgb(226 240 248 / 0.75) 50%, transparent 51%),
+        radial-gradient(1px 1px at 47% 27%, rgb(226 240 248 / 0.5) 50%, transparent 51%);
 }

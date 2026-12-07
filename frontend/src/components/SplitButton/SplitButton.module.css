@@ -1,0 +1,45 @@
+.wrap { position: relative; display: inline-flex; gap: 2px; }
+
+/* The two halves read as one button cut in two. */
+.main { --radius: var(--r-control) 5px 5px var(--r-control); }
+.more { --radius: 5px var(--r-control) var(--r-control) 5px; --pad: 0; width: calc(var(--h) * 0.86); }
+.more svg { transition: transform var(--t) var(--spring); }
+.more[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+.menu {
+    --glass-tint: var(--glass-fill-strong);
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: var(--z-overlay);
+    display: grid;
+    min-width: 12rem;
+    padding: 0.35rem;
+    border-radius: var(--r-node);
+    transform-origin: 100% 0;
+    animation: open 220ms var(--ease-out) both;
+}
+
+@keyframes open { from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.96); } }
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.4rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-align: left;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color var(--t-fast) var(--ease);
+}
+
+.item:hover, .item:focus-visible { background: var(--glass-well); outline: none; }
+.item:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.itemIcon { display: inline-flex; color: var(--ink-3); }
+.itemIcon svg { width: 1.1rem; height: 1.1rem; }

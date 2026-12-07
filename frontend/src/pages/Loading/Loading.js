@@ -1,26 +1,17 @@
 import { useCopy } from '../../content/copy/store';
 import styles from './Loading.module.css';
 
-const WORD = 'Loading';
-
-// Shown while a page's code downloads: a jelly hops and squashes over a bouncing word.
+// Shown while a page loads: a glass pill with five steps lighting in turn, like a small pipeline.
 const Loading = () => {
   const { loading } = useCopy('site');
   return (
     <div className={styles.wrap} role="status">
-      <span className="sr-only">{loading}</span>
-      <div className={styles.stage} aria-hidden="true">
-        <span className={styles.shadow} />
-        <span className={styles.hop}>
-          <span className={styles.jelly}>
-            <span className={styles.eyes}><i /><i /></span>
-          </span>
+      <div className={`glass-card ${styles.pill}`}>
+        <span className={styles.steps} aria-hidden="true">
+          {[0, 1, 2, 3, 4].map(i => <i key={i} style={{ '--i': i }} />)}
         </span>
+        <span className={styles.text}>{loading}</span>
       </div>
-      <p className={styles.word} aria-hidden="true">
-        {[...WORD].map((ch, i) => <span key={i} style={{ '--i': i }}>{ch}</span>)}
-        <span className={styles.dots}><i /><i /><i /></span>
-      </p>
     </div>
   );
 };

@@ -1,7 +1,9 @@
 export const NOT_FOUND_FIELDS = [
-  { key: 'chip', label: 'Status chip', type: 'text', default: 'Page not found' },
-  { key: 'title', label: 'Headline (marked word in *asterisks*)', type: 'text', default: 'This page wandered *off*.' },
-  { key: 'text', label: 'Text', type: 'textarea', default: 'The address does not match anything here. It may have moved, or it never existed. While you are here, grab one of the blocks and throw it.' },
-  { key: 'primary', label: 'Main button', type: 'text', default: 'Back to the start' },
-  { key: 'secondary', label: 'Second button', type: 'text', default: 'See the work' },
+  { key: 'chip', label: 'Small label', type: 'text', default: 'Error 404' },
+  { key: 'title', label: 'Headline', type: 'text', default: 'Route not found' },
+  { key: 'text', label: 'Text', type: 'textarea', default: 'Nothing is deployed at this address. It may have moved, or it was never here.' },
+  { key: 'request', label: 'Word before the address in the small readout', type: 'text', default: 'GET' },
+  { key: 'answer', label: 'Answer in the small readout', type: 'text', default: '404 no route matches' },
+  { key: 'primary', label: 'Main link, to the home page', type: 'text', default: 'Back to home' },
+  { key: 'secondary', label: 'Second link, to the contact page', type: 'text', default: 'Contact me' },
 ];
