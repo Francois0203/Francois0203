@@ -5,6 +5,7 @@
 // labels?: [{ text, x, y, align, from, over, floor }], aspect?: css ratio }. The last two are read by DiagramWindow.
 // build returns pack(...) output: { n, states, look, sway } in canvas pixels, plus an optional crown { x, y, r } for motes.
 // progress gets set.phase(group, 0..states-1) and set.lit(group, 0..1), and is called with scroll progress 0 to 1.
+// set.flow(group, laps per second) makes a group travel through its states in order, again and again, like a stream.
 import { join, kick, pointer } from './loop';
 import { makePainter, GROUPS, COLOURS } from './painter';
 
@@ -42,6 +43,7 @@ export const createField = (canvas, scene, { still = false } = {}) => {
   const colors = new Float32Array(COLOURS * 3);
   const lit = new Float32Array(GROUPS).fill(1);
   const stage = new Float32Array(GROUPS);
+  const flow = new Float32Array(GROUPS);
   const motes = scene.motes ? Array.from({ length: MOTES }, (_, i) => ({
     x: 0, y: 0, vx: 0, vy: 0, ux: Math.random() * 2 - 1, uy: Math.random(), seed: Math.random() * 100, firefly: i % 2 === 0,
   })) : [];
@@ -55,6 +57,7 @@ export const createField = (canvas, scene, { still = false } = {}) => {
   const set = {
     phase: (g, v) => { stage[g] = Math.max(0, Math.min(states.length - 1, v)); },
     lit: (g, v) => { lit[g] = v; },
+    flow: (g, v) => { flow[g] = v; },
   };
   const play = () => { scene.progress?.(progress, set); lit[MOTE_GROUP] = 1; };
 
@@ -153,6 +156,16 @@ export const createField = (canvas, scene, { still = false } = {}) => {
       const s = sway[i];
       let tx = morph ? homeOf(i, 0) : states[0][i * 2];
       let ty = morph ? homeOf(i, 1) : states[0][i * 2 + 1];
+      const rate = morph ? flow[look[i * 4 + 3]] : 0;
+      if (rate) {
+        // Each particle keeps its own place in the stream, so the stream stays evenly filled.
+        const u = (((still ? 0 : now * rate) + i * 0.618034) % 1) * (states.length - 1);
+        const a = Math.min(states.length - 2, Math.floor(u));
+        tx = states[a][i * 2] + (states[a + 1][i * 2] - states[a][i * 2]) * (u - a);
+        ty = states[a][i * 2 + 1] + (states[a + 1][i * 2 + 1] - states[a][i * 2 + 1]) * (u - a);
+        // Back at the start it jumps there, or the spring would drag it back along the stream.
+        if (!still && u < dt * rate * (states.length - 1) * 1.5) { x[i] = tx; y[i] = ty; vx[i] = 0; vy[i] = 0; }
+      }
       tx += s * breeze * (gust + 0.55 * Math.sin(now * 1.05 + phase[i]));
       ty += s * breeze * 0.3 * Math.sin(now * 1.4 + phase[i] * 1.7);
       let ax = (tx - x[i]) * SPRING - vx[i] * DAMP;

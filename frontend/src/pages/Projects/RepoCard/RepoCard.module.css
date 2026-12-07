@@ -1,0 +1,14 @@
+.card { display: flex; flex-direction: column; gap: 0.9rem; height: 100%; padding: 1.35rem 1.35rem 1.2rem; }
+
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
+.name { min-width: 0; overflow-wrap: anywhere; font-size: var(--text-xl); font-weight: 650; letter-spacing: var(--track-display); }
+
+/* Long descriptions are cut after a few lines; the README has the rest. */
+.about { display: -webkit-box; margin: 0; overflow: hidden; color: var(--ink-2); -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; }
+.lines { display: grid; gap: 0.55rem; }
+
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; margin: 0; padding: 0; list-style: none; }
+.count { display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--text-sm); font-weight: 550; color: var(--ink-2); }
+.count svg { width: 0.95rem; height: 0.95rem; color: var(--warn); }
+
+.foot { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.3rem; }

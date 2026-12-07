@@ -69,3 +69,20 @@ export const toCredential = (c = {}) => {
 // Earned first, then in the order set in the admin.
 export const credentialsOf = (list = []) => list.map(toCredential).filter(c => c.name)
   .sort((a, b) => (a.status === 'earned' ? 0 : 1) - (b.status === 'earned' ? 0 : 1) || a.order - b.order);
+
+// The first year written in a date, or ''.
+export const yearOf = (text) => (/\b(19|20)\d{2}\b/.exec(clean(text)) ?? [''])[0];
+
+// How many months a record covers, counting both the first and the last month. A date with only a year counts to December.
+export const monthsOf = (r, now = new Date()) => {
+  const start = startKey({ start: r?.start });
+  if (start === null) return 0;
+  const endText = clean(r?.end);
+  let end = now.getFullYear() * 12 + now.getMonth();
+  if (endText) {
+    const key = startKey({ start: endText });
+    if (key === null) return 0;
+    end = MONTHS.some(m => endText.toLowerCase().includes(m)) ? key : key + 11;
+  }
+  return Math.max(1, end - start + 1);
+};

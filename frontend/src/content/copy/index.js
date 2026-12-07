@@ -1,5 +1,9 @@
 import { HOME_FIELDS }      from './home';
 import { PAGES_FIELDS }     from './pages';
+import { PROJECTS_FIELDS }  from './projects';
+import { CONTACT_FIELDS }   from './contact';
+import { EXPERIENCE_FIELDS } from './experience';
+import { ABOUT_FIELDS }     from './about';
 import { BIO_FIELDS }       from './bio';
 import { CREDENTIALS_FIELDS } from './credentials';
 import { SHELL_FIELDS }     from './shell';
@@ -12,6 +16,10 @@ import { A11Y_FIELDS }      from './a11y';
 export const COPY_SCHEMA = [
   { key: 'home',     label: 'Home',     area: 'Pages', tone: 'moss', hint: 'The first page: hero buttons and the pipeline window', fields: HOME_FIELDS },
   { key: 'pages',    label: 'Other pages', area: 'Pages', tone: 'clay', hint: 'Titles of Experience, Projects, About and Contact', fields: PAGES_FIELDS },
+  { key: 'projects', label: 'Projects', area: 'Pages', tone: 'lichen', hint: 'Client sites, repositories and the two diagram windows', fields: PROJECTS_FIELDS },
+  { key: 'experience', label: 'Experience', area: 'Pages', tone: 'moss', hint: 'The roles page and its three diagram windows', fields: EXPERIENCE_FIELDS },
+  { key: 'about',    label: 'About',    area: 'Pages', tone: 'heather', hint: 'Quick facts, the study window, photos and the CV band', fields: ABOUT_FIELDS },
+  { key: 'contact',  label: 'Contact',  area: 'Pages', tone: 'lake', hint: 'The contact form, its messages and the details beside it', fields: CONTACT_FIELDS },
   { key: 'bio',      label: 'Record and CV', area: 'Pages', tone: 'lake', hint: 'Headings for the record, and the CV PDF', fields: BIO_FIELDS },
   { key: 'notFound', label: 'Page not found', area: 'Pages', tone: 'heather', hint: 'Shown for a wrong address', fields: NOT_FOUND_FIELDS },
   { key: 'legal',    label: 'Privacy and terms', area: 'Pages', tone: 'lake', hint: 'The two policy pages', fields: LEGAL_FIELDS },

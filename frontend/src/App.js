@@ -30,6 +30,7 @@ const App = () => {
           <Route path="/about" element={<About />} />
           <Route path="/bio" element={<Navigate to="/about" replace />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/connect" element={<Navigate to="/contact" replace />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           {Ui && <Route path="/__ui" element={<Ui />} />}

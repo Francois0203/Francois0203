@@ -27,7 +27,8 @@ export const jumpToTop = () => {
 
 export const scrollToElement = (el) => {
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: -96 });
+  // Lenis already honours the CSS scroll-padding-top, so no extra offset.
+  if (lenis) lenis.scrollTo(el);
   else el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
 };
 
