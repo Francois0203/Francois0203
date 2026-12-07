@@ -3,7 +3,7 @@ import { toast } from '../../../../components/Toast';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
 import useDraft from '../../hooks/useDraft';
 import Field, { Toggle } from '../../parts/Field';
-import TagInput from '../../parts/TagInput';
+import TagInput, { TAG_HINT } from '../../parts/TagInput';
 import SaveBar from '../../parts/SaveBar';
 import { FormSkeleton, LoadFailed } from '../../parts/Skeletons';
 
@@ -38,8 +38,8 @@ const InterestsSection = () => {
 
   return (
     <div>
-      <Field id="interests-input" label="Interests">
-        <TagInput id="interests-input" value={form.items} onChange={items => change(prev => ({ ...prev, items }))} placeholder="Add an interest, e.g. Hiking" />
+      <Field label="Interests" hint={TAG_HINT}>
+        <TagInput value={form.items} onChange={items => change(prev => ({ ...prev, items }))} placeholder="Add an interest, e.g. Hiking" hint={false} />
       </Field>
       <Toggle label="Show interests on the CV" checked={form.onCv} onChange={onCv => change(prev => ({ ...prev, onCv }))} />
       <SaveBar save={save} dirty={dirty} onCancel={discard} label="Save interests" />

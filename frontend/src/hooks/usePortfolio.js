@@ -1,5 +1,4 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { getPortfolio, getCopy } from '../firebase/firestore';
 import { setCopyOverrides } from '../content/copy/store';
 
 // The public record is read once and shared, so the nav, the footer and the page all show the same data.
@@ -11,9 +10,12 @@ const set = (next) => { state = next; listeners.forEach(fn => fn()); };
 
 const load = () => {
   started = true;
-  // The admin's own wording replaces the defaults as soon as it arrives.
-  getCopy().then(setCopyOverrides).catch(() => {});
-  getPortfolio().then(
+  // The database code is fetched here, after the first paint, so the page shell never waits for it.
+  import('../firebase/firestore').then(({ getPortfolio, getCopy }) => {
+    // The admin's own wording replaces the defaults as soon as it arrives.
+    getCopy().then(setCopyOverrides).catch(() => {});
+    return getPortfolio();
+  }).then(
     d => set(d.failed.includes('personal') ? { data: null, failed: true } : { data: d, failed: false }),
     () => set({ data: null, failed: true }),
   );

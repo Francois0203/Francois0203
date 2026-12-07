@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { MdEdit, MdDeleteOutline, MdAddPhotoAlternate, MdSwapHoriz } from 'react-icons/md';
 import { subscribePhotos, uploadPhoto, updatePhoto, deletePhoto, replacePhotoImage } from '../../../../firebase/photos';
-import { subscribeExperience, subscribeEducation, reorderCollection } from '../../../../firebase/admin';
+import { reorderCollection } from '../../../../firebase/admin';
 import { toast } from '../../../../components/Toast';
 import Modal from '../../../../components/Modal';
 import KebabMenu from '../../../../components/KebabMenu';
 import Button from '../../../../components/Button';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
 import { SortableList, DragHandle, moveItems } from '../../parts/Sortable';
-import Field from '../../parts/Field';
+import Field, { Input, Textarea } from '../../parts/Field';
 import { ListSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
 import styles from './PhotosSection.module.css';
@@ -17,13 +17,12 @@ const MAX_MB = 40;
 const SHOW_CHECK_MS = 650;
 
 // The caption form in the edit window. onSave must reject when the save fails.
-const PhotoForm = ({ photo, records, onSave, onClose }) => {
+const PhotoForm = ({ photo, onSave, onClose }) => {
   const [form, setForm] = useState(() => ({
     caption: photo.caption ?? '',
     where: photo.where ?? '',
     when: photo.when ?? '',
     note: photo.note ?? '',
-    chapter: photo.chapter ?? '',
   }));
   const set = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
   const save = useAsyncAction(async () => { await onSave(form); return true; });
@@ -33,27 +32,21 @@ const PhotoForm = ({ photo, records, onSave, onClose }) => {
 
   return (
     <div>
-      <figure className={styles.formPreview} style={{ '--tint': photo.tint }}>
+      <figure className={`glass-well ${styles.formPreview}`} style={{ '--tint': photo.tint }}>
         <img src={photo.thumb || photo.src} alt="" />
       </figure>
       <div className={formStyles.grid}>
-        <Field id="ph-caption" label="Caption" wide>
-          <input id="ph-caption" type="text" maxLength={80} value={form.caption} onChange={e => set('caption', e.target.value)} />
+        <Field label="Caption" wide>
+          <Input type="text" maxLength={80} value={form.caption} onChange={e => set('caption', e.target.value)} />
         </Field>
-        <Field id="ph-where" label="Where">
-          <input id="ph-where" type="text" maxLength={60} value={form.where} onChange={e => set('where', e.target.value)} />
+        <Field label="Where">
+          <Input type="text" maxLength={60} value={form.where} onChange={e => set('where', e.target.value)} />
         </Field>
-        <Field id="ph-when" label="When">
-          <input id="ph-when" type="text" maxLength={30} value={form.when} onChange={e => set('when', e.target.value)} />
+        <Field label="When">
+          <Input type="text" maxLength={30} value={form.when} onChange={e => set('when', e.target.value)} />
         </Field>
-        <Field id="ph-note" label="A line about it (optional)" wide>
-          <textarea id="ph-note" rows={3} maxLength={280} value={form.note} onChange={e => set('note', e.target.value)} />
-        </Field>
-        <Field id="ph-chapter" label="Belongs with" wide>
-          <select id="ph-chapter" value={form.chapter} onChange={e => set('chapter', e.target.value)}>
-            <option value="">Nothing, it is a life photo</option>
-            {records.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
-          </select>
+        <Field label="A line about it (optional)" wide>
+          <Textarea rows={3} maxLength={280} value={form.note} onChange={e => set('note', e.target.value)} />
         </Field>
       </div>
       <div className={formStyles.actions}>
@@ -71,8 +64,6 @@ const PhotosSection = ({ tone }) => {
   const [uploads, setUploads] = useState([]);
   const [editing, setEditing] = useState(null);
   const [over, setOver] = useState(false);
-  const [experience, setExperience] = useState([]);
-  const [education, setEducation] = useState([]);
   const inputRef = useRef(null);
   const countRef = useRef(0);
   const swapRef = useRef(null);
@@ -82,17 +73,6 @@ const PhotosSection = ({ tone }) => {
     (rows) => { setPhotos(rows); countRef.current = rows.length; setLoaded(true); },
     () => { setFailed(true); toast.error('Failed to load photos'); },
   ), []);
-
-  useEffect(() => {
-    const a = subscribeExperience(setExperience, () => {});
-    const b = subscribeEducation(setEducation, () => {});
-    return () => { a(); b(); };
-  }, []);
-
-  const records = [
-    ...experience.map(e => ({ id: `exp-${e.id}`, label: [e.company, e.role].filter(Boolean).join(', ') })),
-    ...education.map(e => ({ id: `edu-${e.id}`, label: [e.institution, e.degree].filter(Boolean).join(', ') })),
-  ];
 
   const addFiles = async (fileList) => {
     const files = [...fileList].filter(f => f.type.startsWith('image/'));
@@ -172,7 +152,7 @@ const PhotosSection = ({ tone }) => {
   return (
     <div>
       <div
-        className={styles.drop}
+        className={`glass-well ${styles.drop}`}
         data-over={over ? '' : undefined}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
@@ -201,9 +181,9 @@ const PhotosSection = ({ tone }) => {
         {photos.length > 1 ? 'Click a photo to caption it. Drag the handle to change the order.' : `${photos.length} photo${photos.length === 1 ? '' : 's'}`}
       </p>
 
-      {photos.length === 0 && uploads.length === 0 && <p className={formStyles.empty}>No photos yet.</p>}
+      {photos.length === 0 && uploads.length === 0 && <p className={`glass-well ${formStyles.empty}`}>No photos yet.</p>}
 
-      <SortableList items={photos} getId={p => p.id} onReorder={handleReorder} layout="wrap" className={styles.grid} itemClassName={styles.tile}>
+      <SortableList items={photos} getId={p => p.id} onReorder={handleReorder} layout="wrap" className={styles.grid} itemClassName={`glass-card ${styles.tile}`}>
         {(photo, i, handle) => (
           <>
             <button type="button" className={styles.tileImage} style={{ '--tint': photo.tint }} onClick={() => setEditing(photo)} aria-label={`Edit photo ${i + 1}${photo.caption ? `: ${photo.caption}` : ''}`}>
@@ -232,7 +212,7 @@ const PhotosSection = ({ tone }) => {
       <input ref={swapRef} type="file" accept="image/*" hidden onChange={handleReplace} />
 
       <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit photo" size="lg" tone={tone} className={formStyles.ui}>
-        {editing && <PhotoForm photo={editing} records={records} onSave={handleSave} onClose={() => setEditing(null)} />}
+        {editing && <PhotoForm photo={editing} onSave={handleSave} onClose={() => setEditing(null)} />}
       </Modal>
     </div>
   );

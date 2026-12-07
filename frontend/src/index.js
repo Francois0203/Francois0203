@@ -1,3 +1,5 @@
+// First, so the policy is in place before any other code runs.
+import './trustedTypes';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

@@ -1,12 +1,5 @@
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { db, PUBLIC_LIST_LIMIT } from './index';
-
-export const getStudioSites = async () => {
-  const snap = await getDocs(
-    query(collection(db, 'studioSites'), orderBy('order'), limit(PUBLIC_LIST_LIMIT)),
-  );
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-};
+// The database code loads on the first read, so the page can paint before it arrives.
+export const getStudioSites = () => import('./firestore').then(m => m.listOrdered('studioSites'));
 
 // Skip repos with no live site.
 export const hasLiveSite = (p) => Array.isArray(p?.sites) && p.sites.length > 0;

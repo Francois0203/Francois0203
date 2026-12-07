@@ -15,9 +15,12 @@ const Inline = ({ text }) => {
   for (const m of text.matchAll(LINK)) {
     parts.push(text.slice(last, m.index));
     const [, label, href] = m;
-    parts.push(href.startsWith('/')
+    // Only site paths, web links and mail links become links; anything else stays plain text.
+    parts.push(/^\/(?!\/)/.test(href)
       ? <Link key={m.index} to={href}>{label}</Link>
-      : <a key={m.index} href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a>);
+      : /^(https?:\/\/|mailto:)/i.test(href)
+        ? <a key={m.index} href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a>
+        : label);
     last = m.index + m[0].length;
   }
   parts.push(text.slice(last));

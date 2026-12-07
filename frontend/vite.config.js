@@ -40,14 +40,64 @@ const headFor = (page) => {
   return tags.join('\n    ')
 }
 
-// The CSP in firebase.json allows the inline theme script by hash, so any edit to it must update the hash there too.
-const checkInlineScripts = (html) => {
-  const csp = JSON.parse(readFileSync(new URL('../firebase.json', import.meta.url), 'utf8'))
-    .hosting.headers.flatMap(h => h.headers).find(h => h.key === 'Content-Security-Policy').value
-  for (const [, body] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
-    const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`
-    if (!csp.includes(hash)) throw new Error(`Inline script changed: put ${hash} in script-src in firebase.json`)
+const headerCsp = () => JSON.parse(readFileSync(new URL('../firebase.json', import.meta.url), 'utf8'))
+  .hosting.headers.flatMap(h => h.headers).find(h => h.key === 'Content-Security-Policy').value
+
+const directive = (csp, name) => csp.split(';').map(d => d.trim()).find(d => d.startsWith(`${name} `)) ?? ''
+
+// The CSP in firebase.json allows the inline theme script and style by hash, so any edit to them must update the hash there too.
+const checkInlineBlocks = (html, csp) => {
+  for (const [tag, list] of [['script', 'script-src'], ['style', 'style-src-elem']]) {
+    for (const [, body] of html.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))) {
+      const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`
+      if (!directive(csp, list).includes(hash)) throw new Error(`Inline ${tag} changed: put ${hash} in ${list} in firebase.json`)
+    }
   }
+}
+
+// Google sign-in needs this, and only /admin signs in. /admin is served from 404.html, which keeps the header's wider policy.
+const ADMIN_ONLY = ['https://apis.google.com']
+// Every server a public page talks to. A new one must be added here, or the browser blocks the request.
+const PUBLIC_CONNECT = [
+  "'self'",
+  // The CV's layout engine unpacks itself from a data: address, which never leaves the browser.
+  'data:',
+  'https://firestore.googleapis.com',
+  'https://firebaseappcheck.googleapis.com',
+  'https://content-firebaseappcheck.googleapis.com',
+  'https://firebasestorage.googleapis.com',
+  'https://europe-west1-francois-portfolio.cloudfunctions.net',
+  'https://www.google.com/recaptcha/',
+  'https://avatars.githubusercontent.com',
+]
+
+// A second, tighter policy for the public pages. A browser obeys both, so this one can only take away.
+const publicCspTag = (csp) => {
+  const scripts = directive(csp, 'script-src').split(/\s+/).filter(v => !ADMIN_ONLY.includes(v)).join(' ')
+  return `<meta http-equiv="Content-Security-Policy" content="${scripts}; connect-src ${PUBLIC_CONNECT.join(' ')}" />`
+}
+
+// The text font is fetched with the page, not after the stylesheet, so the first words do not change shape.
+const fontPreload = (bundle) => {
+  const font = Object.keys(bundle).find(f => /ibm-plex-sans-latin-wght-normal-[\w-]+\.woff2$/.test(f))
+  return font ? `<link rel="preload" href="/${font}" as="font" type="font/woff2" crossorigin />` : ''
+}
+
+// The page's data comes from these servers, so the connections open while the scripts are still loading.
+const DATA_ORIGINS = ['https://firestore.googleapis.com', 'https://content-firebaseappcheck.googleapis.com']
+// reCAPTCHA runs before any data is read. Its scripts load without the crossorigin flag, so their connections must too.
+const SCRIPT_ORIGINS = ['https://www.google.com', 'https://www.gstatic.com']
+
+// The database code is asked for right after the first paint, so it is downloaded alongside the main script.
+const dataPreloads = (bundle) => {
+  const chunks = Object.values(bundle).filter(c => c.type === 'chunk')
+  const reads = chunks.find(c => c.facadeModuleId?.replace(/\\/g, '/').endsWith('/src/firebase/firestore.js'))
+  const files = reads ? [reads.fileName, ...reads.imports.filter(f => !bundle[f]?.isEntry)] : []
+  return [
+    ...DATA_ORIGINS.map(o => `<link rel="preconnect" href="${o}" crossorigin />`),
+    ...SCRIPT_ORIGINS.map(o => `<link rel="preconnect" href="${o}" />`),
+    ...files.map(f => `<link rel="modulepreload" href="/${f}" crossorigin />`),
+  ].join('\n    ')
 }
 
 // One HTML file per page with its own head, plus the sitemap and robots.txt.
@@ -58,11 +108,17 @@ const seoPages = () => ({
   generateBundle(_, bundle) {
     // LF everywhere, so a Windows checkout builds the same bytes (and script hash) as CI.
     const shell = bundle['index.html'].source.replace(/\r\n/g, '\n')
-    checkInlineScripts(shell)
+    const csp = headerCsp()
+    checkInlineBlocks(shell, csp)
     const stripped = shell
       .replace(/\s*<title>[\s\S]*?<\/title>/, '')
       .replace(/\s*<meta name="description"[^>]*>/, '')
-    const render = (page) => stripped.replace('</head>', `  ${headFor(page)}\n  </head>`)
+      .replace('</head>', `  ${fontPreload(bundle)}\n    ${dataPreloads(bundle)}\n  </head>`)
+    const charset = '<meta charset="utf-8" />'
+    if (!stripped.includes(charset)) throw new Error('index.html must keep its charset tag: the public security policy goes right after it')
+    // The policy tag must come before any script. The 404 page is left out because /admin is served from it.
+    const render = (page) => (page === NOT_FOUND_META ? stripped : stripped.replace(charset, `${charset}\n    ${publicCspTag(csp)}`))
+      .replace('</head>', `  ${headFor(page)}\n  </head>`)
 
     for (const page of [...PAGE_META, NOT_FOUND_META]) {
       if (page.file === 'index.html') bundle['index.html'].source = render(page)

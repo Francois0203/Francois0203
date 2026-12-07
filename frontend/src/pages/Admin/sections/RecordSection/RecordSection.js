@@ -70,16 +70,16 @@ const RecordSection = ({ title, tone, fields, subscribe, onCreate, onUpdate, onD
         <Button variant="primary" size="sm" icon={<MdAdd />} onClick={() => setModal({})}>Add</Button>
       </div>
 
-      {records.length === 0 && <p className={formStyles.empty}>No {name} entries yet.</p>}
+      {records.length === 0 && <p className={`glass-well ${formStyles.empty}`}>No {name} entries yet.</p>}
 
-      <SortableList className={formStyles.list} items={records} getId={r => r.id} onReorder={handleReorder} itemClassName={formStyles.listRow}>
+      <SortableList className={formStyles.list} items={records} getId={r => r.id} onReorder={handleReorder} itemClassName={`glass-card ${formStyles.listRow}`}>
         {(rec, i, handle) => (
           <>
             <DragHandle {...handle} label={`Move ${name} entry ${i + 1}`} />
             <button type="button" className={formStyles.listRowContent} onClick={() => setModal({ record: rec })}>
               <span className={formStyles.rowTitle}>{titleOf(rec)}</span>
               <span className={formStyles.rowMeta}>{metaOf(rec)}</span>
-              {rec.showOnCv === false && <span className={formStyles.flag}>not on the CV</span>}
+              {rec.showOnCv === false && <span className={`glass-chip ${formStyles.flag}`}>not on the CV</span>}
             </button>
             <KebabMenu
               ariaLabel={`More actions for ${titleOf(rec) || `${name} entry ${i + 1}`}`}

@@ -1,6 +1,8 @@
 // Kubernetes pods scaling out: one row per name. Each row gathers into a single pod, which then splits into more
 // pods, one at a time, as progress goes from 0 to 1. names: [text, ...], replicas: how many pods each row ends with.
-import { disc, line, pack, ring, scatter, seeded, smooth } from '../shapes';
+import { pack, scatter, seeded, smooth, SIZE } from '../shapes';
+import { gapFor, glyph } from '../icons';
+import { row } from './draw';
 
 export const podsScene = (names, replicas = 3, narrow = false) => {
   const shown = names.slice(0, narrow ? 4 : 5);
@@ -11,7 +13,7 @@ export const podsScene = (names, replicas = 3, narrow = false) => {
   const steps = pods - 1;
 
   return {
-    palette: ['--accent', '--info', '--ink-3', '--tree-leaf-6'],
+    palette: ['--accent', '--info', '--ink-3'],
     breeze: 0.3,
     aspect: narrow ? `4 / ${(0.4 + rows * 1.15).toFixed(2)}` : `16 / ${(1.6 + rows * 1.9).toFixed(2)}`,
     labels: shown.map((text, i) => ({
@@ -23,25 +25,30 @@ export const podsScene = (names, replicas = 3, narrow = false) => {
     })),
     build(w, h, { low }) {
       const rand = seeded(47);
-      const k = low ? 0.5 : 1;
-      const r = Math.min((h / rows) * (narrow ? 0.2 : 0.27), w * (narrow ? 0.085 : 0.042));
+      const gap = gapFor(low);
+      const size = Math.min((h / rows) * (narrow ? 0.46 : 0.62), w * (narrow ? 0.18 : 0.09), 48);
       const list = [];
       for (let i = 0; i < rows; i++) {
         const y = rowY(i) * h;
         const x = (pod) => podX(pod) * w;
-        const dust = () => scatter(x(0), y, r * 3.2, r * 2.4, 1, rand)[0];
+        const dust = () => scatter(x(0), y, size * 1.6, size * 1.2, 1, rand)[0];
         // A particle that ends in pod 2 rides along in pod 0, then pod 1, so each split pulls a pod in two.
         const path = (to, pod) => [dust(), ...Array.from({ length: pods }, (_, s) => [to[0] - x(pod) + x(Math.min(pod, s)), to[1]])];
         for (let pod = 0; pod < pods; pod++) {
-          ring(x(pod), y, r, Math.round(64 * k), rand, 0.1).forEach(to => list.push({ at: path(to, pod), group: i, colour: 0, size: 1.8, alpha: 0.95, sway: 0.22 }));
-          disc(x(pod), y, r * 0.55, Math.round(34 * k), rand).forEach(to => list.push({ at: path(to, pod), group: i, colour: 1, size: 1.5, alpha: 0.75, sway: 0.4 }));
+          const icon = glyph('pod', x(pod), y, size, { gap });
+          icon.body.forEach(to => list.push({ at: path(to, pod), group: i, colour: 0, size: SIZE.base, alpha: 0.95, sway: 0.2 }));
+          icon.detail.forEach(to => list.push({ at: path(to, pod), group: i, colour: 1, size: SIZE.base, alpha: 0.9, sway: 0.2 }));
         }
-        // The thread between pods is drawn out as each new pod leaves.
-        line(x(0) + r * 1.3, y, x(pods - 1) - r * 1.3, y, Math.round(((x(pods - 1) - x(0)) / 5) * k), rand, 1.5).forEach((to) => {
-          list.push({ at: [dust(), ...Array.from({ length: pods }, (_, s) => [Math.min(to[0], x(s)), to[1]])], group: i, colour: 2, size: 1.2, alpha: 0.65, sway: 0.3 });
+        // The thread between pods is drawn out as each new pod leaves. Until then its dots wait on that pod's outline.
+        const edge = glyph('node', x(0), y, size, { gap }).body;
+        row(x(0) + size * 0.6, y, x(pods - 1) - size * 0.6, y, gap * 1.6).forEach((to, j) => {
+          // It skips the pods it passes behind.
+          for (let pod = 1; pod < pods - 1; pod++) if (Math.abs(to[0] - x(pod)) < size * 0.6) return;
+          const wait = edge[(j * 7) % edge.length];
+          list.push({ at: [dust(), ...Array.from({ length: pods }, (_, s) => (to[0] < x(s) ? to : [wait[0] - x(0) + x(s), wait[1]]))], group: i, colour: 2, size: SIZE.fine, alpha: 0.65, sway: 0.25 });
         });
       }
-      return { ...pack(list, pods + 1), unit: Math.max(0.85, Math.min(1.2, w / 620)) };
+      return pack(list, pods + 1);
     },
     progress(p, set) {
       for (let i = 0; i < rows; i++) {

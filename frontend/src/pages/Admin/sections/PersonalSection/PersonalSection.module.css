@@ -1,12 +1,13 @@
-.photoRow { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1rem; }
+.photoRow { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 0.75rem; padding: 0.9rem; border-radius: var(--r-card); }
 
 .photo {
     flex: none;
-    width: 6rem;
-    height: 6rem;
+    width: 6.5rem;
+    height: 6.5rem;
     overflow: hidden;
     border-radius: var(--r-node);
-    background: var(--well);
+    background: var(--glass-well);
+    box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-cast-low);
     transition: opacity var(--t) var(--ease);
 }
 
@@ -15,3 +16,8 @@
 
 .photoText { display: grid; gap: 0.3rem; min-width: 0; }
 .photoActions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+
+@media (max-width: 480px) {
+    .photoRow { align-items: flex-start; }
+    .photo { width: 4.5rem; height: 4.5rem; }
+}

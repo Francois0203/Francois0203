@@ -6,8 +6,11 @@ import styles from './TagInput.module.css';
 const split = (text) => String(text).split(/[,\n]/).map(s => s.trim()).filter(Boolean);
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
+// The help line for a tag box, for a Field that shows it in its own hint.
+export const TAG_HINT = 'Click a tag to rename it. Enter or comma adds, a pasted list adds several, drag to reorder.';
+
 // One field for any short list. Enter or comma adds, paste splits, drag reorders, click renames.
-const TagInput = ({ id, value = [], onChange, placeholder = 'Type and press Enter', hint = true }) => {
+const TagInput = ({ id, value = [], onChange, placeholder = 'Type and press Enter', hint = true, 'aria-describedby': describedBy }) => {
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(null);
   const [editText, setEditText] = useState('');
@@ -79,7 +82,7 @@ const TagInput = ({ id, value = [], onChange, placeholder = 'Type and press Ente
 
   return (
     <div>
-      <div className={styles.box} onClick={e => { if (e.target === e.currentTarget) entryRef.current?.focus(); }}>
+      <div className={`glass-well ${styles.box}`} onClick={e => { if (e.target === e.currentTarget) entryRef.current?.focus(); }}>
         <SortableList
           items={value}
           getId={(v) => `tag:${v}`}
@@ -104,7 +107,7 @@ const TagInput = ({ id, value = [], onChange, placeholder = 'Type and press Ente
               }}
             />
           ) : (
-            <span className={styles.tag} data-flash={flash === i ? '' : undefined}>
+            <span className={`glass-chip ${styles.tag}`} data-flash={flash === i ? '' : undefined}>
               <span
                 {...handle}
                 className={styles.name}
@@ -130,6 +133,7 @@ const TagInput = ({ id, value = [], onChange, placeholder = 'Type and press Ente
 
         <input
           id={id}
+          aria-describedby={describedBy}
           ref={entryRef}
           className={styles.entry}
           value={draft}
@@ -144,9 +148,7 @@ const TagInput = ({ id, value = [], onChange, placeholder = 'Type and press Ente
         />
       </div>
       {hint && (
-        <p className={styles.hint}>
-          Click a tag to rename it. Enter or comma adds, a pasted list adds several, drag to reorder.
-        </p>
+        <p className={styles.hint}>{TAG_HINT}</p>
       )}
     </div>
   );

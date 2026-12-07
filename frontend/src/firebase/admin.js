@@ -4,7 +4,6 @@ import {
   query, orderBy, serverTimestamp, writeBatch, deleteField,
 } from 'firebase/firestore';
 import { db } from './index';
-import { releaseChapter } from './photos';
 
 const blank = (v) => v === '' || v === null || v === undefined || (Array.isArray(v) && v.length === 0);
 
@@ -39,17 +38,42 @@ export const reorderCollection = (col, ids) => {
 const portfolioSnap = (id, cb, onErr) =>
   onSnapshot(portfolioRef(id), snap => cb(snap.data() ?? {}), onErr);
 
-export const subscribePersonal = (cb, onErr) =>
-  portfolioSnap('personal', cb, onErr);
+// Facts kept for the admin's own records. Everyone can read portfolio/, so these live in private/, which only an admin can open.
+const PRIVATE_KEYS = { personal: ['dateOfBirth', 'gender', 'driversLicense', 'faith'], contact: ['phone'] };
+const privateRef = (id) => doc(db, 'private', id);
 
-export const updatePersonal = (data) =>
-  setDoc(portfolioRef('personal'), { ...pruneEmpty(data), updatedAt: serverTimestamp() }, { merge: true });
+// The public and private halves load separately and are handed on as one record, once both are in.
+const splitSnap = (id, cb, onErr) => {
+  let open;
+  let closed;
+  const emit = () => { if (open && closed) cb({ ...open, ...closed }); };
+  const stopOpen = onSnapshot(portfolioRef(id), (snap) => { open = snap.data() ?? {}; emit(); }, onErr);
+  const stopClosed = onSnapshot(privateRef(id), (snap) => { closed = snap.data() ?? {}; emit(); }, onErr);
+  return () => { stopOpen(); stopClosed(); };
+};
 
-export const subscribeContact = (cb, onErr) =>
-  portfolioSnap('contact', cb, onErr);
+// A private field is saved to the private record and deleted from the public one in the same step, which also moves any that were saved there before.
+const splitSave = (id, data) => {
+  const hidden = (key) => PRIVATE_KEYS[id].includes(key);
+  const open = Object.fromEntries(Object.entries(data).filter(([k]) => !hidden(k)));
+  const closed = Object.fromEntries(Object.entries(data).filter(([k]) => hidden(k)));
+  const batch = writeBatch(db);
+  batch.set(portfolioRef(id), {
+    ...pruneEmpty(open),
+    ...Object.fromEntries(Object.keys(closed).map(k => [k, deleteField()])),
+    updatedAt: serverTimestamp(),
+  }, { merge: true });
+  if (Object.keys(closed).length) batch.set(privateRef(id), { ...pruneEmpty(closed), updatedAt: serverTimestamp() }, { merge: true });
+  return batch.commit();
+};
 
-export const updateContact = (data) =>
-  setDoc(portfolioRef('contact'), { ...pruneEmpty(data), updatedAt: serverTimestamp() }, { merge: true });
+export const subscribePersonal = (cb, onErr) => splitSnap('personal', cb, onErr);
+
+export const updatePersonal = (data) => splitSave('personal', data);
+
+export const subscribeContact = (cb, onErr) => splitSnap('contact', cb, onErr);
+
+export const updateContact = (data) => splitSave('contact', data);
 
 export const subscribeDonation = (cb, onErr) =>
   portfolioSnap('donation', cb, onErr);
@@ -110,10 +134,8 @@ export const createExperience = (data) =>
 
 export const updateExperience = (id, data) => saveRecord('experience', id, data);
 
-export const deleteExperience = async (id) => {
-  await deleteDoc(doc(db, 'experience', id));
-  await releaseChapter(`exp-${id}`).catch(() => {});
-};
+export const deleteExperience = (id) =>
+  deleteDoc(doc(db, 'experience', id));
 
 export const subscribeEducation = (cb, onErr) =>
   onSnapshot(
@@ -131,10 +153,8 @@ export const createEducation = (data) =>
 
 export const updateEducation = (id, data) => saveRecord('education', id, data);
 
-export const deleteEducation = async (id) => {
-  await deleteDoc(doc(db, 'education', id));
-  await releaseChapter(`edu-${id}`).catch(() => {});
-};
+export const deleteEducation = (id) =>
+  deleteDoc(doc(db, 'education', id));
 
 export const subscribeCertifications = (cb, onErr) =>
   onSnapshot(

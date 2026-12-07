@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback } from 'react';
 import useAsyncAction from './useAsyncAction';
 import { useCopy } from '../content/copy/store';
 import { githubAvatar } from '../content/avatar';
@@ -21,16 +21,9 @@ const useCvDownload = (data) => {
   const t = useCopy('bio');
   const badges = useCopy('credentials');
 
-  // Fetch the large PDF engine while the visitor reads, but not on weak machines.
-  useEffect(() => {
-    if (!data || document.documentElement.dataset.tier === 'low') return undefined;
-    const warm = () => { import('../cv'); };
-    if ('requestIdleCallback' in window) {
-      const handle = requestIdleCallback(warm, { timeout: 8000 });
-      return () => cancelIdleCallback(handle);
-    }
-    const timer = setTimeout(warm, 4000);
-    return () => clearTimeout(timer);
+  // The PDF engine is large, so it is fetched only when the visitor reaches for the button.
+  const warm = useCallback(() => {
+    if (data && document.documentElement.dataset.tier !== 'low') import('../cv').catch(() => {});
   }, [data]);
 
   const action = useAsyncAction(async () => {
@@ -69,7 +62,7 @@ const useCvDownload = (data) => {
     }
   });
 
-  return { ...action, ready: Boolean(data), label: t.printLabel };
+  return { ...action, warm, ready: Boolean(data), label: t.printLabel };
 };
 
 export default useCvDownload;

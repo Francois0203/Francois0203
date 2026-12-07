@@ -4,7 +4,7 @@ import Button from '../../../../components/Button';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
 import { labelOf } from '../../../../content/records';
 import TagInput from '../TagInput';
-import Field, { Toggle } from '../Field';
+import Field, { Toggle, Input, Textarea, Select } from '../Field';
 import formStyles from '../../AdminForms.module.css';
 
 const SHOW_CHECK_MS = 650;
@@ -20,14 +20,19 @@ const RecordForm = ({ fields, initial = {}, onSave, onCancel, onSaved }) => {
     });
     return f;
   });
+  const [missing, setMissing] = useState([]);
 
-  const set = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
+  const set = (key, value) => {
+    setForm(prev => ({ ...prev, [key]: value }));
+    setMissing(prev => prev.filter(k => k !== key));
+  };
 
   const save = useAsyncAction(async () => {
-    const missing = fields.find(f => f.required && !String(form[f.key] ?? '').trim());
-    if (missing) {
-      toast.warning(`"${missing.label}" is required.`);
-      document.getElementById(`rf-${missing.key}`)?.focus();
+    const empty = fields.filter(f => f.required && !String(form[f.key] ?? '').trim()).map(f => f.key);
+    setMissing(empty);
+    if (empty.length) {
+      toast.warning('Fill in the marked fields first.');
+      document.querySelector(`[data-record-field="${empty[0]}"]`)?.focus();
       return false;
     }
     await onSave({ ...form });
@@ -42,21 +47,18 @@ const RecordForm = ({ fields, initial = {}, onSave, onCancel, onSaved }) => {
     <div>
       <div className={formStyles.grid}>
         {fields.map((f) => {
-          const id = `rf-${f.key}`;
-          if (f.type === 'toggle') return <div key={f.key} className={formStyles.span}><Toggle id={id} label={f.label} hint={f.hint} checked={Boolean(form[f.key])} onChange={v => set(f.key, v)} /></div>;
+          if (f.type === 'toggle') return <div key={f.key} className={formStyles.span}><Toggle label={f.label} hint={f.hint} checked={Boolean(form[f.key])} onChange={v => set(f.key, v)} /></div>;
+          const shared = { value: form[f.key], 'data-record-field': f.key };
           return (
-            <Field key={f.key} id={id} label={f.label} wide={f.type === 'textarea' || f.type === 'tags'}>
+            <Field key={f.key} label={f.label} hint={f.hint} required={f.required} error={missing.includes(f.key) ? 'This is needed.' : undefined} wide={f.type === 'textarea' || f.type === 'tags'}>
               {f.type === 'select' ? (
-                <select id={id} value={form[f.key]} onChange={e => set(f.key, e.target.value)}>
-                  <option value="">Not set</option>
-                  {f.options.map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
+                <Select {...shared} options={f.options} placeholder="Not set" onChange={e => set(f.key, e.target.value)} />
               ) : f.type === 'textarea' ? (
-                <textarea id={id} value={form[f.key]} onChange={e => set(f.key, e.target.value)} rows={5} />
+                <Textarea {...shared} onChange={e => set(f.key, e.target.value)} rows={5} />
               ) : f.type === 'tags' ? (
-                <TagInput id={id} value={form[f.key]} onChange={v => set(f.key, v)} placeholder={f.placeholder ?? 'Add a tag, e.g. React'} hint={false} />
+                <TagInput value={form[f.key]} onChange={v => set(f.key, v)} placeholder={f.placeholder ?? 'Add a tag, e.g. Terraform'} hint={false} />
               ) : (
-                <input id={id} type="text" value={form[f.key]} onChange={e => set(f.key, e.target.value)} placeholder={f.placeholder} />
+                <Input {...shared} type="text" onChange={e => set(f.key, e.target.value)} placeholder={f.placeholder} />
               )}
             </Field>
           );

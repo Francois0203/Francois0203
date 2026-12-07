@@ -131,3 +131,19 @@ was taken, and anything unreachable or malformed.
 
 A local run writes to the **live** Firestore - there is no emulator wired up
 here, so treat it as a deploy, not a dry run.
+
+---
+
+## Brand files (`brand/`)
+
+`brand/build.mjs` draws the logo, favicon, app icons, share cards and README banners from one mark, in the
+site's own colours (read from `tokens.css`). It is run by hand, not by a workflow:
+
+```
+cd scripts/brand
+npm install
+node build.mjs
+```
+
+It needs Chrome on the machine. The name, title and tools drawn into the pictures sit in `FACTS` at the top of
+`build.mjs`; change them there and run it again.

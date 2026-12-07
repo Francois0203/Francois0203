@@ -35,7 +35,7 @@ export const treeScene = (size = 'tree') => {
       });
       return {
         n, states: [home], look, sway,
-        unit: Math.max(0.8, Math.min(1.5, scale / 330)),
+        unit: Math.max(0.85, Math.min(1.25, scale / 330)),
         crown: { x: ox + grown.crown.x * scale, y: oy - grown.crown.y * scale, r: grown.crown.r * scale },
       };
     },

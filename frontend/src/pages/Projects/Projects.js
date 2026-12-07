@@ -81,8 +81,8 @@ const Projects = () => {
               <DiagramWindow title={t.planWindow} label={t.planAlt} scene={plan} className={styles.window}>
                 <p className={styles.note}>{t.planNote}</p>
                 <p className={styles.term}>
-                  <span className={styles.planned}>{fill(t.planLine, drawnSites)}</span>
-                  <span className={styles.applied}>{fill(t.applyLine, drawnSites)}</span>
+                  <span>{fill(t.planLine, drawnSites)}</span>
+                  <span className={styles.applied} style={{ '--at': 0.8 }}>{fill(t.applyLine, drawnSites)}</span>
                 </p>
               </DiagramWindow>
             )}
