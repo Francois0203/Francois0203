@@ -11,7 +11,7 @@ const DownloadIcon = () => (
 const CvButton = ({ data, size = 'md', variant = 'primary', className }) => {
   const cv = useCvDownload(data);
   return (
-    <Button variant={variant} size={size} ring icon={<DownloadIcon />} status={cv.status} disabled={!cv.ready} onClick={() => { cv.run(); }} className={className}>
+    <Button variant={variant} size={size} ring icon={<DownloadIcon />} status={cv.status} disabled={!cv.ready} onPointerEnter={cv.warm} onFocus={cv.warm} onClick={() => { cv.run(); }} className={className}>
       {cv.label}
     </Button>
   );

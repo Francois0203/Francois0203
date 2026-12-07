@@ -4,6 +4,7 @@ import { MdMenu, MdHome, MdLogout, MdSearch } from 'react-icons/md';
 import useAuth from '../../hooks/useAuth';
 import { signOutUser } from '../../firebase/auth';
 import { sweepPhotos } from '../../firebase/photos';
+import { sweepProfilePhotos } from '../../firebase/profile';
 import {
   subscribeExperience, createExperience, updateExperience, deleteExperience,
   subscribeEducation, createEducation, updateEducation, deleteEducation,
@@ -12,7 +13,12 @@ import {
 } from '../../firebase/admin';
 import { periodOf } from '../../content/records';
 import { toast } from '../../components/Toast';
+import Backdrop from '../../components/Backdrop';
 import Button from '../../components/Button';
+import Chip from '../../components/Chip';
+import Logo from '../../components/Logo';
+import ThemeToggle from '../../components/ThemeToggle';
+import SoundToggle from '../../components/SoundToggle';
 import Loading from '../Loading';
 import SignIn from './parts/SignIn';
 import PersonalSection from './sections/PersonalSection';
@@ -26,6 +32,7 @@ import StudioSection from './sections/StudioSection';
 import GitHubSection from './sections/GitHubSection';
 import DonationSection from './sections/DonationSection';
 import MessagesSection from './sections/MessagesSection';
+import { hasUnsaved } from './hooks/useUnsaved';
 import { EXPERIENCE_FIELDS, EDUCATION_FIELDS, CERTIFICATION_FIELDS, GROUPS, SECTIONS } from './config';
 import styles from './Admin.module.css';
 import formStyles from './AdminForms.module.css';
@@ -70,22 +77,29 @@ const VIEWS = {
 
 let swept = false;
 
+// Leaving a section drops its edits, so ask first when there are any.
+const mayLeave = () => !hasUnsaved() || window.confirm('You have unsaved changes here. Leave and lose them?');
+
 const Panel = ({ user }) => {
   const navigate = useNavigate();
   const [view, setView] = useState(SECTIONS[0].id);
   const [find, setFind] = useState('');
   const [navOpen, setNavOpen] = useState(false);
 
-  const open = (id) => { setView(id); setNavOpen(false); };
+  const open = (id) => {
+    if (id !== view && !mayLeave()) return;
+    setView(id);
+    setNavOpen(false);
+  };
 
-  // Once per visit, quietly remove photo files and links that nothing uses any more.
+  // Once per visit, quietly remove image files that nothing uses any more.
   useEffect(() => {
     if (swept) return;
     swept = true;
-    sweepPhotos()
-      .then(({ files, links }) => {
-        const parts = [files && `${files} unused file${files === 1 ? '' : 's'}`, links && `${links} broken link${links === 1 ? '' : 's'}`].filter(Boolean);
-        if (parts.length) toast.info(`Tidied up ${parts.join(' and ')}.`, { title: 'Storage cleaned' });
+    Promise.all([sweepPhotos(), sweepProfilePhotos()])
+      .then(([photos, profile]) => {
+        const files = photos + profile;
+        if (files) toast.info(`Tidied up ${files} unused file${files === 1 ? '' : 's'}.`, { title: 'Storage cleaned' });
       })
       .catch(() => { swept = false; });
   }, []);
@@ -99,6 +113,7 @@ const Panel = ({ user }) => {
   }, [navOpen]);
 
   const signOut = async () => {
+    if (!mayLeave()) return;
     try { await signOutUser(); } catch { toast.error('Sign-out failed'); }
   };
 
@@ -109,23 +124,26 @@ const Panel = ({ user }) => {
 
   return (
     <div className={`${styles.page} ${formStyles.ui}`} data-tone={active.tone}>
-      <header className={styles.topbar}>
-        <button type="button" className={styles.menuBtn} onClick={() => setNavOpen(true)} aria-label="Open the sections menu">
-          <MdMenu aria-hidden="true" />
-        </button>
-        <span className={styles.brand}>Admin</span>
+      <Backdrop />
+
+      <header className={`glass-nav ${styles.topbar}`}>
+        <Button variant="quiet" size="sm" round icon={<MdMenu />} className={styles.menuBtn} onClick={() => setNavOpen(true)} aria-label="Open the sections menu" aria-expanded={navOpen} />
+        <span className={styles.brand}><Logo size={26} /> Admin</span>
+        <span className={styles.here} aria-hidden="true">{active.title}</span>
         <span className={styles.email}>{user.email}</span>
-        <Button variant="primary" size="sm" icon={<MdHome />} onClick={() => navigate('/')}>
+        <SoundToggle size="sm" />
+        <ThemeToggle size="sm" />
+        <Button variant="primary" size="sm" icon={<MdHome />} onClick={() => { if (mayLeave()) navigate('/'); }} aria-label="View site">
           <span className={styles.hideNarrow}>View site</span>
         </Button>
-        <Button variant="danger" size="sm" icon={<MdLogout />} onClick={signOut}>
+        <Button variant="danger" size="sm" icon={<MdLogout />} onClick={signOut} aria-label="Sign out">
           <span className={styles.hideNarrow}>Sign out</span>
         </Button>
       </header>
 
-      <div className={styles.shell}>
-        {navOpen && <div className={styles.navBackdrop} onClick={() => setNavOpen(false)} aria-hidden="true" />}
-        <nav className={styles.nav} data-open={navOpen ? '' : undefined} aria-label="Sections">
+      {navOpen && <div className={styles.navScrim} onClick={() => setNavOpen(false)} aria-hidden="true" />}
+      <nav className={`glass-panel ${styles.nav}`} data-open={navOpen ? '' : undefined} aria-label="Sections">
+        <div className={styles.navScroll}>
           <label className={styles.find}>
             <MdSearch aria-hidden="true" />
             <input
@@ -147,28 +165,29 @@ const Panel = ({ user }) => {
               {shown.filter(s => s.group === group).map(s => (
                 <button key={s.id} type="button" className={styles.navItem} data-tone={s.tone} onClick={() => open(s.id)} aria-current={s.id === view ? 'page' : undefined}>
                   <span className={styles.navIcon} aria-hidden="true">{s.icon}</span>
-                  {s.title}
+                  <span className={styles.navText}>{s.title}</span>
                 </button>
               ))}
             </div>
           ))}
-        </nav>
+        </div>
+      </nav>
 
-        <main className={styles.content}>
-          <div className={styles.contentInner}>
-            <header className={styles.sectionHead}>
-              <span className={styles.sectionIcon} aria-hidden="true">{active.icon}</span>
-              <div>
-                <h1 className={styles.sectionTitle}>{active.title}</h1>
-                <p className={styles.sectionDesc}>{active.desc}</p>
-              </div>
-            </header>
-            <section key={active.id} className={styles.sectionBody}>
-              {RECORDS[active.id] ? <RecordSection {...RECORDS[active.id]} tone={active.tone} /> : <View tone={active.tone} />}
-            </section>
-          </div>
-        </main>
-      </div>
+      <main className={styles.content}>
+        <div className={styles.contentInner}>
+          <header className={styles.sectionHead}>
+            <span className={styles.sectionIcon} aria-hidden="true">{active.icon}</span>
+            <div className={styles.sectionText}>
+              <h1 className={styles.sectionTitle}>{active.title}</h1>
+              <p className={styles.sectionDesc}>{active.desc}</p>
+              {active.note && <Chip tone="warn" className={styles.sectionNote}>{active.note}</Chip>}
+            </div>
+          </header>
+          <section key={active.id} className={`glass-card ${styles.sectionBody}`}>
+            {RECORDS[active.id] ? <RecordSection {...RECORDS[active.id]} tone={active.tone} /> : <View tone={active.tone} />}
+          </section>
+        </div>
+      </main>
     </div>
   );
 };

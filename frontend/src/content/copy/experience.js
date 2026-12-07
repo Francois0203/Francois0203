@@ -13,8 +13,8 @@ export const EXPERIENCE_FIELDS = [
   { key: 'aboutLink', label: 'Link to the About page at the end', type: 'text', default: 'Skills, interests and the CV' },
 
   { key: 'riverWindow', label: 'Career picture - window title', type: 'text', default: 'Career so far' },
-  { key: 'riverAlt', label: 'Career picture - description for screen readers', type: 'text', default: 'A river drawn in particles, running from the earliest entry to today. Each role and each degree is a pool on it that fills as you scroll. They are listed below it.' },
-  { key: 'riverNote', label: 'Career picture - line under it', type: 'text', default: 'One pool for each role and each degree, oldest at the top. Green is work, clay is study, and longer ones make bigger pools.' },
+  { key: 'riverAlt', label: 'Career picture - description for screen readers', type: 'text', default: 'A river drawn in particles, running from the earliest entry to today. Each role is a briefcase on it and each degree a graduation cap, forming in turn as you scroll. They are listed below it.' },
+  { key: 'riverNote', label: 'Career picture - line under it', type: 'text', default: 'One icon for each role and each degree, oldest at the top. A green briefcase is work and a clay cap is study.' },
   { key: 'riverWork', label: 'Career picture - word for a role', type: 'text', default: 'Work' },
   { key: 'riverStudy', label: 'Career picture - word for a degree', type: 'text', default: 'Study' },
   { key: 'to', label: 'Career picture - word between two years', type: 'text', default: 'to' },

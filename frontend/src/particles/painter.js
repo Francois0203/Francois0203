@@ -1,6 +1,6 @@
 // Draws every point of one canvas in a single call on the graphics card.
 // Each point is a round, soft-edged dot. Its colour comes from the palette and its strength from its group's light.
-export const GROUPS = 16;
+export const GROUPS = 32;
 export const COLOURS = 16;
 
 const VERT = `
@@ -17,7 +17,7 @@ void main() {
   vec2 c = aPos / uRes * 2.0 - 1.0;
   gl_Position = vec4(c.x, -c.y, 0.0, 1.0);
   float lit = uLit[int(aLook.w + 0.5)];
-  vSize = max(aLook.x * uDot * (0.82 + 0.18 * lit), 1.0);
+  vSize = clamp(aLook.x * uDot * (0.82 + 0.18 * lit), 1.0, uDot * 2.0);
   gl_PointSize = vSize + 1.0;
   vColor = vec4(uColors[int(aLook.y + 0.5)], aLook.z * uArrive * lit);
 }`;

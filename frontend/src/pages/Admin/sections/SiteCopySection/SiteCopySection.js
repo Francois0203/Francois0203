@@ -6,6 +6,7 @@ import { setCopyOverrides } from '../../../../content/copy/store';
 import { toast } from '../../../../components/Toast';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
 import useDraft from '../../hooks/useDraft';
+import { Select } from '../../parts/Field';
 import SaveBar from '../../parts/SaveBar';
 import { FormSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
@@ -33,7 +34,7 @@ const toOverrides = (draft) => {
   return out;
 };
 
-// "Story - lede" becomes the part "Story" and the field name "Lede".
+// "Form - heading" becomes the part "Form" and the field name "Heading".
 const splitLabel = (label) => {
   const at = label.indexOf(' - ');
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -98,7 +99,7 @@ const SiteCopySection = () => {
   const pick = (key) => { setActiveKey(key); setQuery(''); };
 
   const renderParts = (group, fields, prefix = '') => partsOf(fields).map(part => (
-    <section key={`${group.key}-${part.name}`} className={styles.part} data-tone={group.tone}>
+    <section key={`${group.key}-${part.name}`} className={`glass-card ${styles.part}`} data-tone={group.tone}>
       <h3 className={styles.partTitle}>{prefix}{part.name}</h3>
       {part.fields.map((f) => {
         const id = `copy-${group.key}-${f.key}`;
@@ -132,9 +133,9 @@ const SiteCopySection = () => {
         </label>
 
         {/* Phones get a dropdown in place of the list. */}
-        <select className={styles.picker} value={activeKey} onChange={e => pick(e.target.value)} aria-label="Area of the site">
-          {COPY_SCHEMA.map(g => <option key={g.key} value={g.key}>{g.area}: {g.label}</option>)}
-        </select>
+        <div className={styles.picker}>
+          <Select value={activeKey} onChange={e => pick(e.target.value)} aria-label="Area of the site" options={COPY_SCHEMA.map(g => ({ value: g.key, label: `${g.area}: ${g.label}` }))} />
+        </div>
 
         <nav className={styles.list} aria-label="Areas of the site">
           {COPY_AREAS.map(area => (
@@ -161,7 +162,7 @@ const SiteCopySection = () => {
             <h2 className={styles.title}>{results.reduce((n, r) => n + r.fields.length, 0)} matches</h2>
             <p className={formStyles.hint}>Everything that mentions "{query.trim()}", in every area.</p>
             {results.length === 0
-              ? <p className={formStyles.empty}>Nothing matches. Try another word.</p>
+              ? <p className={`glass-well ${formStyles.empty}`}>Nothing matches. Try another word.</p>
               : results.map(r => renderParts(r.group, r.fields, `${r.group.label}: `))}
           </>
         ) : (

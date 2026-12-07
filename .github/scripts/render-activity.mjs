@@ -3,22 +3,25 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const USER = process.env.GITHUB_USER || 'Francois0203';
 const OUT = process.env.OUT_DIR || 'dist';
 
+// The site's colours (frontend/src/styles/tokens.css): stone and forest grounds, moss for the data.
 const THEMES = {
   light: {
-    bg0: '#faf6f1', bg1: '#f3eee8',
-    text: '#041b1b', muted: '#7a6c59', grid: '#e6ded4',
-    line: '#da6601', point: '#873d01',
-    fill0: '#da6601', fill1: '#db5784',
-    tile: '#fffbf6', accent: '#873d01',
+    bg0: '#faf5ec', bg1: '#f2ede4',
+    text: '#06130d', muted: '#5d7168', grid: '#e5dfd5',
+    line: '#4c7a3b', point: '#355f24',
+    fill0: '#6a985a', fill1: '#90b883',
+    tile: '#fffbf6', accent: '#355f24',
   },
   dark: {
-    bg0: '#052e2e', bg1: '#072424',
-    text: '#faf6f1', muted: '#b7a896', grid: '#124747',
-    line: '#f68a48', point: '#ffb68d',
-    fill0: '#f68a48', fill1: '#f67fa3',
-    tile: '#052e2e', accent: '#ffb68d',
+    bg0: '#172720', bg1: '#0e1c16',
+    text: '#faf5ec', muted: '#b1aa9d', grid: '#2e3f37',
+    line: '#90b883', point: '#b7d5ad',
+    fill0: '#6a985a', fill1: '#90b883',
+    tile: '#172720', accent: '#b7d5ad',
   },
 };
+
+const SANS = "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -153,10 +156,10 @@ function renderChart(weeks, totals, t) {
     <clipPath id="wipe"><rect id="wiperect" x="0" y="0" width="${W}" height="${H}"/></clipPath>
   </defs>
   <style>
-    .ttl { font: 400 17px 'Young Serif', Georgia, 'Times New Roman', serif; fill: ${t.text}; }
-    .sub { font: 400 11.5px Onest, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; }
-    .ax  { font: 400 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; }
-    .pk  { font: 600 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.accent}; }
+    .ttl { font: 600 16px ${SANS}; fill: ${t.text}; }
+    .sub { font: 400 11.5px ${SANS}; fill: ${t.muted}; }
+    .ax  { font: 400 10px ${SANS}; fill: ${t.muted}; }
+    .pk  { font: 600 10.5px ${SANS}; fill: ${t.accent}; }
 
     /* Draws the line from left to right. */
     #wiperect { animation: wipe 1900ms cubic-bezier(.22,.61,.36,1) forwards; }
@@ -209,7 +212,7 @@ function renderStats(tiles, t) {
   const cells = tiles.map((tile, i) => {
     const tx = i * (tw + gap);
     return `<g class="tile" style="animation-delay:${120 * i}ms">
-    <rect x="${tx.toFixed(1)}" y="0" width="${tw.toFixed(1)}" height="${H}" rx="10" fill="${t.tile}" stroke="${t.grid}"/>
+    <rect x="${tx.toFixed(1)}" y="0" width="${tw.toFixed(1)}" height="${H}" rx="14" fill="${t.tile}" stroke="${t.grid}"/>
     <text x="${(tx + tw / 2).toFixed(1)}" y="47" class="num" text-anchor="middle">${esc(tile.value)}</text>
     <text x="${(tx + tw / 2).toFixed(1)}" y="70" class="lbl" text-anchor="middle">${esc(tile.label)}</text>
   </g>`;
@@ -218,8 +221,8 @@ function renderStats(tiles, t) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tiles.map((x) => `${x.label}: ${x.value}`).join('. '))}">
   <title>GitHub activity at a glance</title>
   <style>
-    .num { font: 400 27px 'Young Serif', Georgia, 'Times New Roman', serif; fill: ${t.accent}; }
-    .lbl { font: 500 11px Onest, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; }
+    .num { font: 600 25px ${SANS}; fill: ${t.accent}; }
+    .lbl { font: 500 11px ${SANS}; fill: ${t.muted}; }
     .tile { opacity: 0; animation: pop 620ms cubic-bezier(.22,.61,.36,1) forwards; }
     @keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) { .tile { animation: none; opacity: 1; } }

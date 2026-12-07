@@ -24,13 +24,15 @@ playwright-report/
 .playwright-cli/
 test-results/
 
-# Environment files
+# Environment files and keys
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env.*.local
+.env.*
+!.env.example
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.p12
 
 # Editors
 .vscode/*
@@ -70,6 +72,5 @@ logs/
 
 # Firebase CLI
 .firebase/
-firebase-debug.log
-firestore-debug.log
-ui-debug.log
+*-debug.log
+firebase-export-*/

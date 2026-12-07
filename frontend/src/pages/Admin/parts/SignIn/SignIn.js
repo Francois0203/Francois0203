@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
+import Backdrop from '../../../../components/Backdrop';
 import Button from '../../../../components/Button';
+import Logo from '../../../../components/Logo';
 import { toast } from '../../../../components/Toast';
 import { signInWithGoogle, signOutUser, isAdminUser } from '../../../../firebase/auth';
 import { useCopy } from '../../../../content/copy/store';
@@ -35,7 +37,9 @@ const SignIn = () => {
 
   return (
     <main className={styles.gate}>
-      <div className={styles.card}>
+      <Backdrop />
+      <div className={`glass-panel ${styles.card}`}>
+        <Logo size={40} />
         <h1 className={styles.title}>Admin</h1>
         <p className={styles.text}>Sign in with the Google account that owns this site.</p>
         <Button variant="primary" size="lg" icon={<FcGoogle />} status={status} onClick={signIn} className={styles.button}>

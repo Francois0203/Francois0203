@@ -1,5 +1,8 @@
-import { collection, doc, getDoc, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { db, PUBLIC_LIST_LIMIT } from './index';
+// The lite client: plain reads with no live connection, a fraction of the full one's size.
+import { collection, doc, getDoc, getDocs, getFirestore, limit, orderBy, query } from 'firebase/firestore/lite';
+import { app, PUBLIC_LIST_LIMIT } from './app';
+
+const db = getFirestore(app);
 
 // Portfolio document reads (semi-static sections)
 
@@ -25,9 +28,17 @@ const orderedCollection = async (col) => {
   }
 };
 
+// A list kept in the admin's order, for the project and client site pages.
+export const listOrdered = async (col) => {
+  const snap = await getDocs(query(collection(db, col), orderBy('order'), limit(PUBLIC_LIST_LIMIT)));
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+};
+
 const getExperience     = () => orderedCollection('experience');
 const getEducation      = () => orderedCollection('education');
-const getCertifications = () => orderedCollection('certifications');
+// Only a web link leaves this layer, so a bad stored value can never become a script link.
+const link = (url) => (typeof url === 'string' && /^https?:\/\//i.test(url.trim()) ? url.trim() : '');
+const getCertifications = () => orderedCollection('certifications').then(list => list.map(c => ({ ...c, verifyUrl: link(c.verifyUrl) })));
 const getPhotos         = () => orderedCollection('photos');
 
 
@@ -43,5 +54,3 @@ export const getPortfolio = () =>
     data.failed = keys.filter((_, i) => results[i].status === 'rejected');
     return data;
   });
-
-export { submitContactForm } from './contact';

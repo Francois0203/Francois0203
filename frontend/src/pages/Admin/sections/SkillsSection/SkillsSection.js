@@ -8,8 +8,8 @@ import Button from '../../../../components/Button';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
 import useDraft from '../../hooks/useDraft';
 import { SortableList, DragHandle, withIds, stripIds, moveItems } from '../../parts/Sortable';
-import Field, { Toggle } from '../../parts/Field';
-import TagInput from '../../parts/TagInput';
+import Field, { Toggle, Input } from '../../parts/Field';
+import TagInput, { TAG_HINT } from '../../parts/TagInput';
 import SaveBar from '../../parts/SaveBar';
 import { ListSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
@@ -57,7 +57,7 @@ const SkillsSection = () => {
 
   return (
     <div>
-      <SortableList items={groups} getId={g => g._id} onReorder={next => change(() => next)} itemClassName={formStyles.card}>
+      <SortableList items={groups} getId={g => g._id} onReorder={next => change(() => next)} itemClassName={`glass-card ${formStyles.card}`}>
         {(group, i, handle) => (
           <>
             <div className={formStyles.cardHeader}>
@@ -71,13 +71,12 @@ const SkillsSection = () => {
                 ]}
               />
             </div>
-            <Field id={`skills-${group._id}`} label="Skills">
+            <Field label="Skills" hint={i === 0 ? TAG_HINT : undefined}>
               <TagInput
-                id={`skills-${group._id}`}
                 value={(group.items ?? []).map(labelOf)}
                 onChange={names => setGroup(i, { items: fromNames(names, group.items) })}
                 placeholder="Add a skill, e.g. Docker"
-                hint={i === 0}
+                hint={false}
               />
             </Field>
             <Toggle label="Show this group on the CV" checked={group.showOnCv !== false} onChange={v => setGroup(i, { showOnCv: v })} />
@@ -85,13 +84,13 @@ const SkillsSection = () => {
         )}
       </SortableList>
 
-      <div className={formStyles.inlineAdd}>
+      <div className={`glass-well ${formStyles.inlineAdd}`}>
         <p className={formStyles.cardTitle}>Add a group</p>
-        <Field id="skills-new-name" label="Group name">
-          <input id="skills-new-name" type="text" placeholder="e.g. Cloud" value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addGroup()} />
+        <Field label="Group name">
+          <Input type="text" placeholder="e.g. Cloud" value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addGroup()} />
         </Field>
-        <Field id="skills-new-items" label="Skills in it (optional)">
-          <TagInput id="skills-new-items" value={newItems} onChange={setNewItems} placeholder="e.g. AWS, Terraform" hint={false} />
+        <Field label="Skills in it (optional)">
+          <TagInput value={newItems} onChange={setNewItems} placeholder="e.g. AWS, Terraform" hint={false} />
         </Field>
         <Button variant="primary" size="sm" icon={<MdAdd />} onClick={addGroup}>Add group</Button>
       </div>

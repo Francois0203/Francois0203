@@ -1,9 +1,21 @@
 // A cloud organisation as a tree: one root that branches into units and accounts, each lighting in turn as progress
 // goes 0 to 1. root: name. nodes: [{ name, children: [name, ...] }]. Labels are real text, laid over by the window.
-import { disc, line, pack, ring, seeded, smooth } from '../shapes';
-import { frame } from './draw';
+import { pack, scatter, seeded, smooth, SIZE } from '../shapes';
+import { gapFor, glyph } from '../icons';
+import { row } from './draw';
 
 const MOST = 13;
+
+// The icon follows what the name says the account is for. A unit that holds accounts is a folder.
+const kindOf = (item) => {
+  if (item.depth === 0) return 'building';
+  if (item.kids) return 'folder';
+  const name = item.name.toLowerCase();
+  if (/secur|audit|log|complian/.test(name)) return 'shield';
+  if (/shared|network|infra|tool|platform/.test(name)) return 'hub';
+  if (/prod|stag|dev|test|sandbox|workload|qa|uat/.test(name)) return 'server';
+  return 'cloud';
+};
 
 export const orgScene = (root, nodes, narrow = false) => {
   // One flat list: the root, then every node with its parent's place in the list and how deep it sits.
@@ -34,11 +46,11 @@ export const orgScene = (root, nodes, narrow = false) => {
   const span = count + 0.6;
 
   return {
-    palette: ['--accent', '--earth', '--ink-3', '--tree-leaf-6'],
+    palette: ['--accent', '--earth', '--ink-3'],
     breeze: 0.25,
     aspect: narrow ? `4 / ${(0.6 + count * 0.5).toFixed(2)}` : (deep ? '16 / 11.5' : '16 / 8.5'),
     labels: items.map((item, i) => {
-      const timing = { from: i / span, over: 1.6 / span, floor: 0.4 };
+      const timing = { from: i / span, over: 1.6 / span, floor: i ? 0.4 : 1 };
       if (narrow) return { text: item.name, x: item.x + 0.075, y: item.y, align: 'start', wide: 0.88 - item.x, ...timing };
       // Leaves carry their name underneath. A node with branches carries it to the side, clear of them.
       if (item.depth && !item.kids) return { text: item.name, x: item.x, y: item.y + 0.115, align: 'center', wide: item.slot * 0.96, ...timing };
@@ -47,42 +59,42 @@ export const orgScene = (root, nodes, narrow = false) => {
     }),
     build(w, h, { low }) {
       const rand = seeded(53);
-      const k = low ? 0.55 : 1;
-      const r = Math.min(w * 0.04, h * 0.055, 17);
+      const gap = gapFor(low);
+      const s = narrow ? Math.min(w * 0.1, ((h * 0.9) / count) * 0.7, 34) : Math.min(w * 0.075, h * 0.14, 44);
+      const half = s * 0.62;
       const list = [];
       items.forEach((item, i) => {
         const [cx, cy] = [item.x * w, item.y * h];
         const parent = items[item.parent] ?? item;
         const start = [parent.x * w, parent.y * h];
-        // Every node grows out of its parent.
-        const add = (points, colour, size, alpha, sway = 0.25) => points.forEach(to => list.push({ at: [[start[0] + (rand() - 0.5) * r, start[1] + (rand() - 0.5) * r], to], group: i, colour, size, alpha, sway }));
-        if (item.depth === 0) {
-          add(ring(cx, cy, r * 1.25, 74 * k, rand, 0.07), 1, 1.9, 0.95);
-          add(ring(cx, cy, r * 0.78, 44 * k, rand, 0.1), 1, 1.5, 0.8);
-          add(disc(cx, cy, r * 0.4, 26 * k, rand), 1, 1.5, 0.9);
-        } else if (item.kids) {
-          // A unit that holds accounts is a box.
-          add(frame(cx - r, cy - r, r * 2, r * 2, r * 0.45, Math.round(84 * k)), 0, 1.8, 0.95);
-          add(disc(cx, cy, r * 0.5, 30 * k, rand), 3, 1.4, 0.7);
-        } else {
-          add(ring(cx, cy, r * 0.9, 56 * k, rand, 0.08), 0, 1.8, 0.95);
-          add(disc(cx, cy, r * 0.55, 34 * k, rand), 3, 1.4, 0.7);
-        }
+        // Every node grows out of its parent. The root has none, so it gathers from loose dust.
+        const from = () => (item.depth ? [start[0] + (rand() - 0.5) * s * 0.5, start[1] + (rand() - 0.5) * s * 0.5] : scatter(cx, cy, s * 1.2, s, 1, rand)[0]);
+        const icon = glyph(kindOf(item), cx, cy, s, { gap });
+        const main = item.depth ? 0 : 1;
+        icon.body.forEach(to => list.push({ at: [from(), to], group: i, colour: main, size: SIZE.base, alpha: 0.95, sway: 0.2 }));
+        icon.detail.forEach(to => list.push({ at: [from(), to], group: i, colour: 1 - main, size: SIZE.base, alpha: 0.95, sway: 0.2 }));
         if (item.parent < 0) return;
-        // The branch: straight down the tree when wide, an elbow when stacked.
-        const edge = (x1, y1, x2, y2) => { const far = Math.hypot(x2 - x1, y2 - y1); return far > 2 ? line(x1, y1, x2, y2, Math.round((far / 5) * k), rand, 1.2) : []; };
+        // The branch is drawn once: each node adds only the stretch that its earlier brothers have not drawn yet.
+        const kin = items.filter(other => other.parent === item.parent);
+        const first = kin[0] === item;
+        const before = kin[kin.indexOf(item) - 1];
+        const mid = (start[1] + cy) / 2;
+        // Toward the parent, the line stops at the nearest brother standing in between.
+        const inner = kin.map(other => other.x * w).filter(x => (cx < start[0] ? x > cx && x <= start[0] : x < cx && x >= start[0]));
+        const reach = inner.length ? (cx < start[0] ? Math.min(...inner) : Math.max(...inner)) : start[0];
         const points = narrow
-          ? [...edge(start[0], start[1] + r * 1.3, start[0], cy), ...edge(start[0], cy, cx - r * 1.2, cy)]
-          : [...edge(start[0], start[1] + r * 1.45, start[0], (start[1] + cy) / 2), ...edge(start[0], (start[1] + cy) / 2, cx, (start[1] + cy) / 2), ...edge(cx, (start[1] + cy) / 2, cx, cy - r * 1.3)];
-        points.forEach(to => list.push({ at: [start, to], group: i, colour: 2, size: 1.25, alpha: 0.75, sway: 0.15 }));
+          ? [...row(start[0], first ? start[1] + half : before.y * h, start[0], cy, gap * 1.5), ...row(start[0], cy, cx - half, cy, gap * 1.5)]
+          : [...(first ? row(start[0], start[1] + half, start[0], mid, gap * 1.5) : []), ...row(reach, mid, cx, mid, gap * 1.5), ...row(cx, mid, cx, cy - half, gap * 1.5)];
+        points.forEach(to => list.push({ at: [start, to], group: i, colour: 2, size: SIZE.fine, alpha: 0.7, sway: 0.15 }));
       });
-      return { ...pack(list, 2), unit: Math.max(0.85, Math.min(1.15, w / 520)) };
+      return pack(list, 2);
     },
     progress(p, set) {
       for (let g = 0; g < count; g++) {
-        const f = smooth((p * span - g) / 1.6);
+        // The root is there from the start, so a window at the top of a page never opens empty.
+        const f = g ? smooth((p * span - g) / 1.6) : 1;
         set.phase(g, f);
-        set.lit(g, g ? f : 0.25 + 0.75 * f);
+        set.lit(g, f);
       }
     },
   };

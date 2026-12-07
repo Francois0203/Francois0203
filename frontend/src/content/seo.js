@@ -18,19 +18,21 @@ export const PAGE_META = [
     file: 'experience.html',
     title: 'Experience | Francois Meiring',
     description: 'Roles, qualifications and certifications in platform, cloud and DevOps engineering.',
+    image: '/og/experience.jpg',
   },
   {
     path: '/projects',
     file: 'projects.html',
     title: 'Projects | Francois Meiring',
     description: 'Platform and software projects, with the tools and the decisions behind them.',
+    image: '/og/projects.jpg',
   },
   {
     path: '/about',
     file: 'about.html',
     title: 'About | Francois Meiring',
     description: 'Background, skills and interests, with a downloadable CV.',
-    image: '/og/bio.jpg',
+    image: '/og/about.jpg',
   },
   {
     path: '/contact',

@@ -26,16 +26,16 @@ const StudioSection = () => {
   return (
     <div>
       <p className={formStyles.hint}>
-        Read-only. To change a site, edit its repo's <code>.showcase.json</code>, then run the "Sync GitHub Projects to Firestore" workflow on GitHub.
+        Read-only. These are the cards on the Projects page. To change a site, edit its repo's <code>.showcase.json</code>, then run the "Sync GitHub Projects to Firestore" workflow on GitHub.
       </p>
 
-      {sites.length === 0 && <p className={formStyles.empty}>Nothing synced yet. Run the sync workflow.</p>}
+      {sites.length === 0 && <p className={`glass-well ${formStyles.empty}`}>Nothing synced yet. Run the sync workflow.</p>}
 
       <div className={formStyles.list}>
         {sites.map((s) => {
           const urls = s.sites ?? [];
           return (
-            <div key={s.id} className={formStyles.listRow}>
+            <div key={s.id} className={`glass-card ${formStyles.listRow}`}>
               <div className={formStyles.listRowContent}>
                 <span className={formStyles.rowTitle}>{s.name}</span>
                 <span className={formStyles.rowMeta}>

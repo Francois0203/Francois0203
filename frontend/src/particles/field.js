@@ -14,6 +14,10 @@ const DAMP = 8.5;
 const REACH = 96;
 const PUSH = 5200;
 const MOTES = 16;
+// A mote is one bright dot with a few faint ones close around it, so its glow is still made of small points.
+const MOTE_PARTS = 6;
+// The width of one dot in CSS pixels. Every scene sizes its dots as a share of this.
+const DOT = 1.8;
 const MOTE_GROUP = GROUPS - 1;
 
 const rgbOf = (text) => {
@@ -46,6 +50,7 @@ export const createField = (canvas, scene, { still = false } = {}) => {
   const flow = new Float32Array(GROUPS);
   const motes = scene.motes ? Array.from({ length: MOTES }, (_, i) => ({
     x: 0, y: 0, vx: 0, vy: 0, ux: Math.random() * 2 - 1, uy: Math.random(), seed: Math.random() * 100, firefly: i % 2 === 0,
+    halo: Array.from({ length: MOTE_PARTS - 1 }, (_, k) => ({ a: (k / (MOTE_PARTS - 1)) * Math.PI * 2 + Math.random(), d: 0.45 + Math.random() * 0.55 })),
   })) : [];
 
   let w = 0, h = 0, dpr = 1, unit = 1;
@@ -71,7 +76,7 @@ export const createField = (canvas, scene, { still = false } = {}) => {
     const low = document.documentElement.dataset.tier === 'low';
     const built = scene.build(w, h, { low, small: w < 420 });
     const same = built.n === n;
-    n = built.n; total = n + motes.length * 2;
+    n = built.n; total = n + motes.length * MOTE_PARTS;
     states = built.states; sway = built.sway; crown = built.crown ?? null;
     unit = built.unit ?? 1;
     look = new Float32Array(total * 4);
@@ -114,28 +119,35 @@ export const createField = (canvas, scene, { still = false } = {}) => {
       for (let c = 0; c < 3; c++) colors[s * 3 + c] = (from.slots[s][c] + (to.slots[s][c] - from.slots[s][c]) * m) / 255;
     }
 
-    // Pollen drifts by day and fireflies blink by night. Each is a faint wide dot under a bright small one, never a blur.
+    // Pollen drifts by day and fireflies blink by night. The halo dots turn slowly around the bright one.
     const dark = (from.night ? 1 : 0) + ((to.night ? 1 : 0) - (from.night ? 1 : 0)) * m;
     let k = n;
     for (const mote of motes) {
       const show = mote.firefly ? dark : 1 - dark;
       const blink = mote.firefly ? (still ? 0.8 : Math.max(0, Math.sin(now * 1.1 + mote.seed)) ** 2) : 0.55;
-      const wide = mote.firefly ? 3.4 : 2.4;
-      for (let part = 0; part < 2; part++, k++) {
-        pos[k * 2] = mote.x; pos[k * 2 + 1] = mote.y;
-        look[k * 4] = part ? wide : wide * (mote.firefly ? 3.6 : 2.2);
-        look[k * 4 + 2] = blink * show * (part ? 0.95 : 0.16);
+      const reach = (mote.firefly ? 4.6 : 3) * unit;
+      pos[k * 2] = mote.x; pos[k * 2 + 1] = mote.y;
+      look[k * 4] = mote.firefly ? 1.3 : 1.1;
+      look[k * 4 + 2] = blink * show * 0.95;
+      k++;
+      for (const part of mote.halo) {
+        const a = part.a + (still ? 0 : now * 0.5);
+        pos[k * 2] = mote.x + Math.cos(a) * part.d * reach; pos[k * 2 + 1] = mote.y + Math.sin(a) * part.d * reach;
+        look[k * 4] = 0.8;
+        look[k * 4 + 2] = blink * show * (mote.firefly ? 0.42 : 0.3) * (1.25 - part.d);
+        k++;
       }
     }
 
-    // Round dots cover less than the squares of the fallback, so they are drawn a little larger.
-    if (painter) { painter.paint(pos, colors, lit, w, h, unit * dpr * 1.3, arrive, motes.length ? n : -1); return; }
+    // A dot is never under two real pixels wide, or plain screens would draw it as a faint smudge.
+    if (painter) { painter.paint(pos, colors, lit, w, h, Math.max(DOT * unit * dpr, 2), arrive, motes.length ? n : -1); return; }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     for (let i = 0; i < total; i++) {
       const c = look[i * 4 + 1] * 3;
-      const s = look[i * 4] * unit;
+      // Squares cover more than round dots, so the fallback draws them a little smaller.
+      const s = look[i * 4] * DOT * unit * 0.85;
       ctx.fillStyle = `rgb(${Math.round(colors[c] * 255)} ${Math.round(colors[c + 1] * 255)} ${Math.round(colors[c + 2] * 255)})`;
       ctx.globalAlpha = look[i * 4 + 2] * arrive * lit[look[i * 4 + 3]];
       ctx.fillRect(pos[i * 2] - s / 2, pos[i * 2 + 1] - s / 2, s, s);

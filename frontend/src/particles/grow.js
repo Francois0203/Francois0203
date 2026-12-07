@@ -79,7 +79,7 @@ export const growTree = ({ seed = 7, forks = 9, count = 10000 } = {}) => {
         x: p.x + nx * u * p.w / 2 + bell() * 0.002,
         y: p.y + ny * u * p.w / 2 + bell() * 0.004,
         slot: BARK + Math.min(2, Math.max(0, Math.round(lit * 2))),
-        size: 0.8 + Math.min(0.8, p.w * 11) + rand() * 0.5,
+        size: 0.7 + Math.min(0.55, p.w * 8) + rand() * 0.3,
         alpha: 0.8 + rand() * 0.2,
         // Thick wood barely moves; twigs go with the leaves.
         sway: Math.min(1, p.depth / 7) ** 2 * 0.8,
@@ -112,7 +112,7 @@ export const growTree = ({ seed = 7, forks = 9, count = 10000 } = {}) => {
       if (rand() < 0.035 + Math.max(0, whole) * 0.07) slot = LEAF + 5;
       points.push({
         x, y, slot,
-        size: 1.1 + rand() * 1.5 + (rand() < 0.08 ? 1.1 : 0),
+        size: 0.85 + rand() * 0.75 + (rand() < 0.08 ? 0.3 : 0),
         alpha: 0.5 + rand() * 0.45,
         sway: 0.75 + rand() * 0.5,
         kind: 1,
@@ -125,7 +125,7 @@ export const growTree = ({ seed = 7, forks = 9, count = 10000 } = {}) => {
     points.push({
       x, y: -0.012 + bell() * 0.016 * (1 - Math.min(1, Math.abs(x))),
       slot: rand() < 0.75 ? GROUND : LEAF + 5,
-      size: 0.8 + rand() * 0.9,
+      size: 0.7 + rand() * 0.4,
       alpha: 0.25 + rand() * 0.4 * (1 - Math.min(1, Math.abs(x) / 0.7)),
       sway: 0.06,
       kind: 2,

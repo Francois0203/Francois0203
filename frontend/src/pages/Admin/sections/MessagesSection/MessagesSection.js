@@ -33,18 +33,18 @@ const MessagesSection = () => {
   };
 
   if (!loaded) return <ListSkeleton />;
-  if (messages.length === 0) return <p className={formStyles.empty}>No messages yet.</p>;
+  if (messages.length === 0) return <p className={`glass-well ${formStyles.empty}`}>No messages yet.</p>;
 
   return (
     <div className={formStyles.list}>
       {messages.map(m => (
-        <article key={m.id} className={styles.message}>
+        <article key={m.id} className={`glass-card ${styles.message}`}>
           <header className={styles.head}>
             <div className={styles.from}>
               <span className={formStyles.rowTitle}>{m.name}</span>
               <a href={`mailto:${m.email}`} className={formStyles.rowMeta}>{m.email}</a>
+              <span className={formStyles.rowMeta}>{when(m.createdAt)}</span>
             </div>
-            <span className={formStyles.rowMeta}>{when(m.createdAt)}</span>
             <KebabMenu
               ariaLabel={`More actions for the message from ${m.name}`}
               items={[

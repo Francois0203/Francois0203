@@ -42,12 +42,12 @@ const GitHubSection = () => {
   return (
     <div>
       <p className={formStyles.hint}>
-        These entries are synced from GitHub. Drag the handle to set the order, which saves as you drop and survives the next sync. Delete an entry to take it off the sync list.
+        These are synced from GitHub and shown on the Projects page in this order. Drag the handle to reorder: it saves as you drop and survives the next sync. Delete an entry to take it off the sync list.
       </p>
 
-      {projects.length === 0 && <p className={formStyles.empty}>No GitHub projects found.</p>}
+      {projects.length === 0 && <p className={`glass-well ${formStyles.empty}`}>No GitHub projects found.</p>}
 
-      <SortableList items={projects} getId={p => p.id} onReorder={handleReorder} className={formStyles.list} itemClassName={formStyles.listRow}>
+      <SortableList items={projects} getId={p => p.id} onReorder={handleReorder} className={formStyles.list} itemClassName={`glass-card ${formStyles.listRow}`}>
         {(p, i, handle) => (
           <>
             <DragHandle {...handle} label={`Move ${p.name}, position ${i + 1}`} />

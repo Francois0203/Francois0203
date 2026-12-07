@@ -1,5 +1,5 @@
 import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
-import { app } from './index';
+import { app } from './app';
 
 // Admin only. The public site reads image links from Firestore and never loads Storage.
 export const storage = getStorage(app);

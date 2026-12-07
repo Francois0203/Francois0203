@@ -1,65 +1,72 @@
 import { Buffer } from 'buffer/';
 import { Document, Page, View, Text, Image, Link, Font, StyleSheet, Svg, Path, pdf } from '@react-pdf/renderer';
-import onest400 from '@fontsource/onest/files/onest-latin-400-normal.woff?url';
-import onest500 from '@fontsource/onest/files/onest-latin-500-normal.woff?url';
-import onest600 from '@fontsource/onest/files/onest-latin-600-normal.woff?url';
-import onest700 from '@fontsource/onest/files/onest-latin-700-normal.woff?url';
-import youngSerif from '@fontsource/young-serif/files/young-serif-latin-400-normal.woff?url';
+import plex400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff?url';
+import plex500 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff?url';
+import plex600 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff?url';
+import plex700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff?url';
 import { periodOf, isCurrent, newestFirst, area, credentialsOf } from '../content/records';
 import { SITE_URL } from '../content/seo';
-import { VIEW_BOX, SHAPES } from '../components/Logo/mark';
+import { VIEW_BOX, SHAPES } from '../components/Logo';
 
 // The CV as a real A4 PDF, built in the browser. Loaded only when someone asks for it.
 
 // react-pdf checks Buffer.isBuffer when loading images, which browsers do not have.
 globalThis.Buffer ??= Buffer;
 
+// The site's typeface. react-pdf needs one static file per weight, not the variable font the pages use.
 Font.register({
-  family: 'Onest',
+  family: 'IBM Plex Sans',
   fonts: [
-    { src: onest400, fontWeight: 400 },
-    { src: onest500, fontWeight: 500 },
-    { src: onest600, fontWeight: 600 },
-    { src: onest700, fontWeight: 700 },
+    { src: plex400, fontWeight: 400 },
+    { src: plex500, fontWeight: 500 },
+    { src: plex600, fontWeight: 600 },
+    { src: plex700, fontWeight: 700 },
   ],
 });
-Font.register({ family: 'Young Serif', fonts: [{ src: youngSerif, fontWeight: 400 }] });
 // Whole words only, a hyphenated name or link reads badly on a CV.
 Font.registerHyphenationCallback(word => [word]);
 
-// A PDF cannot read CSS variables, so the site's colours (styles/tokens.css) are restated here.
-const INK = '#041b1b';
-const INK_2 = '#124747';
-const INK_3 = '#5f5343';
-const DUSK = '#072424';
-const DUSK_TEXT = '#d2c7b8';
+// A PDF cannot read CSS variables, so the site's day colours (styles/tokens.css) are restated here.
+const INK = '#06130d';
+const INK_2 = '#2e3f37';
+const INK_3 = '#44584f';
+const FOREST = '#0e1c16';
+const FOREST_TEXT = '#d5e4dc';
 const PAPER = '#fffbf6';
-const SIDE = '#f3eee8';
-const RULE = '#e6ded4';
-const EDGE = '#d2c7b8';
-const EMBER = '#da6601';
-const EMBER_INK = '#873d01';
-const EMBER_SOFT = '#ffebe0';
-const EMBER_LIGHT = '#ffb68d';
+const SIDE = '#f2ede4';
+const RULE = '#e5dfd5';
+const EDGE = '#d0cabe';
+const MOSS = '#4c7a3b';
+const MOSS_INK = '#355f24';
+const MOSS_LIGHT = '#b7d5ad';
+const MOSS_BRIGHT = '#90b883';
+const CLAY = '#a55124';
+const CLAY_INK = '#853807';
+const CLAY_SOFT = '#fee9df';
+const CLAY_LIGHT = '#e09673';
 
 const SIDE_W = 60;
 const PAD = 12;
 const mm = (n) => `${n}mm`;
+// The logo sits in the header, sized in points: react-pdf does not draw an Svg sized in mm, or one inside the fixed footer.
+const MARK = 40;
+// The logo's dark trunk would vanish on the dark band, so its parts are recoloured there.
+const ON_FOREST = { wood: PAPER, leaf: MOSS_BRIGHT };
 
 const s = StyleSheet.create({
-  page: { paddingBottom: '12mm', fontFamily: 'Onest', fontSize: 8.1, lineHeight: 1.33, color: INK },
+  page: { paddingBottom: '12mm', fontFamily: 'IBM Plex Sans', fontSize: 7.8, lineHeight: 1.32, color: INK },
   sideFill: { position: 'absolute', top: 0, bottom: 0, right: 0, width: mm(SIDE_W), backgroundColor: SIDE },
 
-  header: { flexDirection: 'row', alignItems: 'center', backgroundColor: DUSK, paddingTop: '8mm', paddingBottom: '6.5mm', paddingLeft: mm(PAD), paddingRight: mm(PAD) },
+  header: { flexDirection: 'row', alignItems: 'center', backgroundColor: FOREST, paddingTop: '7mm', paddingBottom: '5.5mm', paddingLeft: mm(PAD), paddingRight: mm(PAD) },
   headerText: { flex: 1, paddingRight: '6mm' },
-  name: { fontFamily: 'Young Serif', fontSize: 27, lineHeight: 1.05, color: PAPER },
-  title: { marginTop: '1.6mm', fontSize: 11.5, fontWeight: 500, color: EMBER_LIGHT },
+  name: { fontSize: 25, fontWeight: 600, lineHeight: 1.08, color: PAPER },
+  title: { marginTop: '1.4mm', fontSize: 11.5, fontWeight: 500, color: MOSS_LIGHT },
   reach: { flexDirection: 'row', flexWrap: 'wrap', marginTop: '3.4mm' },
   reachItem: { flexDirection: 'row', alignItems: 'center', marginRight: '4.5mm', marginTop: '1mm' },
-  reachDot: { width: '1.3mm', height: '1.3mm', borderRadius: '0.65mm', marginRight: '1.5mm', backgroundColor: EMBER },
-  reachText: { fontSize: 8, color: DUSK_TEXT, textDecoration: 'none' },
+  reachDot: { width: '1.3mm', height: '1.3mm', borderRadius: '0.65mm', marginRight: '1.5mm', backgroundColor: CLAY_LIGHT },
+  reachText: { fontSize: 8, color: FOREST_TEXT, textDecoration: 'none' },
   photo: { width: '25mm', height: '25mm', borderRadius: '4mm', objectFit: 'cover' },
-  hairline: { height: '1mm', backgroundColor: EMBER },
+  hairline: { height: '1mm', backgroundColor: MOSS },
 
   body: { flexDirection: 'row' },
   main: { flex: 1, paddingLeft: mm(PAD), paddingRight: mm(6) },
@@ -67,12 +74,12 @@ const s = StyleSheet.create({
 
   section: { marginTop: '3.8mm' },
   heading: { flexDirection: 'row', alignItems: 'center', marginBottom: '2mm' },
-  headingMark: { width: '2.3mm', height: '2.3mm', borderRadius: '0.6mm', marginRight: '2mm', backgroundColor: EMBER },
+  headingMark: { width: '2.3mm', height: '2.3mm', borderRadius: '1.15mm', marginRight: '2mm', backgroundColor: MOSS },
   headingText: { fontSize: 10, fontWeight: 700, color: INK, marginRight: '2.5mm' },
   headingRule: { flex: 1, height: 0.75, backgroundColor: RULE },
   sideRule: { flex: 1, height: 0.75, backgroundColor: EDGE },
 
-  summary: { fontSize: 8.4, lineHeight: 1.42, color: INK_2 },
+  summary: { fontSize: 8.1, lineHeight: 1.4, color: INK_2 },
 
   entry: { flexDirection: 'row' },
   rail: { width: '5mm', alignItems: 'center' },
@@ -80,14 +87,14 @@ const s = StyleSheet.create({
   railTop: { height: '1.2mm' },
   railGap: { height: '3.7mm' },
   railRest: { flexGrow: 1 },
-  node: { width: '2.6mm', height: '2.6mm', borderRadius: '1.3mm', backgroundColor: '#ffffff', borderWidth: 1.5, borderColor: EMBER },
-  nodeNow: { backgroundColor: EMBER },
+  node: { width: '2.6mm', height: '2.6mm', borderRadius: '1.3mm', backgroundColor: '#ffffff', borderWidth: 1.5, borderColor: MOSS },
+  nodeNow: { backgroundColor: MOSS },
   entryBody: { flex: 1, paddingLeft: '1.6mm' },
   entryGap: { paddingTop: '2.5mm' },
   entryHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   role: { flex: 1, fontSize: 9.6, fontWeight: 600, lineHeight: 1.25, marginRight: '3mm', color: INK },
-  when: { fontSize: 7.2, fontWeight: 600, lineHeight: 1, borderRadius: '1.2mm', paddingVertical: '0.9mm', paddingHorizontal: '1.8mm', color: EMBER_INK, backgroundColor: EMBER_SOFT },
-  org: { marginTop: '0.3mm', fontSize: 8.3, fontWeight: 500, color: EMBER_INK },
+  when: { fontSize: 7.2, fontWeight: 600, lineHeight: 1, borderRadius: '1.2mm', paddingVertical: '0.9mm', paddingHorizontal: '1.8mm', color: CLAY_INK, backgroundColor: CLAY_SOFT },
+  org: { marginTop: '0.3mm', fontSize: 8.3, fontWeight: 500, color: MOSS_INK },
   text: { marginTop: '0.8mm', color: INK_2 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', marginTop: '1.4mm' },
   tag: { fontSize: 6.8, lineHeight: 1, borderRadius: '1mm', paddingVertical: '0.8mm', paddingHorizontal: '1.5mm', marginRight: '1.1mm', marginBottom: '1mm', color: INK_2, backgroundColor: SIDE },
@@ -97,7 +104,8 @@ const s = StyleSheet.create({
   groupGap: { marginTop: '2.2mm' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginRight: '-1mm' },
   chip: { fontSize: 6.9, lineHeight: 1, color: INK_2, backgroundColor: '#ffffff', borderWidth: 0.7, borderColor: EDGE, borderRadius: '1mm', paddingVertical: '0.8mm', paddingHorizontal: '1.5mm', marginRight: '1mm', marginBottom: '1mm' },
-  cert: { borderLeftWidth: 2, borderColor: EMBER, paddingLeft: '2.2mm', paddingVertical: '0.6mm' },
+  cert: { borderLeftWidth: 2, borderColor: CLAY, paddingLeft: '2.2mm', paddingVertical: '0.6mm' },
+  certEarned: { borderColor: MOSS },
   itemTitle: { fontSize: 8.2, fontWeight: 600, lineHeight: 1.3, color: INK },
   itemText: { fontSize: 7.4, color: INK_3, marginTop: '0.3mm' },
   pairGap: { marginTop: '2mm' },
@@ -107,7 +115,7 @@ const s = StyleSheet.create({
 
   // Pinned with `top`: a `bottom` offset lands off the page from page 2 on.
   footer: { position: 'absolute', top: '288.5mm', left: mm(PAD), right: mm(PAD), flexDirection: 'row', alignItems: 'center', fontSize: 6.8, color: INK_3 },
-  mark: { width: '4.6mm', height: '4.6mm', marginRight: '1.6mm' },
+  mark: { marginRight: '4.5mm' },
 });
 
 // "https://www.github.com/name/" becomes "github.com/name", broken after a slash when too long.
@@ -182,6 +190,9 @@ const CvDocument = ({ name, photo, personal, contact, social: allSocial, experie
         <View style={s.sideFill} fixed />
 
         <View style={s.header}>
+          <Svg style={s.mark} width={MARK} height={MARK} viewBox={VIEW_BOX}>
+            {SHAPES.map((shape, i) => <Path key={i} d={shape.d} fill={ON_FOREST[shape.part] ?? shape.fill} />)}
+          </Svg>
           <View style={s.headerText}>
             <Text style={s.name}>{name}</Text>
             {personal.title && <Text style={s.title}>{personal.title}</Text>}
@@ -268,7 +279,7 @@ const CvDocument = ({ name, photo, personal, contact, social: allSocial, experie
               <View style={s.sideSection}>
                 <Heading title={t.certificationsHeading} side />
                 {certs.map((c, i) => (
-                  <View key={c.id ?? i} style={[s.cert, i > 0 && s.pairGap]} wrap={false}>
+                  <View key={c.id ?? i} style={[s.cert, c.status === 'earned' && s.certEarned, i > 0 && s.pairGap]} wrap={false}>
                     <Text style={s.itemTitle}>{c.name}</Text>
                     <Text style={s.itemText}>
                       {c.status === 'earned'
@@ -306,8 +317,8 @@ const CvDocument = ({ name, photo, personal, contact, social: allSocial, experie
         </View>
 
         <View style={s.footer} fixed>
-          <Svg style={s.mark} viewBox={VIEW_BOX}>{SHAPES.map((shape, i) => <Path key={i} d={shape.d} fill={shape.fill} />)}</Svg>
-          <Text style={{ flex: 1 }}>{name}, {t.cvUpdated.toLowerCase()} {updated}</Text>
+          {/* Through render, like the page count: plain text here goes missing once there is a second page. */}
+          <Text style={{ flex: 1 }} render={() => `${name}, ${t.cvUpdated.toLowerCase()} ${updated}`} />
           <Text style={{ flex: 1, textAlign: 'right' }} render={({ pageNumber, totalPages }) => (totalPages > 1 ? `${t.cvPage} ${pageNumber} ${t.cvOf} ${totalPages}` : '')} />
         </View>
       </Page>
@@ -315,19 +326,28 @@ const CvDocument = ({ name, photo, personal, contact, social: allSocial, experie
   );
 };
 
-// The photo is inlined first, so a blocked image drops it instead of failing the CV.
+const PHOTO_SIDE = 400;
+
+// react-pdf reads only JPEG and PNG, and the stored photo is WebP, so it is redrawn as a small JPEG first.
+// Works for a web address and for a data URL. A photo that cannot be read is left off instead of failing the CV.
 const inline = async (url) => {
-  if (!url || url.startsWith('data:')) return url;
+  if (!url) return null;
   try {
     const res = await fetch(url);
     if (!res.ok) return null;
-    const blob = await res.blob();
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
+    const bitmap = await createImageBitmap(await res.blob());
+    const k = Math.min(1, PHOTO_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * k);
+    canvas.height = Math.round(bitmap.height * k);
+    const ctx = canvas.getContext('2d');
+    // JPEG has no see-through pixels, so they become white paper instead of black.
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    return canvas.toDataURL('image/jpeg', 0.9);
   } catch {
     return null;
   }

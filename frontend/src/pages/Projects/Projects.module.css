@@ -19,10 +19,9 @@
 .windowBone { aspect-ratio: 16 / 9; }
 
 .note { margin: 0; }
-/* Terminal lines under the picture. They come up as the scroll reaches the plan and then the apply. */
+/* Terminal lines under the picture. The plan is there from the start; the apply line comes up as the scroll finishes it. */
 .term { display: grid; gap: 0.15rem; margin: 0.6rem 0 0; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--ink); }
-.planned { opacity: clamp(0.35, (var(--p) - 0.3) / 0.12, 1); }
-.applied { color: var(--ok); opacity: clamp(0.35, (var(--p) - 0.9) / 0.1, 1); }
+.applied { color: var(--ok); opacity: clamp(0.35, (var(--p) - var(--at, 0.9)) / 0.1, 1); }
 
 .sites, .repos { display: grid; gap: clamp(1rem, 2vw, 1.5rem); margin: 0; padding: 0; list-style: none; }
 .sites { grid-template-columns: repeat(2, minmax(0, 1fr)); }

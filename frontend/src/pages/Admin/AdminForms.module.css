@@ -1,152 +1,121 @@
 /* Shared by every admin section, and by the edit windows that open over the page. */
 
-/* Section colours. The fill is strong enough for pale text in the day theme and dark text at night. */
+/* Section colours. The fill is strong enough for pale text by day and dark text at night. */
 .ui {
-    --field-h: 2.75rem;
     --tone: light-dark(var(--clay-600), var(--clay-400));
-    --on-tone: var(--surface);
-    --tone-wash: color-mix(in oklch, var(--tone) 12%, var(--surface));
+    --tone-text: light-dark(var(--clay-700), var(--clay-300));
+    --on-tone: light-dark(var(--stone-0), var(--night-975));
+    --tone-wash: color-mix(in oklch, var(--tone) 16%, transparent);
     accent-color: var(--tone);
 }
 
-.ui[data-tone='heather'], .ui [data-tone='heather'] { --tone: light-dark(var(--heather-600), var(--heather-400)); }
-.ui[data-tone='lichen'], .ui [data-tone='lichen'] { --tone: light-dark(var(--lichen-600), var(--lichen-400)); }
-.ui[data-tone='moss'], .ui [data-tone='moss'] { --tone: light-dark(var(--moss-600), var(--moss-400)); }
-.ui[data-tone='lake'], .ui [data-tone='lake'] { --tone: light-dark(var(--lake-600), var(--lake-400)); }
-.ui[data-tone='clay'], .ui [data-tone='clay'] { --tone: light-dark(var(--clay-600), var(--clay-400)); }
-.ui [data-tone] { --tone-wash: color-mix(in oklch, var(--tone) 12%, var(--surface)); }
+.ui[data-tone='heather'], .ui [data-tone='heather'] { --tone: light-dark(var(--heather-600), var(--heather-400)); --tone-text: light-dark(var(--heather-700), var(--heather-300)); }
+.ui[data-tone='lichen'], .ui [data-tone='lichen'] { --tone: light-dark(var(--lichen-600), var(--lichen-400)); --tone-text: light-dark(var(--lichen-700), var(--lichen-300)); }
+.ui[data-tone='moss'], .ui [data-tone='moss'] { --tone: light-dark(var(--moss-600), var(--moss-400)); --tone-text: light-dark(var(--moss-700), var(--moss-300)); }
+.ui[data-tone='lake'], .ui [data-tone='lake'] { --tone: light-dark(var(--lake-600), var(--lake-400)); --tone-text: light-dark(var(--lake-700), var(--lake-300)); }
+.ui[data-tone='clay'], .ui [data-tone='clay'] { --tone: light-dark(var(--clay-600), var(--clay-400)); --tone-text: light-dark(var(--clay-700), var(--clay-300)); }
+.ui [data-tone] { --tone-wash: color-mix(in oklch, var(--tone) 16%, transparent); }
 
 .ui ::selection { background: var(--tone); color: var(--on-tone); }
 
-/* Every field is the same height and takes the section's colour when focused. */
-.ui input:not([type='checkbox']):not([type='file']),
-.ui select { height: var(--field-h); padding-top: 0; padding-bottom: 0; }
-
+/* Fields are the site's glass wells; here the focus ring takes the section's colour. */
 .ui input, .ui select, .ui textarea { font-size: var(--text-sm); }
-.ui textarea { min-height: 6rem; padding: 0.7rem 1rem; line-height: 1.5; }
+.ui textarea { min-height: 6.5rem; line-height: 1.5; }
 
-.ui input:focus, .ui select:focus, .ui textarea:focus {
-    border-color: var(--tone);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone) 24%, transparent);
-}
-
-.ui input[type='checkbox'] {
-    flex: none;
-    width: 1.15rem;
-    height: 1.15rem;
-    padding: 0;
-    box-shadow: none;
-    cursor: pointer;
-}
+.ui input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']):focus,
+.ui select:focus,
+.ui textarea:focus { box-shadow: var(--glass-well-shade), 0 0 0 2px var(--tone); }
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 0 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.35rem 1.1rem;
 }
 
-.span { grid-column: 1 / -1; }
+.span, .wide { grid-column: 1 / -1; }
+.field { margin-bottom: 0.2rem; }
 
-.field { margin-bottom: 1rem; min-width: 0; }
-.field[data-wide] { grid-column: 1 / -1; }
-.fieldHint { margin: 0.35rem 0 0; font-size: var(--text-xs); color: var(--ink-3); }
-
-.row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 0.75rem; }
+.row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.35rem 0.9rem; }
 .row > .field { flex: 1 1 12rem; }
-.row > button { margin-bottom: 1rem; }
+/* Lines a button up with the field beside it, under the label. */
+.rowButton { margin-top: 1.65rem; }
 
+/* A heading inside a section, with a dot of its colour. */
 .group {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin: 1.75rem 0 1rem;
+    margin: 1.9rem 0 0.9rem;
     font-size: var(--text-xl);
+    letter-spacing: -0.012em;
 }
 
 .group:first-child { margin-top: 0; }
 
 .group::before {
     content: '';
-    width: 0.5rem;
-    height: 0.5rem;
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
     border-radius: 50%;
     background: var(--tone);
 }
 
-.toggleRow {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin: 0 0 1rem;
-    padding: 0.75rem 1rem;
-    border-radius: var(--r-field);
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--rule);
-    font-size: var(--text-sm);
-    font-weight: 400;
-    color: var(--ink);
-    cursor: pointer;
-}
-
-.toggleRow > span { display: grid; gap: 0.15rem; }
-.toggleRow strong { font-weight: 600; }
+/* A switch with its label, pressed into the surface. */
+.toggleRow { margin: 0.45rem 0 0.9rem; padding: 0.7rem 0.9rem; border-radius: var(--r-node); }
+.toggle { display: flex; width: 100%; }
+.toggleText { display: grid; gap: 0.1rem; }
+.toggleText strong { font-weight: 600; }
 .toggleHint { display: block; font-size: var(--text-xs); color: var(--ink-3); }
+.ui .toggleRow input:checked + span { background: var(--tone); }
 
-/* A block that holds one editable item. */
+/* A block that holds one editable item: a smaller pane on the section's pane. */
 .card {
-    position: relative;
+    --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 6px 14px -10px rgb(0 0 0 / 0.3);
     margin-bottom: 0.75rem;
-    padding: 1rem 1.15rem 0.2rem;
-    border-radius: var(--r-node);
-    background: var(--surface-hi);
-    box-shadow: inset 0 0 0 1px var(--rule-strong);
+    padding: 0.9rem 1rem 0.35rem;
+    border-radius: var(--r-card);
 }
 
 .card[data-dragging],
-.listRow[data-dragging] { z-index: 5; box-shadow: inset 0 0 0 1.5px var(--tone), var(--lift-hover); }
+.listRow[data-dragging] { z-index: 5; --glass-shadow: 0 0 0 2px var(--tone), var(--glass-cast); }
 
-.cardHeader { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.85rem; }
+.cardHeader { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
 .cardTitle { flex: 1; margin: 0; font-size: var(--text-md); font-weight: 650; color: var(--ink); }
 
+/* A name that is edited in place: it only looks like a field when you reach for it. */
 .ui .cardHeader input.titleInput {
     flex: 1;
-    height: 2.4rem;
+    min-width: 0;
+    min-height: 2.4rem;
     padding: 0 0.6rem;
-    border-color: transparent;
     background: transparent;
     box-shadow: none;
     font-size: var(--text-lg);
     font-weight: 650;
 }
 
-.ui .cardHeader input.titleInput:hover { border-color: var(--rule-strong); }
-.ui .cardHeader input.titleInput:focus { border-color: var(--tone); background: var(--surface-2); }
+.ui .cardHeader input.titleInput:hover { background: var(--glass-well); }
+.ui .cardHeader input.titleInput:focus { background: var(--glass-well); box-shadow: var(--glass-well-shade), 0 0 0 2px var(--tone); }
 
 /* The add-a-new-one block under a list. */
-.inlineAdd {
-    margin-top: 1.5rem;
-    padding: 1.1rem 1.15rem 1.15rem;
-    border-radius: var(--r-node);
-    background: var(--well);
-}
-
+.inlineAdd { margin-top: 1.4rem; padding: 1rem 1rem 0.9rem; border-radius: var(--r-card); }
 .inlineAdd > .cardTitle { margin-bottom: 0.75rem; }
 
 .listHead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .hint { margin: 0 0 1rem; font-size: var(--text-sm); color: var(--ink-3); }
 .listHead .hint { margin: 0; }
-.empty { margin: 0; padding: 2rem 1rem; border-radius: var(--r-node); background: var(--well); text-align: center; color: var(--ink-3); }
+.empty { margin: 0; padding: 2rem 1rem; border-radius: var(--r-card); text-align: center; color: var(--ink-3); }
 
-.list { display: grid; gap: 0.5rem; }
+.list { display: grid; gap: 0.55rem; }
 
 .listRow {
+    --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 6px 14px -10px rgb(0 0 0 / 0.3);
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.6rem;
+    gap: 0.4rem;
+    padding: 0.45rem 0.5rem;
     border-radius: var(--r-node);
-    background: var(--surface-hi);
-    box-shadow: inset 0 0 0 1px var(--rule-strong);
 }
 
 .listRowContent {
@@ -163,20 +132,11 @@
 }
 
 button.listRowContent { cursor: pointer; }
-button.listRowContent:hover .rowTitle { color: var(--tone); }
+button.listRowContent:hover .rowTitle { color: var(--tone-text); }
 
 .rowTitle { font-weight: 650; color: var(--ink); overflow-wrap: anywhere; transition: color var(--t-fast) var(--ease); }
 .rowMeta { font-size: var(--text-sm); color: var(--ink-3); overflow-wrap: anywhere; }
 .rowMeta a { color: inherit; }
+.flag { justify-self: start; margin-top: 0.25rem; padding: 0.1rem 0.6rem; font-size: var(--text-xs); color: var(--ink-2); }
 
-.flag {
-    justify-self: start;
-    margin-top: 0.2rem;
-    padding: 0.05rem 0.5rem;
-    border-radius: var(--r-pill);
-    background: var(--well);
-    font-size: var(--text-xs);
-    color: var(--ink-2);
-}
-
-.actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; }
+.actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.75rem; }
