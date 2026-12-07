@@ -1,4 +1,4 @@
-// Editable copy for the Bio page.
+// Editable copy for the record headings and the CV PDF.
 
 export const BIO_FIELDS = [
   { key: 'eyebrow', label: 'Line above the name', type: 'text', default: 'curriculum vitae' },
@@ -22,6 +22,11 @@ export const BIO_FIELDS = [
   { key: 'skillsHint', label: 'Skills - hint (mouse)', type: 'text', default: 'Grab one and give it a shake.' },
   { key: 'skillsOther', label: 'Skills - name for skills without a group', type: 'text', default: 'Also' },
   { key: 'languagesLabel', label: 'Languages label', type: 'text', default: 'languages' },
+
+  { key: 'contactHeading', label: 'Contact heading', type: 'text', default: 'Contact' },
+  { key: 'presentLabel', label: 'Word for a role that is still going', type: 'text', default: 'Present' },
+  { key: 'failed', label: 'Page could not load - text', type: 'text', default: 'This page could not load.' },
+  { key: 'retry', label: 'Page could not load - button', type: 'text', default: 'Try again' },
 
   { key: 'cvInterestsHeading', label: 'Printed CV - interests heading', type: 'text', default: 'Interests' },
   { key: 'cvLanguagesHeading', label: 'Printed CV - languages heading', type: 'text', default: 'Languages' },

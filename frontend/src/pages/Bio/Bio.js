@@ -1,278 +1,279 @@
-import { useMemo } from 'react';
-import usePortfolioData from '../../hooks/usePortfolioData';
-import useSiteCopy from '../../hooks/useSiteCopy';
-import useCvDownload from '../../hooks/useCvDownload';
-import { resolveGroup } from '../../content/copy/resolve';
+import { useEffect, useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import usePortfolio from '../../hooks/usePortfolio';
+import useSecretAdminEntry from '../../hooks/useSecretAdminEntry';
+import { useCopy } from '../../content/copy/store';
 import { githubAvatar } from '../../content/avatar';
-import { BIO_FIELDS } from '../../content/copy/bio';
-import { CREDENTIALS_FIELDS } from '../../content/copy/credentials';
-import { PHOTOS_FIELDS } from '../../content/copy/photos';
-import { periodOf, isCurrent } from '../../content/records';
+import { periodOf, newestFirst, area, namesOf, skillGroups, credentialsOf } from '../../content/records';
 import Skeleton, { Bone } from '../../components/Skeleton';
 import Button from '../../components/Button';
-import Headline from '../../components/Headline';
-import Draggable from '../../components/Draggable';
-import SocialIcon from '../../components/SocialIcon';
-import Credentials from '../../components/Credentials';
-import Stack from '../../components/Stack';
-import Gallery from '../../components/Gallery';
-import Chapter from './Chapter';
-import Rail from '../../components/Rail';
-import Job from './Job';
-import Course from './Course';
-import { useCopy } from '../../content/copy/store';
+import CvButton from '../../components/CvButton';
+import ThemeToggle from '../../components/ThemeToggle';
+import { MAST_BOX, SPOT_BOX, SPOTS, mastBack, mastFront } from './art';
 import styles from './Bio.module.css';
 
-const itemLabel = (s) => (typeof s === 'string' ? s : s?.name ?? s?.title ?? String(s));
+const paragraphs = (text = '') => String(text).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
 
-const flattenSkills = (skills) => {
-  if (!skills) return [];
-  if (Array.isArray(skills.categories))
-    return skills.categories.flatMap(c => (c.items ?? []).map(i => ({ label: itemLabel(i), group: c.name })));
-  if (Array.isArray(skills.items))
-    return skills.items.map(i => ({ label: itemLabel(i), group: null }));
-  return Object.entries(skills)
-    .filter(([, v]) => Array.isArray(v))
-    .flatMap(([name, arr]) => arr.map(i => ({ label: itemLabel(i), group: name })));
-};
-
-const TONES = ['blue', 'green', 'orange', 'pink', 'yellow'];
-
-const DownloadIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+const BackArrow = () => (
+  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M16 10H4M8.5 5.5 4 10l4.5 4.5" />
   </svg>
 );
 
-// The record while it loads: a paragraph in the sidebar, two cards beside it.
-const RecordSkeleton = ({ label }) => (
-  <Skeleton label={label} className={styles.columns}>
-    <div className={styles.wait}>
-      <Bone w="8rem" h="2rem" />
-      {[100, 96, 98, 60].map((w, i) => <Bone key={i} w={`${w}%`} h="1rem" />)}
+const BACK = { __html: mastBack };
+const FRONT = { __html: mastFront };
+// How far each layer of the header picture leans toward the pointer, in pixels.
+const LEAN = [-5, 9];
+
+const Section = ({ id, title, spot, children }) => (
+  <section className={styles.section} aria-labelledby={id}>
+    <div className={styles.side}>
+      <h2 id={id} className={styles.heading}>{title}</h2>
+      {spot && <svg className={styles.spot} viewBox={SPOT_BOX} width="160" height="110" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPOTS[spot] }} />}
     </div>
-    <div className={styles.wait}>
-      {[0, 1].map(i => <Bone key={i} h="11rem" r="var(--r-card)" />)}
+    <div className={styles.content}>{children}</div>
+  </section>
+);
+
+const Entry = ({ title, when, org, text, tags }) => (
+  <article className={styles.entry}>
+    <header className={styles.entryHead}>
+      <h3 className={styles.entryTitle}>{title}</h3>
+      {when && <p className={styles.when}>{when}</p>}
+    </header>
+    {org && <p className={styles.org}>{org}</p>}
+    {paragraphs(text).map((p, i) => <p key={i} className={styles.text}>{p}</p>)}
+    {tags?.length > 0 && (
+      <ul className={styles.tags}>
+        {tags.map(tag => <li key={tag}>{tag}</li>)}
+      </ul>
+    )}
+  </article>
+);
+
+// The page in the shape it will have, shown while the record loads.
+const Waiting = ({ label }) => (
+  <Skeleton label={label} className={styles.waiting}>
+    <div className={styles.waitMast}>
+      <Bone w="9.5rem" h="11.875rem" r="var(--r-card)" />
+      <div className={styles.waitLines}>
+        <Bone w="min(22rem, 80%)" h="3rem" />
+        <Bone w="12rem" h="1.2rem" />
+        <Bone w="16rem" h="1rem" />
+      </div>
     </div>
+    {[0, 1, 2].map(i => (
+      <div key={i} className={styles.section}>
+        <Bone w="7rem" h="1.4rem" />
+        <div className={styles.waitLines}>
+          {[100, 96, 98, 62].map((w, j) => <Bone key={j} w={`${w}%`} h="1rem" />)}
+        </div>
+      </div>
+    ))}
   </Skeleton>
 );
 
+// The plain page: everything about him in reading order, with the CV to download. All of it comes from the database.
 const Bio = () => {
+  const { data, loading, failed, retry } = usePortfolio();
+  const t = useCopy('bio');
+  const badges = useCopy('credentials');
   const a11y = useCopy('a11y');
-  const { data, loading } = usePortfolioData();
-  const { overrides } = useSiteCopy();
-  const t = resolveGroup(BIO_FIELDS, overrides.bio);
-  const badges = resolveGroup(CREDENTIALS_FIELDS, overrides.credentials);
-  const tph = resolveGroup(PHOTOS_FIELDS, overrides.photos);
-  const photos = useMemo(() => (data?.photos ?? []).filter(p => p.src), [data]);
+  const secret = useSecretAdminEntry();
+  const site = useCopy('site');
 
-  const personal = data?.personal ?? {};
-  const contact = data?.contact ?? {};
-  const social = data?.social ?? [];
-  const experience = data?.experience ?? [];
-  const education = data?.education ?? [];
-  const certifications = data?.certifications ?? [];
-
-  const skills = useMemo(() => flattenSkills(data?.skills), [data]);
-  const interests = useMemo(() => {
-    const raw = data?.interests;
-    return (Array.isArray(raw) ? raw : raw?.items ?? []).map(itemLabel).filter(Boolean);
+  const view = useMemo(() => {
+    if (!data) return null;
+    const personal = data.personal ?? {};
+    const contact = data.contact ?? {};
+    const social = (data.social ?? []).filter(x => x.url);
+    return {
+      personal,
+      social,
+      email: contact.email,
+      // Town and country only. The phone number and street stay private.
+      location: area(contact.location),
+      photo: personal.photoUrl || githubAvatar(social),
+      experience: newestFirst(data.experience ?? []),
+      education: newestFirst(data.education ?? []),
+      credentials: credentialsOf(data.certifications ?? []),
+      skills: skillGroups(data.skills).filter(g => g.items.length),
+      interests: namesOf(data.interests),
+      languages: namesOf(personal.languages),
+    };
   }, [data]);
-  const languages = useMemo(() => (personal.languages ?? []).map(itemLabel).filter(Boolean), [personal]);
 
-  const photo = personal.photoUrl || githubAvatar(social);
-  const name = personal.name ?? '';
-  const summary = personal.summary || t.lede;
+  // The header picture leans a little toward the pointer. Only with a mouse, and never when motion is turned down.
+  const mast = useRef(null);
+  const loaded = Boolean(view);
+  useEffect(() => {
+    const el = mast.current;
+    if (!el || !window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const layers = el.querySelectorAll('[data-lean]');
+    let frame = 0, x = 0, y = 0;
+    const paint = () => {
+      frame = 0;
+      layers.forEach((layer, i) => { layer.style.transform = `translate3d(${(x * LEAN[i]).toFixed(1)}px, ${(y * LEAN[i] * 0.4).toFixed(1)}px, 0)`; });
+    };
+    const move = (e) => {
+      const box = el.getBoundingClientRect();
+      x = ((e.clientX - box.left) / box.width) * 2 - 1;
+      y = ((e.clientY - box.top) / box.height) * 2 - 1;
+      frame ||= requestAnimationFrame(paint);
+    };
+    const leave = () => { x = 0; y = 0; frame ||= requestAnimationFrame(paint); };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
+    return () => { cancelAnimationFrame(frame); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); };
+  }, [loaded]);
 
-  const cv = useCvDownload();
-
-  const outside = interests.length > 0 || languages.length > 0 || photos.length > 0;
+  const statusOf = (c) => {
+    if (c.status === 'earned') return [c.issuer, c.date].filter(Boolean).join(', ');
+    const label = { booked: badges.statusBooked, studying: badges.statusStudying, planned: badges.statusPlanned }[c.status];
+    return [c.issuer, c.status === 'booked' && c.date ? `${label} ${c.date}` : label].filter(Boolean).join(', ');
+  };
 
   return (
     <div className={styles.page}>
-      {/* The CV's own header: one wide slab with the stripe under it */}
-      <header className={`panel stripe ${styles.mast}`} style={{ '--step': '70ms' }}>
-        <div className={styles.portrait} data-rise style={{ '--i': 0 }}>
-          {loading ? <Bone w="100%" h="100%" r="0" /> : photo && (
-            <img src={photo} alt={name} width="480" height="480" fetchPriority="high" />
-          )}
+      <nav className={styles.bar} data-print-hide>
+        <Link to="/" className={styles.back}><BackArrow />{t.storyLink}</Link>
+        <div className={styles.barEnd}>
+          <ThemeToggle />
+          <CvButton data={data} />
         </div>
+      </nav>
 
-        <div className={styles.who}>
-          <p className={styles.eyebrow} data-rise style={{ '--i': 1 }}>{t.eyebrow}</p>
-          {loading ? (
-            <>
-              <Bone w="min(26rem, 80%)" h="4rem" />
-              <Bone w="14rem" h="1.3rem" />
-            </>
-          ) : (
-            <>
-              <h1 className={styles.name} data-reveal>
-                {name.split(' ').map((w, i) => (
-                  <span key={i} className="mask"><span style={{ '--i': i + 1 }}>{w}</span></span>
-                )).reduce((a, b, i) => (i ? [...a, ' ', b] : [b]), [])}
-              </h1>
-              {personal.title && <p className={styles.role} data-rise style={{ '--i': 3 }}>{personal.title}</p>}
-            </>
-          )}
-        </div>
+      <main className={styles.sheet}>
+        {failed && (
+          <div className={styles.failed}>
+            <p role="alert">{t.failed}</p>
+            <Button variant="primary" onClick={retry}>{t.retry}</Button>
+          </div>
+        )}
 
-        <div className={styles.actions} data-rise data-print-hide style={{ '--i': 4 }}>
-          <Button
-            variant="primary"
-            tone="yellow"
-            size="lg"
-            icon={<DownloadIcon />}
-            status={cv.status}
-            disabled={loading || !data}
-            onClick={() => cv.run()}
-          >
-            {t.printLabel}
-          </Button>
-        </div>
+        {loading && <Waiting label={a11y.loadingCv} />}
 
-        <div className={styles.facts} data-rise style={{ '--i': 5 }}>
-          <ul className={styles.contact}>
-            {loading && [0, 1].map(i => <li key={i}><Bone w="12rem" h="2.6rem" r="var(--r-control)" /></li>)}
-            {contact.location && (
-              <li className={styles.pill} data-tone="green">
-                <span className={styles.pillKey}>{t.basedLabel}</span>
-                <span className={styles.pillVal}>{contact.location}</span>
-              </li>
+        {view && (
+          <>
+            <header className={styles.mast} ref={mast}>
+              <svg className={styles.far} data-lean viewBox={MAST_BOX} preserveAspectRatio="xMaxYMax slice" aria-hidden="true" dangerouslySetInnerHTML={BACK} />
+              {view.photo && (
+                <div className={styles.frame}>
+                  <img src={view.photo} alt="" width="304" height="380" fetchPriority="high" />
+                </div>
+              )}
+              <svg className={styles.near} data-lean viewBox={MAST_BOX} preserveAspectRatio="xMaxYMax slice" aria-hidden="true" dangerouslySetInnerHTML={FRONT} />
+              <div className={styles.who}>
+                <h1 className={styles.name}>{view.personal.name}</h1>
+                {view.personal.title && <p className={styles.role}>{view.personal.title}</p>}
+                <ul className={styles.facts}>
+                  {view.location && <li>{view.location}</li>}
+                  {view.email && <li><a href={`mailto:${view.email}`}>{view.email}</a></li>}
+                </ul>
+              </div>
+            </header>
+
+            {view.personal.summary && (
+              <Section id="bio-profile" title={t.profileHeading}>
+                {paragraphs(view.personal.summary).map((p, i) => <p key={i} className={styles.summary}>{p}</p>)}
+              </Section>
             )}
-            {contact.email && (
-              <li>
-                <a className={styles.pill} data-tone="blue" href={`mailto:${contact.email}`}>
-                  <span className={styles.pillKey}>{t.emailLabel}</span>
-                  <span className={styles.pillVal}>{contact.email}</span>
-                </a>
-              </li>
-            )}
-            {contact.phone && (
-              <li>
-                <a className={styles.pill} data-tone="orange" href={`tel:${String(contact.phone).split(' ').join('')}`}>
-                  <span className={styles.pillKey}>{t.phoneLabel}</span>
-                  <span className={styles.pillVal}>{contact.phone}</span>
-                </a>
-              </li>
-            )}
-          </ul>
-          {social.length > 0 && (
-            <div className={styles.social} data-print-hide data-tones>
-              {social.map((s, i) => (
-                <a
-                  key={s.key ?? i}
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.socialLink}
-                  aria-label={s.platform || s.key}
-                  title={s.platform || s.key}
-                >
-                  <SocialIcon platform={s.key} url={s.url} />
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      </header>
 
-      {/* The profile reads across: its title on the left, the words on the right */}
-      {!loading && (
-        <section id="profile" className={styles.profile}>
-          <Headline as="h2" text={`*${t.profileHeading}*`} tone="blue" className={styles.profileTitle} start={1} />
-          <p className={styles.summary} data-rise style={{ '--i': 2 }}>{summary}</p>
-        </section>
-      )}
+            {view.experience.length > 0 && (
+              <Section id="bio-experience" spot="experience" title={t.experienceHeading}>
+                {view.experience.map(e => (
+                  <Entry
+                    key={e.id}
+                    title={e.role}
+                    when={periodOf(e, t.presentLabel)}
+                    org={[e.company, area(e.location)].filter(Boolean).join(', ')}
+                    text={e.description}
+                    tags={e.tags}
+                  />
+                ))}
+              </Section>
+            )}
 
-      {/* Two columns like the printed CV: what he studied beside where he has worked */}
-      {loading ? <RecordSkeleton label={a11y.loadingCv} /> : (
-        <div className={styles.columns}>
-          <div className={styles.aside}>
-            {education.length > 0 && (
-              <Chapter id="education" title={t.educationHeading} tone="orange">
-                <ul className={`panel ${styles.ledger}`}>
-                  {education.map((e, i) => (
-                    <Course
-                      key={e.id ?? i}
-                      i={i + 2}
-                      tone={TONES[(i + 2) % TONES.length]}
-                      title={[e.degree, e.field].filter(Boolean).join(', ') || e.institution}
-                      org={e.institution}
-                      when={periodOf(e) || t.earlierLabel}
-                      note={e.description}
-                      current={isCurrent(e)}
-                      nowLabel={t.nowLabel}
-                    />
+            {view.education.length > 0 && (
+              <Section id="bio-education" spot="education" title={t.educationHeading}>
+                {view.education.map(e => (
+                  <Entry
+                    key={e.id}
+                    title={[e.degree, e.field].filter(Boolean).join(', ') || e.institution}
+                    when={periodOf(e, t.presentLabel)}
+                    org={e.degree || e.field ? e.institution : ''}
+                    text={e.description}
+                    tags={e.tags}
+                  />
+                ))}
+              </Section>
+            )}
+
+            {view.credentials.length > 0 && (
+              <Section id="bio-certifications" spot="certifications" title={t.certificationsHeading}>
+                {view.credentials.map(c => (
+                  <article key={c.id} className={styles.entry}>
+                    <h3 className={styles.entryTitle}>{c.name}</h3>
+                    <p className={styles.org}>{statusOf(c)}</p>
+                    {c.note && <p className={styles.text}>{c.note}</p>}
+                    {c.verifyUrl && <p className={styles.text}><a href={c.verifyUrl} target="_blank" rel="noopener noreferrer">{badges.verifyLabel}</a></p>}
+                  </article>
+                ))}
+              </Section>
+            )}
+
+            {view.skills.length > 0 && (
+              <Section id="bio-skills" title={t.skillsHeading}>
+                <dl className={styles.groups}>
+                  {view.skills.map((g, i) => (
+                    <div key={g.name || i} className={styles.group}>
+                      <dt>{g.name || t.skillsOther}</dt>
+                      <dd>
+                        <ul className={styles.tags}>
+                          {g.items.map(item => <li key={item}>{item}</li>)}
+                        </ul>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </Section>
+            )}
+
+            {(view.interests.length > 0 || view.languages.length > 0) && (
+              <Section id="bio-outside" spot="outside" title={t.interestsHeading}>
+                {view.interests.length > 0 && <p className={styles.summary}>{view.interests.join(', ')}</p>}
+                {view.languages.length > 0 && (
+                  <p className={styles.text}><span className={styles.key}>{t.cvLanguagesHeading}</span> {view.languages.join(', ')}</p>
+                )}
+              </Section>
+            )}
+
+            {(view.email || view.social.length > 0) && (
+              <Section id="bio-contact" spot="contact" title={t.contactHeading}>
+                <ul className={styles.links}>
+                  {view.email && <li><a href={`mailto:${view.email}`}>{view.email}</a></li>}
+                  {view.social.map(x => (
+                    <li key={x.key ?? x.url}><a href={x.url} target="_blank" rel="noopener noreferrer me">{x.platform || x.key}</a></li>
                   ))}
                 </ul>
-              </Chapter>
+              </Section>
             )}
 
-            {certifications.length > 0 && (
-              <Chapter id="certifications" title={t.certificationsHeading} tone="pink">
-                <Credentials items={certifications} labels={badges} detailed />
-              </Chapter>
-            )}
-          </div>
-
-          <div className={styles.main}>
-            {experience.length > 0 && (
-              <Chapter id="experience" title={t.experienceHeading} tone="green">
-                <div className={styles.timeline}>
-                  <Rail />
-                  {experience.map((e, i) => (
-                    <Job
-                      key={e.id ?? i}
-                      i={i + 2}
-                      tone={TONES[i % TONES.length]}
-                      title={e.role}
-                      org={[e.company, e.location].filter(Boolean).join(', ')}
-                      when={periodOf(e)}
-                      note={e.description}
-                      tags={e.tags}
-                      current={isCurrent(e)}
-                      nowLabel={t.nowLabel}
-                    />
-                  ))}
-                </div>
-              </Chapter>
-            )}
-          </div>
-        </div>
-      )}
-
-      {skills.length > 0 && (
-        <Chapter id="skills" title={t.skillsHeading} tone="yellow" aside={t.skillsHint}>
-          <Stack entries={skills} />
-        </Chapter>
-      )}
-
-      {outside && (
-        <Chapter id="interests" title={t.interestsHeading} tone="blue">
-          {photos.length > 0 && (
-            <>
-              <p className={styles.galleryLede} data-rise style={{ '--i': 2 }}>{tph.bioLede}</p>
-              <Gallery photos={photos} labels={{ close: tph.viewerClose, next: tph.viewerNext, prev: tph.viewerPrev }} />
-            </>
-          )}
-          {interests.length > 0 && (
-            <ul className={styles.interests} data-tones>
-              {interests.map((n, i) => (
-                <li key={n} data-rise style={{ '--i': i + 3 }}>
-                  <Draggable className={styles.interest}>{n}</Draggable>
-                </li>
-              ))}
-            </ul>
-          )}
-          {languages.length > 0 && (
-            <p className={styles.langs} data-rise style={{ '--i': 4 }}>
-              <span className={styles.pillKey}>{t.languagesLabel}</span>
-              {languages.join(', ')}
-            </p>
-          )}
-        </Chapter>
-      )}
+            <footer className={styles.foot}>
+              <div className={styles.footActions} data-print-hide>
+                <CvButton data={data} variant="quiet" />
+                <Link to="/" className={styles.back}><BackArrow />{t.storyLink}</Link>
+              </div>
+              {/* Five quick taps here open the admin sign-in. */}
+              <div className={styles.fineRow}>
+                <p className={styles.fine} onClick={secret}>&copy; {new Date().getFullYear()} {view.personal.name}</p>
+                <Link to="/privacy" className={styles.fineLink}>{site.privacyLink}</Link>
+                <Link to="/terms" className={styles.fineLink}>{site.termsLink}</Link>
+              </div>
+            </footer>
+          </>
+        )}
+      </main>
     </div>
   );
 };

@@ -5,18 +5,18 @@ const OUT = process.env.OUT_DIR || 'dist';
 
 const THEMES = {
   light: {
-    bg0: '#f6f7fb', bg1: '#eceef6',
-    text: '#12131c', muted: '#7a7f94', grid: '#dfe1ea',
-    line: '#5b6cff', point: '#2f3bd1',
-    fill0: '#5b6cff', fill1: '#a87bff',
-    tile: '#ffffff', accent: '#2f3bd1',
+    bg0: '#faf6f1', bg1: '#f3eee8',
+    text: '#041b1b', muted: '#7a6c59', grid: '#e6ded4',
+    line: '#da6601', point: '#873d01',
+    fill0: '#da6601', fill1: '#db5784',
+    tile: '#fffbf6', accent: '#873d01',
   },
   dark: {
-    bg0: '#0c0d14', bg1: '#06070b',
-    text: '#f3f4fa', muted: '#767b90', grid: '#1a1c27',
-    line: '#94a0ff', point: '#a87bff',
-    fill0: '#5b6cff', fill1: '#a87bff',
-    tile: '#12131c', accent: '#a87bff',
+    bg0: '#052e2e', bg1: '#072424',
+    text: '#faf6f1', muted: '#b7a896', grid: '#124747',
+    line: '#f68a48', point: '#ffb68d',
+    fill0: '#f68a48', fill1: '#f67fa3',
+    tile: '#052e2e', accent: '#ffb68d',
   },
 };
 
@@ -153,8 +153,8 @@ function renderChart(weeks, totals, t) {
     <clipPath id="wipe"><rect id="wiperect" x="0" y="0" width="${W}" height="${H}"/></clipPath>
   </defs>
   <style>
-    .ttl { font: 700 15px 'Bricolage Grotesque', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: ${t.text}; }
-    .sub { font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; letter-spacing: .04em; }
+    .ttl { font: 400 17px 'Young Serif', Georgia, 'Times New Roman', serif; fill: ${t.text}; }
+    .sub { font: 400 11.5px Onest, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; }
     .ax  { font: 400 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; }
     .pk  { font: 600 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.accent}; }
 
@@ -184,7 +184,7 @@ function renderChart(weeks, totals, t) {
 
   <rect width="${W}" height="${H}" fill="url(#bg)"/>
   <text x="${pad.left - 16}" y="28" class="ttl head">Contributions per week</text>
-  <text x="${pad.left - 16}" y="44" class="sub head b">PAST YEAR &#183; ${totals} CONTRIBUTIONS</text>
+  <text x="${pad.left - 16}" y="44" class="sub head b">Past year &#183; ${totals} contributions</text>
 
   <g>${gridLines.join('')}</g>
   <g>${monthLabels.join('')}</g>
@@ -218,8 +218,8 @@ function renderStats(tiles, t) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tiles.map((x) => `${x.label}: ${x.value}`).join('. '))}">
   <title>GitHub activity at a glance</title>
   <style>
-    .num { font: 800 26px 'Bricolage Grotesque', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: ${t.accent}; }
-    .lbl { font: 500 9.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; letter-spacing: .12em; text-transform: uppercase; }
+    .num { font: 400 27px 'Young Serif', Georgia, 'Times New Roman', serif; fill: ${t.accent}; }
+    .lbl { font: 500 11px Onest, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; }
     .tile { opacity: 0; animation: pop 620ms cubic-bezier(.22,.61,.36,1) forwards; }
     @keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) { .tile { animation: none; opacity: 1; } }

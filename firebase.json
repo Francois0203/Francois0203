@@ -5,14 +5,15 @@
     "trailingSlash": false,
     "redirects": [
       { "source": "/index.html", "destination": "/", "type": 301 },
-      { "regex": "^/(?P<page>bio|projects|connect|privacy|terms)\\.html$", "destination": "/:page", "type": 301 },
-      { "source": "/about", "destination": "/bio", "type": 301 },
-      { "source": "/contact", "destination": "/connect", "type": 301 }
+      { "regex": "^/(?P<page>experience|projects|about|contact|privacy|terms)\\.html$", "destination": "/:page", "type": 301 },
+      { "regex": "^/bio(\\.html)?$", "destination": "/about", "type": 301 },
+      { "regex": "^/connect(\\.html)?$", "destination": "/contact", "type": 301 }
     ],
     "rewrites": [
-      { "source": "/bio", "destination": "/bio.html" },
+      { "source": "/experience", "destination": "/experience.html" },
       { "source": "/projects", "destination": "/projects.html" },
-      { "source": "/connect", "destination": "/connect.html" },
+      { "source": "/about", "destination": "/about.html" },
+      { "source": "/contact", "destination": "/contact.html" },
       { "source": "/privacy", "destination": "/privacy.html" },
       { "source": "/terms", "destination": "/terms.html" }
     ],

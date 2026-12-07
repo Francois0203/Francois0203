@@ -1,23 +1,20 @@
 import { useState, useEffect } from 'react';
-import { subscribeGitHubProjects, deleteGitHubProject, reorderCollection } from '../../../../firebase/admin';
 import { MdDeleteOutline, MdOpenInNew } from 'react-icons/md';
-import { useToast, KebabMenu } from '../../../../components';
+import { subscribeGitHubProjects, deleteGitHubProject, reorderCollection } from '../../../../firebase/admin';
+import { toast } from '../../../../components/Toast';
+import KebabMenu from '../../../../components/KebabMenu';
 import { SortableList, DragHandle, moveItems } from '../../parts/Sortable';
 import { ListSkeleton } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
-import styles from './GitHubSection.module.css';
 
 const GitHubSection = () => {
-  const { toast } = useToast();
   const [projects, setProjects] = useState([]);
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
-    return subscribeGitHubProjects(
-      (rows) => { setProjects(rows); setLoaded(true); },
-      () => { setLoaded(true); toast.error('Failed to load GitHub projects'); },
-    );
-  }, [toast]);
+  useEffect(() => subscribeGitHubProjects(
+    (rows) => { setProjects(rows); setLoaded(true); },
+    () => { setLoaded(true); toast.error('Failed to load GitHub projects'); },
+  ), []);
 
   const handleReorder = async (next) => {
     const before = projects;
@@ -30,13 +27,13 @@ const GitHubSection = () => {
     }
   };
 
-  const handleDelete = async (id, name) => {
-    if (!window.confirm(`Delete "${name}" from the portfolio?`)) return;
+  const remove = async (p) => {
+    if (!window.confirm(`Delete "${p.name}" from the portfolio?`)) return;
     try {
-      await deleteGitHubProject(id);
-      toast.success(`${name} removed`);
+      await deleteGitHubProject(p.id);
+      toast.success(`${p.name} removed`);
     } catch {
-      toast.error('Failed to remove project');
+      toast.error('Failed to remove the project');
     }
   };
 
@@ -45,23 +42,17 @@ const GitHubSection = () => {
   return (
     <div>
       <p className={formStyles.hint}>
-        These entries are synced from GitHub. Drag the handle to set the display order, which saves as you drop and survives the next sync, or remove an entry to hide it.
+        These entries are synced from GitHub. Drag the handle to set the order, which saves as you drop and survives the next sync. Delete an entry to take it off the sync list.
       </p>
 
       {projects.length === 0 && <p className={formStyles.empty}>No GitHub projects found.</p>}
 
-      <SortableList
-        items={projects}
-        getId={p => p.id}
-        onReorder={handleReorder}
-        className={styles.list}
-        itemClassName={formStyles.listRow}
-      >
+      <SortableList items={projects} getId={p => p.id} onReorder={handleReorder} className={formStyles.list} itemClassName={formStyles.listRow}>
         {(p, i, handle) => (
           <>
             <DragHandle {...handle} label={`Move ${p.name}, position ${i + 1}`} />
             <div className={formStyles.listRowContent}>
-              <span className={formStyles.rowTitle}><span className={styles.rank}>{i + 1}</span>{p.name}</span>
+              <span className={formStyles.rowTitle}>{p.name}</span>
               <span className={formStyles.rowMeta}>{[p.language, p.stars != null ? `${p.stars} stars` : null].filter(Boolean).join(', ')}</span>
             </div>
             <KebabMenu
@@ -69,7 +60,7 @@ const GitHubSection = () => {
               items={[
                 ...moveItems(projects, i, handleReorder),
                 p.url && { label: 'Open on GitHub', icon: <MdOpenInNew />, onSelect: () => window.open(p.url, '_blank', 'noopener') },
-                { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => handleDelete(p.id, p.name) },
+                { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => remove(p) },
               ]}
             />
           </>

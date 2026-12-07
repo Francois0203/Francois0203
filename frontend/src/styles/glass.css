@@ -1,0 +1,107 @@
+/* The glass materials. Use them through the Glass component or by class name. */
+/* nav and panel blur what is behind them; card, chip and well only tint, so a page can hold many. */
+
+.glass-nav,
+.glass-panel,
+.glass-card,
+.glass-chip {
+    position: relative;
+    isolation: isolate;
+    background: var(--glass-tint, var(--glass-fill));
+    box-shadow:
+        inset 0 1px 0 var(--glass-hi),
+        inset 0 0 0 1px var(--glass-rim),
+        inset 0 -1px 0 var(--glass-lo),
+        inset 0 14px 22px -16px var(--glass-sheen),
+        inset 0 -20px 28px -22px var(--glass-depth),
+        0 0 0 1px var(--glass-edge),
+        var(--glass-shadow, var(--glass-cast));
+}
+
+/* The bright corner: light catching the edge of a thick pane. */
+.glass-nav::before,
+.glass-panel::before,
+.glass-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: linear-gradient(140deg, var(--glass-hi), transparent 26%, transparent 72%, var(--glass-rim));
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+}
+
+.glass-panel {
+    border-radius: var(--r-panel);
+    -webkit-backdrop-filter: var(--glass-fx);
+    backdrop-filter: var(--glass-fx);
+}
+
+.glass-nav {
+    --glass-tint: var(--glass-fill-strong);
+    --glass-shadow: var(--glass-cast-low);
+    border-radius: var(--r-pill);
+    -webkit-backdrop-filter: var(--glass-fx);
+    backdrop-filter: var(--glass-fx);
+}
+
+/* No blur: a stronger tint stands in for it. */
+.glass-card {
+    --glass-tint: var(--glass-fill-strong);
+    --glass-shadow: var(--glass-cast-low);
+    border-radius: var(--r-card);
+}
+
+.glass-chip {
+    --glass-tint: var(--glass-fill-soft);
+    --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-rim), 0 0 0 1px var(--glass-edge), var(--glass-shadow);
+}
+
+/* Pressed into the surface: fields, bones and readouts. */
+.glass-well {
+    background: var(--glass-well);
+    border-radius: var(--r-field);
+    box-shadow: var(--glass-well-shade);
+}
+
+/* Glass that can be pressed lifts under the pointer and sinks under the finger. */
+.glass-press { transition: transform var(--t) var(--spring); }
+@media (hover: hover) { .glass-press:hover { transform: translate3d(0, -2px, 0); } }
+.glass-press:active { transform: translate3d(0, 1px, 0) scale(0.992); transition-duration: 90ms; }
+
+/* Weak machines, old browsers and people who ask for less transparency get a solid pane. */
+[data-tier='low'] .glass-nav,
+[data-tier='low'] .glass-panel,
+[data-tier='low'] .glass-card {
+    --glass-tint: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-nav,
+    .glass-panel { --glass-tint: var(--glass-solid); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .glass-nav,
+    .glass-panel,
+    .glass-card,
+    .glass-chip {
+        --glass-tint: var(--glass-solid);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media print {
+    .glass-nav,
+    .glass-panel,
+    .glass-card,
+    .glass-chip { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

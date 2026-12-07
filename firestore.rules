@@ -24,12 +24,13 @@ service cloud.firestore {
     match /experience/{doc}     { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
     match /education/{doc}      { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
     match /certifications/{doc} { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
-    match /projects/{doc}       { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
     match /githubProjects/{doc} { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
     // Client sites, synced from the FM-Web-Studio org by syncStudioSites.mjs.
     match /studioSites/{doc}    { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
     // Photo gallery; the image files live in Storage under photos/.
     match /photos/{doc}         { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
+    // Story chapters; the scene images live in Storage under story/.
+    match /storyChapters/{doc}  { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
 
     // Letters arrive only through the sendMessage function, which checks for spam first.
     // The admin may read and delete them. Rate limit records are server only.

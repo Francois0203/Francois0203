@@ -1,7 +1,6 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import usePortfolioData from '../../hooks/usePortfolioData';
-import Chip from '../../components/Chip';
+import usePortfolio from '../../hooks/usePortfolio';
 import { LEGAL_FALLBACK_EMAIL } from '../../content/legal';
 import { parseLegal } from '../../content/copy/legal';
 import { useCopy } from '../../content/copy/store';
@@ -29,56 +28,41 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 
 // The privacy or terms page, worded from the admin's Privacy and terms copy.
 const Legal = ({ kind, otherTo }) => {
-  const { data } = usePortfolioData();
+  const { data } = usePortfolio();
   const t = useCopy('legal');
+  // The fallback keeps the page useful while the record loads or if it fails.
   const email = data?.contact?.email || LEGAL_FALLBACK_EMAIL;
-  const doc = {
-    title: t[`${kind}Title`],
-    intro: t[`${kind}Intro`].replaceAll('{email}', email),
-    sections: parseLegal(t[`${kind}Body`], email),
-  };
-  const other = { to: otherTo, label: t[`${kind}Other`] };
+  const sections = parseLegal(t[`${kind}Body`], email).filter(s => s.heading);
 
   return (
-    <div className={styles.page}>
-      <span className={styles.progress} aria-hidden="true" />
-
+    <article className={`page-column ${styles.page}`}>
       <header className={styles.head}>
-        <div data-rise style={{ '--i': 0 }}>
-          <Chip dot="ink">{t.updatedLabel} {t.updated}</Chip>
-        </div>
-        <h1 className={styles.title} data-reveal>
-          <span className="mask"><span style={{ '--i': 1 }}>{doc.title}</span></span>
-        </h1>
-        <p className={styles.intro} data-rise style={{ '--i': 2 }}>{doc.intro}</p>
+        <h1 className={styles.title}>{t[`${kind}Title`]}</h1>
+        <p className={styles.updated}>{t.updatedLabel} {t.updated}</p>
+        <p className={styles.intro}>{t[`${kind}Intro`].replaceAll('{email}', email)}</p>
       </header>
 
       <div className={styles.layout}>
-        <nav className={`panel ${styles.toc}`} aria-label={doc.title} data-rise style={{ '--i': 3 }}>
-          {doc.sections.map((s, i) => (
-            <a key={i} href={`#${slug(s.heading)}`} className={styles.tocLink}>
-              <span className={styles.tocNum}>{String(i + 1).padStart(2, '0')}</span>
-              {s.heading}
-            </a>
-          ))}
+        <nav className={`glass-card ${styles.toc}`} aria-label={t.contents}>
+          <p className={styles.tocTitle}>{t.contents}</p>
+          <ol>
+            {sections.map(s => <li key={s.heading}><a href={`#${slug(s.heading)}`}>{s.heading}</a></li>)}
+          </ol>
         </nav>
 
-        <article className={`panel ${styles.sheet}`} data-tone="blue" data-rise style={{ '--i': 3, '--rise': '30px' }}>
-          {doc.sections.map((s, i) => (
-            <section key={i} id={slug(s.heading)} className={styles.section}>
-              <h2 className={styles.heading}>
-                <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
-                {s.heading}
-              </h2>
+        <div className={`glass-card ${styles.sheet}`}>
+          {sections.map(s => (
+            <section key={s.heading} id={slug(s.heading)} className={styles.section}>
+              <h2 className={styles.heading}>{s.heading}</h2>
               {s.blocks.map((b, j) => (Array.isArray(b)
                 ? <ul key={j}>{b.map(item => <li key={item}><Inline text={item} /></li>)}</ul>
                 : <p key={j}><Inline text={b} /></p>))}
             </section>
           ))}
-          <p className={styles.other}>{t.seeAlso} <Link to={other.to}>{other.label}</Link>.</p>
-        </article>
+          <p className={styles.other}>{t.seeAlso} <Link to={otherTo}>{t[`${kind}Other`]}</Link>.</p>
+        </div>
       </div>
-    </div>
+    </article>
   );
 };
 

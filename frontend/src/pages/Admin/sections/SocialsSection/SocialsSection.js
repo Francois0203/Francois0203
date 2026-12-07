@@ -1,172 +1,105 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { MdAdd, MdDeleteOutline } from 'react-icons/md';
 import { subscribeSocial, updateSocial } from '../../../../firebase/admin';
-import { useToast, SearchableDropdown, KebabMenu } from '../../../../components';
-import { SortableList, DragHandle, withIds, stripIds, moveItems } from '../../parts/Sortable';
-import { PLATFORMS } from '../../../../components/SocialIcon';
-import useUnsaved from '../../hooks/useUnsaved';
-import { ListSkeleton } from '../../parts/Skeletons';
+import { PLATFORMS } from '../../../../content/platforms';
+import { toast } from '../../../../components/Toast';
+import KebabMenu from '../../../../components/KebabMenu';
 import Button from '../../../../components/Button';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
+import useDraft from '../../hooks/useDraft';
+import { SortableList, DragHandle, withIds, stripIds, moveItems } from '../../parts/Sortable';
+import Field, { Toggle } from '../../parts/Field';
 import SaveBar from '../../parts/SaveBar';
-import useSectionTone from '../../hooks/useSectionTone';
+import { ListSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
-import styles from './SocialsSection.module.css';
 
-const PLATFORM_OPTIONS = PLATFORMS.map(p => ({ value: p.key, label: p.label }));
+const labelOfKey = (key) => PLATFORMS.find(p => p.key === key)?.label ?? key;
 
-const platformOption = (key) =>
-  PLATFORM_OPTIONS.find(o => o.value === key) ?? null;
+const PlatformSelect = ({ id, value, onChange }) => (
+  <select id={id} value={value} onChange={e => onChange(e.target.value)}>
+    {!PLATFORMS.some(p => p.key === value) && <option value={value}>{value}</option>}
+    {PLATFORMS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
+  </select>
+);
 
 const SocialsSection = () => {
-  const { toast } = useToast();
-  const tone = useSectionTone();
-  const [platforms, setPlatforms] = useState([]);
-  const [loaded, setLoaded] = useState(false);
-  const [newKey, setNewKey]       = useState('github');
-  const [newUrl, setNewUrl]       = useState('');
-  const [dirty, setDirty]         = useState(false);
-  const dirtyRef = useRef(false);
-  useUnsaved(dirty);
+  const { form: links, change, loaded, failed, dirty, saved, discard } = useDraft(subscribeSocial, withIds, 'profile links');
+  const [newKey, setNewKey] = useState('github');
+  const [newUrl, setNewUrl] = useState('');
 
-  // Every edit goes through here, so the save bar knows there is something to save.
-  const change = (updater) => {
-    dirtyRef.current = true;
-    setDirty(true);
-    setPlatforms(updater);
-  };
-
-  useEffect(() => {
-    // An incoming snapshot never overwrites edits that are not saved yet.
-    return subscribeSocial(
-      data => { if (!dirtyRef.current) setPlatforms(withIds(data)); setLoaded(true); },
-      () => { setLoaded(true); toast.error('Failed to load socials'); },
-    );
-  }, [toast]);
-
-  const set = (i, field, value) =>
-    change(prev => prev.map((p, idx) => idx === i ? { ...p, [field]: value } : p));
-
-  // Keep `platform` the same as `key`.
-  const labelOf = (key) => platformOption(key)?.label ?? key;
-  const setPlatform = (i, key) =>
-    change(prev => prev.map((p, idx) => idx === i ? { ...p, key, platform: labelOf(key) } : p));
+  const set = (i, patch) => change(prev => prev.map((p, idx) => (idx === i ? { ...p, ...patch } : p)));
 
   const add = () => {
     const url = newUrl.trim();
-    if (!url) return;
-    change(prev => [...prev, ...withIds([{ key: newKey, platform: labelOf(newKey), url }])]);
+    if (!url) { toast.warning('Paste the link first.'); return; }
+    change(prev => [...prev, ...withIds([{ key: newKey, platform: labelOfKey(newKey), url }])]);
     setNewUrl('');
   };
 
   const remove = (i) => {
-    if (!window.confirm('Delete this social link?')) return;
+    if (!window.confirm('Delete this link?')) return;
     change(prev => prev.filter((_, idx) => idx !== i));
   };
 
   const save = useAsyncAction(async () => {
     try {
-      await updateSocial(stripIds(platforms.filter(p => p.url?.trim())));
-      dirtyRef.current = false;
-      setDirty(false);
-      toast.success('Social links updated');
+      await updateSocial(stripIds(links.filter(p => p.url?.trim())));
+      saved();
+      toast.success('Profile links saved');
     } catch (err) {
-      toast.error('Failed to save socials');
+      toast.error('Failed to save the links');
       throw err;
     }
   });
 
-
+  if (failed) return <LoadFailed />;
   if (!loaded) return <ListSkeleton />;
 
   return (
     <div>
-      {platforms.length > 1 && (
-        <p className={formStyles.meta} style={{ marginBottom: 'var(--spacing-md)' }}>
-          Drag to change the order they appear in.
-        </p>
-      )}
+      {links.length > 1 && <p className={formStyles.hint}>Drag to change the order they appear in.</p>}
 
-      <SortableList
-        className={styles.list}
-        items={platforms}
-        getId={p => p._id}
-        onReorder={next => change(() => next)}
-        itemClassName={formStyles.card}
-      >
+      <SortableList items={links} getId={p => p._id} onReorder={next => change(() => next)} itemClassName={formStyles.card}>
         {(p, i, handle) => (
-        <>
-          <div className={formStyles.cardHeader}>
-            <DragHandle {...handle} label={`Move ${p.platform || p.key}`} />
-            <strong className={formStyles.cardTitle}>{p.platform || p.key}</strong>
-            <KebabMenu
-              ariaLabel={`More actions for ${p.platform || p.key}`}
-              items={[
-                ...moveItems(platforms, i, next => change(() => next)),
-                { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => remove(i) },
-              ]}
-            />
-          </div>
-          <div className={formStyles.row}>
-            <div className="input-container">
-              <span className="input-label">Platform</span>
-              <SearchableDropdown
-                options={PLATFORM_OPTIONS}
-                value={platformOption(p.key)}
-                onChange={opt => opt && setPlatform(i, opt.value)}
-                placeholder="Platform"
-                isClearable={false}
+          <>
+            <div className={formStyles.cardHeader}>
+              <DragHandle {...handle} label={`Move ${p.platform || p.key}`} />
+              <strong className={formStyles.cardTitle}>{p.platform || p.key}</strong>
+              <KebabMenu
+                ariaLabel={`More actions for ${p.platform || p.key}`}
+                items={[
+                  ...moveItems(links, i, next => change(() => next)),
+                  { label: 'Delete', icon: <MdDeleteOutline />, danger: true, onSelect: () => remove(i) },
+                ]}
               />
             </div>
-            <div className="input-container" style={{ flex: 2 }}>
-              <label>URL</label>
-              <input
-                type="text"
-                value={p.url ?? ''}
-                onChange={e => set(i, 'url', e.target.value)}
-              />
+            <div className={formStyles.row}>
+              <Field id={`social-key-${p._id}`} label="Platform">
+                <PlatformSelect id={`social-key-${p._id}`} value={p.key} onChange={key => set(i, { key, platform: labelOfKey(key) })} />
+              </Field>
+              <Field id={`social-url-${p._id}`} label="Link">
+                <input id={`social-url-${p._id}`} type="url" value={p.url ?? ''} onChange={e => set(i, { url: e.target.value })} />
+              </Field>
             </div>
-          </div>
-          <label className={formStyles.toggleRow}>
-            <input
-              type="checkbox"
-              checked={p.showOnCv !== false}
-              onChange={e => set(i, 'showOnCv', e.target.checked)}
-            />
-            <span><strong>Show on the printed CV</strong></span>
-          </label>
-        </>
+            <Toggle label="Show on the CV" checked={p.showOnCv !== false} onChange={v => set(i, { showOnCv: v })} />
+          </>
         )}
       </SortableList>
 
-      <div className={formStyles.inlineAdd} style={{ display: 'block' }}>
+      <div className={formStyles.inlineAdd}>
         <p className={formStyles.cardTitle}>Add a link</p>
         <div className={formStyles.row}>
-          <div className="input-container">
-            <span className="input-label">Platform</span>
-            <SearchableDropdown
-              options={PLATFORM_OPTIONS}
-              value={platformOption(newKey)}
-              onChange={opt => opt && setNewKey(opt.value)}
-              placeholder="Platform"
-              isClearable={false}
-            />
-          </div>
-          <div className="input-container" style={{ flex: 2 }}>
-            <label>URL</label>
-            <input
-              type="text"
-              placeholder="https://"
-              value={newUrl}
-              onChange={e => setNewUrl(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && add()}
-            />
-          </div>
-          <Button variant="primary" tone={tone} icon={<MdAdd />} onClick={add}>Add</Button>
+          <Field id="social-new-key" label="Platform">
+            <PlatformSelect id="social-new-key" value={newKey} onChange={setNewKey} />
+          </Field>
+          <Field id="social-new-url" label="Link">
+            <input id="social-new-url" type="url" placeholder="https://" value={newUrl} onChange={e => setNewUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
+          </Field>
+          <Button variant="primary" icon={<MdAdd />} onClick={add}>Add</Button>
         </div>
       </div>
 
-      <SaveBar save={save} dirty={dirty} label="Save social links" />
+      <SaveBar save={save} dirty={dirty} onCancel={discard} label="Save profile links" />
     </div>
   );
 };

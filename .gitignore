@@ -21,6 +21,7 @@ out/
 coverage/
 .nyc_output/
 playwright-report/
+.playwright-cli/
 test-results/
 
 # Environment files

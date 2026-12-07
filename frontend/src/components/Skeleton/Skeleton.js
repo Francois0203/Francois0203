@@ -1,6 +1,6 @@
 import styles from './Skeleton.module.css';
 
-// A grey loading shape. Size it with w and h, round it with r.
+// A loading shape: a glass well with a light sweeping across. Size it with w and h, round it with r.
 export const Bone = ({ w = '100%', h = '1rem', r, className = '', style }) => (
   <span
     className={`skeleton ${styles.bone} ${className}`}

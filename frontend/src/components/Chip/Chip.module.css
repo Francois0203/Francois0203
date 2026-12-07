@@ -1,47 +1,40 @@
 .chip {
+    --dot: var(--ink-3);
     display: inline-flex;
     align-items: center;
-    gap: 0.5em;
-    height: 2rem;
-    padding: 0 0.95rem;
-    border-radius: var(--r-pill);
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--edge), var(--bevel);
-    font-family: var(--font-text);
+    gap: 0.45rem;
+    min-height: 1.85rem;
+    padding: 0.2rem 0.75rem;
+    border: 0;
     font-size: var(--text-sm);
-    font-weight: 550;
-    white-space: nowrap;
-    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--ink-2);
 }
 
-.dot {
-    width: 8px;
-    height: 8px;
-    flex: none;
-    border-radius: 50%;
-    background: var(--tone, var(--ink-3));
+.chip[data-tone='accent'] { --dot: var(--accent); }
+.chip[data-tone='earth'] { --dot: var(--earth); }
+.chip[data-tone='info'] { --dot: var(--info); }
+.chip[data-tone='warn'] { --dot: var(--warn); }
+.chip[data-tone='ok'] { --dot: var(--ok); }
+.chip[data-tone='danger'] { --dot: var(--danger); }
+
+.dot { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 22%, transparent); }
+
+.toggle {
+    min-height: 2.25rem;
+    padding-inline: 0.95rem;
+    cursor: pointer;
+    transition: transform var(--t) var(--spring), color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
 }
 
-.chip[data-dot='live'] .dot { position: relative; background: var(--ok-2); }
+@media (hover: hover) { .toggle:hover { transform: translate3d(0, -1px, 0); color: var(--ink); } }
+.toggle:active { transform: scale(0.95, 0.92); transition-duration: 70ms; }
+.toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--r-pill); }
 
-/* A ring that grows out of the live dot. Transform only, so it costs nothing. */
-.chip[data-dot='live'] .dot::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--ok-2);
-    animation: pulse 2.4s ease-out infinite;
+.toggle[aria-pressed='true'] {
+    --glass-tint: var(--accent);
+    color: var(--on-accent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.2);
 }
-
-.chip[data-dot='ink'] .dot { background: var(--tone, var(--accent)); }
-.chip[data-dot='off'] { color: var(--ink-2); }
-.chip[data-dot='off'] .dot { background: transparent; border: 1.5px solid var(--ink-3); }
-
-.solid { background: var(--ink); color: var(--ground); box-shadow: var(--lift); }
-
-@keyframes pulse {
-    from { transform: scale(1); opacity: 0.6; }
-    to { transform: scale(2.8); opacity: 0; }
-}
-
+.toggle[aria-pressed='true'] .dot { background: var(--on-accent); box-shadow: none; }

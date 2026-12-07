@@ -1,248 +1,205 @@
-/* A thick key: an ink face on a painted edge. Colour floods the face on hover and it sinks when pressed. */
-.btn {
-    --tone: var(--accent);
-    --on: var(--on-deep);
-    --bg: linear-gradient(180deg, var(--surface-hi), var(--surface-2));
+/* The button keeps its box; the face inside it is what folds into a circle, so nothing beside it moves. */
+.button {
+    --h: 2.75rem;
+    --pad: 1.15rem;
+    --radius: var(--r-control);
+    --bg: var(--glass-fill-strong);
     --fg: var(--ink);
-    --fg-hover: var(--on);
-    --rim: var(--edge);
-    --wall: var(--side);
-    --paint: var(--tone);
-    --d: var(--wall-h);
-    --h: 3rem;
-    --fx: 50%;
-    --fy: 100%;
+    --lip: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-rim), inset 0 -2px 0 var(--glass-lo);
+    --shade: var(--lip), 0 0 0 1px var(--glass-edge), 0 1px 1px rgb(0 0 0 / 0.08), 0 4px 10px -5px rgb(0 0 0 / 0.3);
+    --shade-up: 0 10px 22px -10px rgb(0 0 0 / 0.42);
+    --light: rgb(255 255 255 / 0.4);
     position: relative;
     isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    height: calc(var(--h) + var(--d));
+    flex: none;
+    height: var(--h);
     min-width: var(--h);
-    padding: 0 1.4rem;
-    overflow: hidden;
+    padding: 0 var(--pad);
     border: 0;
-    border-bottom: var(--d) solid transparent;
-    border-radius: var(--r-control);
-    background: var(--bg) padding-box, linear-gradient(var(--wall), var(--wall)) border-box;
+    border-radius: var(--radius);
+    background: none;
     color: var(--fg);
     font-family: var(--font-text);
-    font-size: var(--text-md);
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    text-decoration: none;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1;
     white-space: nowrap;
+    text-decoration: none;
     cursor: pointer;
     user-select: none;
-    box-shadow: inset 0 0 0 1px var(--rim), 0 1px 2px rgba(0, 0, 0, 0.16), 0 10px 16px -10px rgba(0, 0, 0, 0.35);
-    transition:
-        width 420ms var(--spring),
-        padding 420ms var(--spring),
-        color 260ms var(--ease),
-        box-shadow var(--t-fast) var(--ease);
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+    transition: transform 460ms var(--spring), color var(--t-fast) var(--ease);
 }
 
-.btn[data-tone='green'],
-.btn[data-tone='orange'],
-.btn[data-tone='yellow'] { --on: var(--on-bright); }
-
-/* The colour that floods in. It is a transform, so it costs nothing. */
-.flood {
-    position: absolute;
-    left: var(--fx);
-    top: var(--fy);
-    z-index: -1;
-    width: 240%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--paint);
-    transform: translate(-50%, -50%) scale(0);
-    transition: transform 620ms var(--ease-out);
-    pointer-events: none;
-}
-
-.btn:hover:not(:disabled):not([data-status]),
-.btn:focus-visible:not([data-status]) { color: var(--fg-hover); }
-
-.btn:hover:not(:disabled):not([data-status]) .flood,
-.btn:focus-visible:not([data-status]) .flood { transform: translate(-50%, -50%) scale(1); }
-
-/* Pressed: the face drops onto its edge. */
-.btn:active:not(:disabled):not([data-status]) {
-    height: var(--h);
-    margin-top: var(--d);
-    border-bottom-width: 0;
-    box-shadow: inset 0 0 0 1px var(--rim), inset 0 2px 4px rgba(0, 0, 0, 0.25);
-}
-
-.btn[data-status] { height: var(--h); margin-top: var(--d); border-bottom-width: 0; }
-.btn[data-status] .flood { display: none; }
-
-.btn:disabled:not([data-status]),
-.btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+/* While the pointer pulls it, the button follows at once; the spring is only for letting go. */
+.button[data-pull] { transition: color var(--t-fast) var(--ease); }
+.button:hover { color: var(--fg); }
+.button:disabled { cursor: default; opacity: 0.5; }
+.button[data-status] { cursor: default; }
+.button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius); }
 
 .face {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    transition: opacity 180ms var(--ease), transform 300ms var(--ease-out);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pinch, 0px);
+    right: var(--pinch, 0px);
+    z-index: -1;
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: var(--shade);
+    transition:
+        left 420ms var(--ease-out), right 420ms var(--ease-out), border-radius 420ms var(--ease-out),
+        background-color 220ms var(--ease), transform 420ms var(--spring);
 }
 
-.icon { display: inline-flex; font-size: 1.15em; }
-.icon svg { width: 1em; height: 1em; }
-
-/* The arrow rides in its own painted tile; on hover it flies out and a fresh one flies in. */
-.tile {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    margin-right: -0.75rem;
-    overflow: hidden;
-    border-radius: calc(var(--r-control) - 5px);
-    background: var(--paint);
-    color: var(--on);
-    transition: background 260ms var(--ease), color 260ms var(--ease);
-}
-
-.arrow { grid-area: 1 / 1; width: 1rem; height: 1rem; transition: transform 460ms var(--ease-out); }
-.arrow + .arrow { transform: translateX(-180%); }
-
-.btn:hover:not(:disabled):not([data-status]) .tile { background: var(--fg-tile, var(--ink)); color: var(--ground); }
-.btn:hover:not(:disabled):not([data-status]) .arrow { transform: translateX(180%); }
-.btn:hover:not(:disabled):not([data-status]) .arrow + .arrow { transform: none; transition-delay: 80ms; }
-
-.state {
+/* The deeper shadow of a lifted button fades in on its own layer. */
+.face::before {
+    content: '';
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: var(--shade-up);
+    opacity: 0;
+    transition: opacity var(--t) var(--ease);
 }
 
-.btn[data-status] { padding: 0; cursor: default; }
-.btn[data-status] .face { opacity: 0; transform: scale(0.6); }
-
-.btn[data-status='loading'] .state .spinner { font-size: 1.2rem; }
-
-.btn[data-status='success'] {
-    --bg: var(--ok);
-    --fg: var(--on-deep);
-    --rim: transparent;
-    --wall: var(--ok-lo);
+.sheen {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: radial-gradient(5.5rem circle at var(--sx, 50%) var(--sy, -40%), var(--light), transparent 70%);
+    opacity: 0;
+    transition: opacity var(--t) var(--ease);
 }
 
-.btn[data-status='error'] {
-    --bg: var(--danger);
-    --fg: var(--on-deep);
-    --rim: transparent;
-    --wall: var(--danger-lo);
-    animation: shake 0.5s var(--ease) both;
+@media (hover: hover) {
+    .button:not(:disabled, [data-status]):hover .face { transform: translate3d(0, -1.5px, 0); }
+    .button:not(:disabled, [data-status]):hover .face::before,
+    .button:not(:disabled, [data-status]):hover .sheen { opacity: 1; }
 }
 
-.check, .cross { width: 1.35rem; height: 1.35rem; }
-.check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw 420ms 80ms var(--ease-out) forwards; }
-.cross path { stroke-dasharray: 16; stroke-dashoffset: 16; animation: draw 320ms 60ms var(--ease-out) forwards; }
+/* Pressed: it sinks and squashes fast, then springs back when let go. */
+.button:not(:disabled, [data-status]):active .face {
+    transform: translate3d(0, 1.5px, 0) scale(0.975, 0.93);
+    transition-duration: 420ms, 420ms, 420ms, 220ms, 70ms;
+    transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), var(--ease), var(--ease);
+}
+.button:not(:disabled, [data-status]):active .face::before { opacity: 0; }
 
-@keyframes draw { to { stroke-dashoffset: 0; } }
+.label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    transition: opacity 160ms var(--ease), transform var(--t) var(--ease);
+}
+
+.button:not(:disabled, [data-status]):active .label { transform: translate3d(0, 1.5px, 0); transition-duration: 70ms; }
+.icon { display: inline-flex; }
+.icon svg { width: 1.15em; height: 1.15em; }
+
+/* Busy: the face folds into a circle the height of the button, the label gives way to the mark. */
+.button[data-status] { --pinch: calc((100% - var(--h)) / 2); }
+.button[data-status] .face { border-radius: calc(var(--h) / 2); }
+.button[data-status] .label { opacity: 0; transform: scale(0.9); }
+.button[data-status='success'] { --bg: var(--ok-fill); --fg: var(--on-status); }
+.button[data-status='error'] { --bg: var(--danger-fill); --fg: var(--on-status); }
+.button[data-status='success'] .face { animation: land 460ms var(--spring) both; }
+.failed .face { animation: shake 0.42s var(--ease) both; }
+
+@keyframes land {
+    0% { transform: scale(0.86); }
+    100% { transform: scale(1); }
+}
 
 @keyframes shake {
-    10%, 90% { transform: translateX(-2px); }
-    20%, 80% { transform: translateX(4px); }
-    30%, 50%, 70% { transform: translateX(-7px); }
-    40%, 60% { transform: translateX(7px); }
+    15%, 85% { transform: translateX(-2px); }
+    30%, 70% { transform: translateX(4px); }
+    45% { transform: translateX(-5px); }
+    60% { transform: translateX(3px); }
 }
 
-.ripple {
-    position: absolute;
-    z-index: -1;
-    width: 12px;
-    height: 12px;
-    margin: -6px 0 0 -6px;
-    border-radius: 50%;
-    background: currentColor;
-    opacity: 0.22;
-    pointer-events: none;
-    animation: ripple 620ms var(--ease-out) forwards;
+.mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; animation: markIn 200ms 120ms var(--ease) both; }
+.mark svg { width: calc(var(--h) * 0.5); height: calc(var(--h) * 0.5); overflow: visible; }
+@keyframes markIn { from { opacity: 0; transform: scale(0.6); } }
+
+.track { opacity: 0.25; }
+.spin { stroke-dasharray: 28 72; transform-origin: 12px 12px; animation: turn 0.8s linear infinite; }
+/* A ring that fills while the work runs: fast at first, then slower, never quite done until it is. */
+.ring { stroke-dasharray: 100; stroke-dashoffset: 100; transform-origin: 12px 12px; transform: rotate(-90deg); animation: fill 9s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+.draw { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 340ms 80ms var(--ease-out) forwards; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes fill { to { stroke-dashoffset: 8; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Sizes. */
+.sm { --h: 2.25rem; --pad: 0.85rem; --radius: var(--r-field); }
+.md { --h: 2.75rem; }
+.lg { --h: 3.25rem; --pad: 1.5rem; --radius: 16px; font-size: var(--text-md); }
+.cta { --h: 3.75rem; --pad: 1.9rem; --radius: var(--r-pill); font-size: var(--text-lg); letter-spacing: -0.01em; }
+.round { --pad: 0; --radius: 50%; width: var(--h); }
+.round .icon svg { width: 1.3em; height: 1.3em; }
+
+/* Solid colours share one lip: a bright top edge and a thick dark foot, which is what makes them feel heavy. */
+.primary, .secondary, .danger, .save {
+    --lip: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2.5px 0 rgb(0 0 0 / 0.2);
+    --shade: var(--lip), 0 1px 1px rgb(0 0 0 / 0.14), 0 5px 12px -5px rgb(0 0 0 / 0.38);
+    --light: rgb(255 255 255 / 0.3);
 }
 
-@keyframes ripple { to { transform: scale(28); opacity: 0; } }
+/* The page's main action. Admin sections set --tone, the public site falls back to the accent. */
+.primary { --bg: var(--tone, var(--accent)); --fg: var(--on-tone, var(--on-accent)); }
+.secondary { --bg: var(--earth); --fg: var(--on-earth); }
+.danger { --bg: var(--danger-fill); --fg: var(--on-status); }
+/* Save is always green and Cancel is always red. */
+.save { --bg: var(--ok-fill); --fg: var(--on-status); }
 
-/* Variants */
-
-/* The main action: ink face, edge painted in the tone. */
-.primary {
-    --bg: linear-gradient(180deg, color-mix(in srgb, var(--ink) 88%, var(--ground)), var(--ink));
-    --fg: var(--ground);
-    --rim: transparent;
-    --wall: var(--tone);
-}
-
-/* The quiet action: neutral face, the edge only shows its colour on hover. */
-.soft { --paint: var(--surface-hi); --fg-hover: var(--ink); }
-.soft:hover:not(:disabled):not([data-status]) { --wall: var(--tone); }
-.soft .tile { background: var(--well); color: var(--ink); }
-
-.confirm {
-    --bg: linear-gradient(180deg, var(--ok-2), var(--ok));
-    --fg: var(--on-deep);
-    --fg-hover: var(--on-deep);
-    --rim: transparent;
-    --wall: var(--ok-lo);
-    --paint: var(--ok-lo);
-}
-
-.danger {
-    --bg: linear-gradient(180deg, var(--danger-2), var(--danger));
-    --fg: var(--on-deep);
-    --fg-hover: var(--on-deep);
-    --rim: transparent;
-    --wall: var(--danger-lo);
-    --paint: var(--danger-lo);
-}
-
-.ghost {
+.outline {
     --bg: transparent;
-    --rim: var(--rule-strong);
-    --paint: var(--surface-2);
-    --fg-hover: var(--ink);
-    --d: 0px;
-    box-shadow: inset 0 0 0 1px var(--rim);
+    --shade: inset 0 0 0 1.5px var(--rule-strong);
+    --shade-up: inset 0 0 0 1.5px var(--ink-3);
+    --light: var(--glass-well);
 }
 
-.ghost:active:not(:disabled):not([data-status]) { box-shadow: inset 0 0 0 1px var(--rim); }
-
-.text {
+.quiet {
     --bg: transparent;
-    --rim: transparent;
-    --d: 0px;
-    --fg-hover: var(--accent-text);
-    height: auto;
-    min-width: 0;
-    padding: 0.25rem 0;
-    overflow: visible;
-    border-radius: 4px;
-    box-shadow: none;
-    color: var(--accent-text);
+    --shade: none;
+    --shade-up: inset 0 0 0 1px var(--rule);
+    --light: var(--glass-well);
+}
+.quiet .sheen { background: var(--glass-well); }
+
+/* A toggle that is on sits pressed in and takes the accent. */
+.button[data-pressed] {
+    --bg: var(--accent-wash);
+    --fg: var(--accent-text);
+    --shade: inset 0 1px 2px rgb(0 0 0 / 0.2), inset 0 0 0 1.5px var(--accent);
 }
 
-.text .flood { display: none; }
-.text .tile { width: auto; height: auto; margin: 0; background: none; color: inherit; }
-.text:hover:not(:disabled):not([data-status]) .tile { background: none; color: inherit; }
-.text .label { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size var(--t) var(--ease-out); }
-.text:hover .label { background-size: 100% 1.5px; }
-.text:active:not(:disabled):not([data-status]) { height: auto; margin-top: 0; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+    .button, .button .face, .button .label { transform: none !important; }
+    .face { transition: background-color 0.01ms; }
+}
 
-/* Sizes */
+[data-no-animations='true'] .button,
+[data-no-animations='true'] .button .face,
+[data-no-animations='true'] .button .label { transform: none !important; }
 
-.sm { --h: 2.3rem; --d: 3px; padding: 0 1rem; font-size: var(--text-sm); }
-.sm .tile { width: 1.5rem; height: 1.5rem; margin-right: -0.5rem; }
-.md { --h: 3rem; }
-.lg { --h: 3.6rem; padding: 0 1.7rem; font-size: var(--text-lg); }
-.lg .tile { width: 2.4rem; height: 2.4rem; margin-right: -1.05rem; }
-.sm.text, .lg.text { padding: 0.25rem 0; }
+/* Motion off: no fold and no squash, only the label swapping for the mark. The spinner still turns so busy is visible. */
+@media (prefers-reduced-motion: reduce) {
+    .button[data-status] { --pinch: 0px; }
+    .button[data-status] .face { border-radius: var(--radius); }
+    .spin { animation-duration: 0.8s !important; animation-iteration-count: infinite !important; }
+}
 
-.full { width: 100%; }
-.full[data-status] { margin-inline: auto; display: flex; }
+[data-no-animations='true'] .button[data-status] { --pinch: 0px; }
+[data-no-animations='true'] .button[data-status] .face { border-radius: var(--radius); }
+[data-no-animations='true'] .spin { animation: turn 0.8s linear infinite !important; }
+[data-no-animations='true'] .ring { stroke-dashoffset: 40; }
+[data-no-animations='true'] .draw { stroke-dashoffset: 0; }

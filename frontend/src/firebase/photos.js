@@ -2,11 +2,10 @@ import {
   collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, serverTimestamp,
   getDocs, getDoc, query, where, writeBatch,
 } from 'firebase/firestore';
-import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject, listAll, getMetadata } from 'firebase/storage';
-import { app, db } from './index';
+import { ref, listAll, getMetadata } from 'firebase/storage';
+import { db } from './index';
+import { storage, putFile as put, removeFile } from './storage';
 
-// Admin only. The public site reads photos through getPortfolio and never loads Storage.
-const storage = getStorage(app);
 const photosCol = collection(db, 'photos');
 
 const FULL_SIDE = 2000;
@@ -59,22 +58,7 @@ export const preparePhoto = async (file) => {
   }
 };
 
-const put = (path, blob, onProgress) => new Promise((resolve, reject) => {
-  const task = uploadBytesResumable(ref(storage, path), blob, {
-    contentType: blob.type,
-    cacheControl: 'public, max-age=31536000, immutable',
-  });
-  task.on('state_changed',
-    s => onProgress?.(s.bytesTransferred / Math.max(1, s.totalBytes)),
-    reject,
-    () => getDownloadURL(task.snapshot.ref).then(resolve, reject));
-});
-
 const extOf = (blob) => (blob.type === 'image/webp' ? 'webp' : 'jpg');
-
-const removeFile = (path) => (path
-  ? deleteObject(ref(storage, path)).catch((e) => { if (e?.code !== 'storage/object-not-found') throw e; })
-  : Promise.resolve());
 
 // Uploads a full and a small copy. If anything fails, whatever did upload is removed again.
 const uploadPair = async (prepared, stem, onProgress) => {

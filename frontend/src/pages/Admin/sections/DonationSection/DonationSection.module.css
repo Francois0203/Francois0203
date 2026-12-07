@@ -1,4 +1,0 @@
-.root { display: grid; }
-
-/* The on and off switch leads the form. */
-.root > label:first-child { margin-bottom: var(--spacing-lg); }

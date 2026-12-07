@@ -1,96 +1,53 @@
-import { useState, useEffect } from 'react';
 import { subscribeDonation, updateDonation } from '../../../../firebase/admin';
-import { useToast } from '../../../../components';
-import { FormSkeleton } from '../../parts/Skeletons';
-import Button from '../../../../components/Button';
+import { toast } from '../../../../components/Toast';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
+import useDraft from '../../hooks/useDraft';
+import Field, { Toggle } from '../../parts/Field';
 import SaveBar from '../../parts/SaveBar';
+import { FormSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
-import styles from './DonationSection.module.css';
 
-// Stored in portfolio/donation. Drives the support link on the Connect page.
+// Stored in portfolio/donation.
 const FIELDS = [
-  { key: 'title',      label: 'Title',       type: 'text',     placeholder: 'Support my work' },
-  { key: 'message',    label: 'Message',     type: 'textarea', placeholder: 'A short line shown with the support link' },
-  { key: 'link',       label: 'Donation link (URL)', type: 'text', placeholder: 'https://' },
-  { key: 'buttonText', label: 'Button text', type: 'text',     placeholder: 'Buy me a coffee' },
+  { key: 'title', label: 'Title', placeholder: 'Support my work' },
+  { key: 'buttonText', label: 'Button text', placeholder: 'Buy me a coffee' },
+  { key: 'link', label: 'Donation link', placeholder: 'https://' },
+  { key: 'message', label: 'Message', textarea: true, placeholder: 'A short line shown with the support link' },
 ];
 
+const toForm = (d = {}) => ({ enabled: Boolean(d.enabled), ...Object.fromEntries(FIELDS.map(f => [f.key, d[f.key] ?? ''])) });
+
 const DonationSection = () => {
-  const { toast } = useToast();
-  const [data, setData]     = useState({});
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    return subscribeDonation(
-      (d) => { setData(d); setLoaded(true); },
-      () => { setLoaded(true); toast.error('Failed to load donation settings'); },
-    );
-  }, [toast]);
-
-  const set = (key, value) => setData(prev => ({ ...prev, [key]: value }));
+  const { form, change, loaded, failed, dirty, saved, discard } = useDraft(subscribeDonation, toForm, 'the donation settings');
+  const set = (key, value) => change(prev => ({ ...prev, [key]: value }));
 
   const save = useAsyncAction(async () => {
     try {
-      await updateDonation({
-        enabled:    !!data.enabled,
-        title:      data.title ?? '',
-        message:    data.message ?? '',
-        link:       data.link ?? '',
-        buttonText: data.buttonText ?? '',
-      });
-      toast.success('Donation settings updated');
+      await updateDonation(form);
+      saved();
+      toast.success('Donation settings saved');
     } catch (err) {
-      toast.error('Failed to save donation settings');
+      toast.error('Failed to save the donation settings');
       throw err;
     }
   });
 
-
-  if (!loaded) return <FormSkeleton />;
+  if (failed) return <LoadFailed />;
+  if (!loaded) return <FormSkeleton fields={4} />;
 
   return (
-    <div className={styles.root}>
-      <label className={formStyles.toggleRow}>
-        <input
-          type="checkbox"
-          checked={!!data.enabled}
-          onChange={e => set('enabled', e.target.checked)}
-        />
-        <span>
-          <strong>Show the support link</strong>
-          <span className={formStyles.toggleHint}>
-            When off, the support link is hidden on the Connect page.
-          </span>
-        </span>
-      </label>
-
+    <div>
+      <Toggle label="Show the support link" hint="When off, the link is hidden wherever the site shows it." checked={form.enabled} onChange={v => set('enabled', v)} />
       <div className={formStyles.grid}>
         {FIELDS.map(f => (
-          <div key={f.key} className="input-container">
-            <label htmlFor={`d-${f.key}`}>{f.label}</label>
-            {f.type === 'textarea' ? (
-              <textarea
-                id={`d-${f.key}`}
-                value={data[f.key] ?? ''}
-                onChange={e => set(f.key, e.target.value)}
-                placeholder={f.placeholder}
-                rows={3}
-              />
-            ) : (
-              <input
-                id={`d-${f.key}`}
-                type="text"
-                value={data[f.key] ?? ''}
-                onChange={e => set(f.key, e.target.value)}
-                placeholder={f.placeholder}
-              />
-            )}
-          </div>
+          <Field key={f.key} id={`d-${f.key}`} label={f.label} wide={f.textarea}>
+            {f.textarea
+              ? <textarea id={`d-${f.key}`} rows={3} value={form[f.key]} placeholder={f.placeholder} onChange={e => set(f.key, e.target.value)} />
+              : <input id={`d-${f.key}`} type="text" value={form[f.key]} placeholder={f.placeholder} onChange={e => set(f.key, e.target.value)} />}
+          </Field>
         ))}
       </div>
-
-      <SaveBar save={save} label="Save donation" />
+      <SaveBar save={save} dirty={dirty} onCancel={discard} label="Save donation" />
     </div>
   );
 };
