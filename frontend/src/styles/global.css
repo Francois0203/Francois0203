@@ -5,17 +5,18 @@
 *::after { box-sizing: border-box; }
 
 html {
-    background: var(--ground);
+    background-color: var(--ground);
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: calc(var(--nav-h) + var(--nav-top) + 1.5rem);
 }
 
 /* While the momentum scroller runs it sets every position itself, so the browser must not ease on top of it. */
 html.lenis { scroll-behavior: auto !important; }
 html.lenis,
 html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
 
 body {
     margin: 0;
@@ -38,9 +39,8 @@ img, video { height: auto; }
 h1, h2, h3, h4 {
     margin: 0;
     font-family: var(--font-display);
-    font-weight: 650;
-    font-stretch: 92%;
-    line-height: 1;
+    font-weight: 600;
+    line-height: 1.06;
     letter-spacing: var(--track-display);
     color: var(--ink);
     text-wrap: balance;
@@ -48,17 +48,13 @@ h1, h2, h3, h4 {
 
 h1 { font-size: var(--display-xl); }
 h2 { font-size: var(--display-lg); }
-h3 { font-size: var(--display-sm); line-height: 1.15; letter-spacing: -0.02em; }
-h4 { font-size: var(--text-lg); line-height: 1.25; letter-spacing: -0.01em; }
-
-h1 em, h2 em, h3 em { font-style: normal; color: inherit; }
+h3 { font-size: var(--display-sm); line-height: 1.2; letter-spacing: -0.012em; }
+h4 { font-size: var(--text-lg); line-height: 1.3; letter-spacing: -0.006em; }
 
 h5, .label {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--mono-label);
-    font-weight: 450;
-    letter-spacing: var(--track-label);
+    font-size: var(--text-sm);
+    font-weight: 550;
     color: var(--ink-3);
 }
 
@@ -74,28 +70,29 @@ a {
     transition: color var(--t-fast) var(--ease), text-decoration-color var(--t-fast) var(--ease);
 }
 
-a:hover { color: var(--accent-text); text-decoration-color: currentColor; }
+a:hover { color: var(--pop-text); text-decoration-color: currentColor; }
 
 hr { height: 0; margin: 0; border: 0; border-top: 1px solid var(--rule); }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 
-input, select, textarea {
+/* Every field is a well pressed into the surface. */
+input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select, textarea {
     width: 100%;
-    padding: 0.85rem 1rem;
-    background: var(--surface-2);
-    border: 1px solid var(--rule-strong);
+    min-height: var(--field-h);
+    padding: 0.7rem 0.95rem;
+    border: 0;
     border-radius: var(--r-field);
-    box-shadow: var(--inset);
-    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+    background: var(--glass-well);
+    box-shadow: var(--glass-well-shade);
+    transition: box-shadow var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
 }
 
-input::placeholder, textarea::placeholder { color: var(--ink-3); }
+input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 
-input:focus, select:focus, textarea:focus {
+input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']):focus, select:focus, textarea:focus {
     outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+    box-shadow: var(--glass-well-shade), 0 0 0 2px var(--ground), 0 0 0 4px var(--focus);
 }
 
 textarea { min-height: 8rem; resize: vertical; }
@@ -110,97 +107,53 @@ label {
 
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--rule); }
-th { font-family: var(--font-mono); font-size: var(--mono-label); color: var(--ink-3); font-weight: 400; }
+th { font-size: var(--text-sm); color: var(--ink-3); font-weight: 550; }
 
-code, pre { font-family: var(--font-mono); font-size: 0.86em; }
+code, pre, kbd { font-family: var(--font-mono); font-size: 0.88em; }
 
 pre {
     padding: 1rem;
     overflow-x: auto;
-    background: var(--surface);
-    border: 1px solid var(--rule);
     border-radius: var(--r-node);
+    background: var(--glass-well);
+    box-shadow: var(--glass-well-shade);
 }
 
-::selection { background: var(--accent); color: var(--on-deep); }
+::selection { background: var(--pop-hi); color: var(--on-pop); }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+/* One focus ring everywhere: the ground colour first, so it shows on any surface. */
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
 
 * { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb { background: var(--rule-strong); border: 3px solid transparent; background-clip: content-box; border-radius: 999px; }
 
-/* A solid raised panel with a painted bottom edge, like the edge of a thick card. */
-.panel {
-    --wall: var(--side);
-    --wall-fill: linear-gradient(var(--wall), var(--wall));
-    position: relative;
-    border-bottom: var(--wall-h) solid transparent;
-    background: linear-gradient(180deg, var(--surface-hi), var(--surface)) padding-box, var(--wall-fill) border-box;
-    border-radius: var(--r-card);
-    box-shadow: inset 0 0 0 1px var(--edge), var(--bevel), var(--cast);
-}
-
-/* The page's five-tone stripe, as it runs under the CV header. */
-.stripe { --wall-fill: var(--stripe); }
-
-/* A tone paints edges, markers and dots. Faces stay neutral. */
-[data-tone='blue'] { --tone: var(--c-blue); }
-[data-tone='green'] { --tone: var(--c-green); }
-[data-tone='pink'] { --tone: var(--c-pink); }
-[data-tone='orange'] { --tone: var(--c-orange); }
-[data-tone='yellow'] { --tone: var(--c-yellow); }
-[data-tone='red'] { --tone: var(--danger); }
-[data-tone='blue'] { --tone-ink: var(--c-blue-ink); }
-[data-tone='green'] { --tone-ink: var(--c-green-ink); }
-[data-tone='pink'] { --tone-ink: var(--c-pink-ink); }
-[data-tone='orange'] { --tone-ink: var(--c-orange-ink); }
-[data-tone='yellow'] { --tone-ink: var(--c-yellow-ink); }
-[data-tone='red'] { --tone-ink: var(--tone-error); }
-
-.panel[data-tone],
-[data-tone] > .panel { --wall: var(--tone); }
-
-[data-tones] > :nth-child(6n + 1) { --hc: var(--c-blue); }
-[data-tones] > :nth-child(6n + 2) { --hc: var(--c-green); }
-[data-tones] > :nth-child(6n + 3) { --hc: var(--c-orange); }
-[data-tones] > :nth-child(6n + 4) { --hc: var(--c-pink); }
-[data-tones] > :nth-child(6n + 5) { --hc: var(--c-yellow); }
-[data-tones] > :nth-child(6n + 6) { --hc: var(--c-teal); }
-
 /* Theme switch: the new theme is revealed by a growing circle, so the snapshots must not cross-fade. */
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 1; }
 
-/* Only for the instant of the swap, so colours jump instead of easing inside the reveal. The switch's icon keeps its morph. */
+/* Only for the instant of the swap, so colours jump instead of easing inside the reveal. */
 [data-theme-swap] :not(svg, svg *) { transition: none !important; }
 
-/* Loading placeholder: a tinted bone with a hairline rim and a soft light sweep. */
-/* The sweep is a layer that slides (moved, not repainted), so dozens of bones cost next to nothing. */
+/* Loading placeholder: a well with a soft light sweep. The sweep slides (moved, not repainted), so many bones stay cheap. */
 .skeleton {
     position: relative;
     display: block;
     overflow: hidden;
     isolation: isolate;
     border-radius: 10px;
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
-    box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
-        inset 0 1px 0 color-mix(in srgb, white 12%, transparent);
+    background: var(--glass-well);
+    box-shadow: var(--glass-well-shade);
 }
 
 .skeleton::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(105deg,
-        transparent 25%,
-        color-mix(in srgb, var(--ink) 10%, transparent) 45%,
-        color-mix(in srgb, white 14%, transparent) 50%,
-        color-mix(in srgb, var(--ink) 10%, transparent) 55%,
-        transparent 75%);
+    background: linear-gradient(105deg, transparent 30%, var(--glass-sheen) 50%, transparent 70%);
+    opacity: 0.55;
     transform: translateX(-100%);
     animation: sweep 1.7s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
@@ -212,8 +165,7 @@ pre {
 @keyframes wait-in { from { opacity: 0; } }
 
 /* Images sit on a tinted ground until they arrive, then fade in (index.js marks them loaded). */
-/* Opacity is never forced while waiting, so an image a component keeps hidden stays hidden; :where() lets its own animation win. */
-:where(img:not([data-loaded])) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+:where(img:not([data-loaded])) { background: var(--glass-well); }
 :where(img[data-loaded]) { animation: img-in 420ms var(--ease) both; }
 @keyframes img-in { from { opacity: 0; } }
 
@@ -231,13 +183,13 @@ pre {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @keyframes shake {
-    10%, 90% { transform: translateX(-2px); }
-    20%, 80% { transform: translateX(4px); }
-    30%, 50%, 70% { transform: translateX(-7px); }
-    40%, 60% { transform: translateX(7px); }
+    15%, 85% { transform: translateX(-2px); }
+    30%, 70% { transform: translateX(4px); }
+    45% { transform: translateX(-5px); }
+    60% { transform: translateX(3px); }
 }
 
-.shake { animation: shake 0.5s var(--ease) both; }
+.shake { animation: shake 0.42s var(--ease) both; }
 
 .sr-only {
     position: absolute;
@@ -248,32 +200,11 @@ pre {
     white-space: nowrap;
 }
 
-/* Scroll reveal. useScrollReveal plays items in with the Web Animations API (hooks/motions.js); this keeps them hidden until then. */
-[data-rise] { transform-origin: 50% 50%; }
-[data-rise]:not([data-in]) { opacity: 0; }
-/* Keyboard users never land on something invisible. */
-[data-rise]:not([data-in]):has(:focus-visible) { opacity: 1; }
-
-/* Headline words rise out of a clipped line. */
-.mask {
-    display: inline-block;
-    overflow: clip;
-    overflow-clip-margin: 0.1em;
-    vertical-align: bottom;
-    padding: 0.14em 0.06em 0.12em;
-    margin: -0.14em -0.06em -0.12em;
-}
-
-.mask > * {
-    display: inline-block;
-    transform: translate3d(0, 110%, 0) rotate(4deg);
-    transform-origin: left bottom;
-    transition: transform 460ms var(--ease);
-}
-
-[data-in] .mask > * {
-    transform: none;
-    transition: transform 900ms var(--ease-out) calc(var(--batch, 0ms) + min(var(--i, 0), 14) * var(--step, 55ms));
+/* The page column every public page shares. */
+.page-column {
+    width: min(100%, var(--max));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -283,8 +214,6 @@ pre {
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
-    [data-rise] { opacity: 1 !important; }
-    .mask > * { transform: none; }
     .spinner { animation-duration: 0.7s !important; animation-iteration-count: infinite !important; }
 }
 
@@ -296,6 +225,4 @@ pre {
     scroll-behavior: auto !important;
 }
 
-[data-no-animations='true'] [data-rise] { opacity: 1 !important; }
-[data-no-animations='true'] .mask > * { transform: none; }
 [data-no-animations='true'] .spinner { animation: spin 0.7s linear infinite !important; }

@@ -1,0 +1,26 @@
+.wrap { position: relative; display: inline-flex; align-items: flex-start; gap: 0.65rem; margin: 0; font-weight: 450; color: var(--ink-2); cursor: pointer; }
+.input { position: absolute; width: 1.4rem; height: 1.4rem; margin: 0; opacity: 0; cursor: pointer; }
+
+.box {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-top: 0.05rem;
+    border-radius: 7px;
+    background: var(--glass-well);
+    box-shadow: var(--glass-well-shade);
+    color: var(--on-accent);
+    transition: background-color var(--t-fast) var(--ease), transform var(--t) var(--spring);
+}
+
+.box svg { width: 0.95rem; height: 0.95rem; }
+.box path { stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 240ms var(--ease-out); }
+
+.wrap:active .box { transform: scale(0.88); transition-duration: 70ms; }
+.input:checked + .box { background: var(--accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.18); }
+.input:checked + .box path { stroke-dashoffset: 0; }
+.input:focus-visible + .box { outline: 2px solid var(--focus); outline-offset: 3px; }
+.input:disabled + .box, .input:disabled ~ .text { opacity: 0.5; }
+.text { font-size: var(--text-sm); line-height: 1.5; }

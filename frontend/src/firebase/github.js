@@ -1,9 +1,2 @@
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { db, PUBLIC_LIST_LIMIT } from './index';
-
-export const getGitHubProjects = async () => {
-  const snap = await getDocs(
-    query(collection(db, 'githubProjects'), orderBy('order'), limit(PUBLIC_LIST_LIMIT)),
-  );
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-};
+// The database code loads on the first read, so the page can paint before it arrives.
+export const getGitHubProjects = () => import('./firestore').then(m => m.listOrdered('githubProjects'));

@@ -1,1 +1,1 @@
-export { default } from './SupportButton';
+export { default, Heart } from './SupportButton';

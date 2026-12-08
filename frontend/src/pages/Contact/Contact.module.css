@@ -1,0 +1,64 @@
+/* The form on one side; the particle line and the other ways to reach him on the other. */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'form talk' 'form details';
+    align-items: start;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    padding-bottom: var(--block);
+}
+
+.talk { grid-area: talk; height: clamp(8rem, 15vw, 11.5rem); }
+.panel { grid-area: form; padding: clamp(1.25rem, 3vw, 2.25rem); }
+.details { grid-area: details; padding: clamp(1.25rem, 2.4vw, 1.75rem); }
+
+.heading { margin-bottom: 1.25rem; font-size: var(--display-sm); }
+
+.form { position: relative; display: grid; gap: 0.5rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; }
+.form textarea { min-height: 10rem; resize: vertical; }
+
+/* Off the page, not display none: simple bots skip fields that are plainly hidden. */
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 0.5rem; }
+/* Always one line tall, so a result appearing never moves the form. */
+.note { flex: 1 1 14rem; min-height: 1.5em; margin: 0; font-size: var(--text-sm); font-weight: 550; }
+.note[data-kind='ok'] { color: var(--ok); }
+.note[data-kind='bad'] { color: var(--danger); }
+
+.privacy { max-width: 34rem; margin: 0.75rem 0 0; font-size: var(--text-xs); color: var(--ink-3); }
+.privacy a, .link { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 0.2em; }
+.privacy a:hover, .link:hover { color: var(--ink); text-decoration-color: currentColor; }
+.privacy a:focus-visible, .link:focus-visible, .profile:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+
+.list { display: grid; gap: 1.25rem; margin: 0; }
+.list dt { margin-bottom: 0.45rem; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
+.list dd { margin: 0; color: var(--ink); }
+
+.email { display: grid; gap: 0.55rem; justify-items: start; }
+.copy { max-width: 100%; }
+.address { overflow: hidden; text-overflow: ellipsis; }
+.link { font-size: var(--text-sm); }
+
+.profiles { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.profile { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2rem; padding: 0.2rem 0.75rem; font-size: var(--text-sm); font-weight: 550; color: var(--ink-2); text-decoration: none; transition: transform var(--t) var(--spring), color var(--t-fast) var(--ease); }
+.profile svg { width: 0.8rem; height: 0.8rem; color: var(--ink-3); }
+@media (hover: hover) { .profile:hover { color: var(--ink); transform: translate3d(0, -1px, 0); } }
+.profile:active { transform: scale(0.96); }
+.profile:focus-visible { border-radius: var(--r-pill); }
+
+.waiting { display: grid; gap: 0.6rem; }
+.failed { display: grid; gap: 0.9rem; justify-items: start; }
+.failed p { margin: 0; }
+
+@media (max-width: 56rem) {
+    .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: 'talk' 'form' 'details'; }
+    .talk { height: clamp(6.5rem, 26vw, 9rem); }
+}
+
+@media (max-width: 34rem) {
+    .pair { grid-template-columns: minmax(0, 1fr); }
+    .actions > button { width: 100%; }
+}

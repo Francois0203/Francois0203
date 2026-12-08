@@ -3,22 +3,25 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const USER = process.env.GITHUB_USER || 'Francois0203';
 const OUT = process.env.OUT_DIR || 'dist';
 
+// The site's colours (frontend/src/styles/tokens.css): stone and forest grounds, moss for the data.
 const THEMES = {
   light: {
-    bg0: '#f6f7fb', bg1: '#eceef6',
-    text: '#12131c', muted: '#7a7f94', grid: '#dfe1ea',
-    line: '#5b6cff', point: '#2f3bd1',
-    fill0: '#5b6cff', fill1: '#a87bff',
-    tile: '#ffffff', accent: '#2f3bd1',
+    bg0: '#faf5ec', bg1: '#f2ede4',
+    text: '#06130d', muted: '#5d7168', grid: '#e5dfd5',
+    line: '#4c7a3b', point: '#355f24',
+    fill0: '#6a985a', fill1: '#90b883',
+    tile: '#fffbf6', accent: '#355f24',
   },
   dark: {
-    bg0: '#0c0d14', bg1: '#06070b',
-    text: '#f3f4fa', muted: '#767b90', grid: '#1a1c27',
-    line: '#94a0ff', point: '#a87bff',
-    fill0: '#5b6cff', fill1: '#a87bff',
-    tile: '#12131c', accent: '#a87bff',
+    bg0: '#172720', bg1: '#0e1c16',
+    text: '#faf5ec', muted: '#b1aa9d', grid: '#2e3f37',
+    line: '#90b883', point: '#b7d5ad',
+    fill0: '#6a985a', fill1: '#90b883',
+    tile: '#172720', accent: '#b7d5ad',
   },
 };
+
+const SANS = "'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -153,10 +156,10 @@ function renderChart(weeks, totals, t) {
     <clipPath id="wipe"><rect id="wiperect" x="0" y="0" width="${W}" height="${H}"/></clipPath>
   </defs>
   <style>
-    .ttl { font: 700 15px 'Bricolage Grotesque', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: ${t.text}; }
-    .sub { font: 400 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; letter-spacing: .04em; }
-    .ax  { font: 400 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; }
-    .pk  { font: 600 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.accent}; }
+    .ttl { font: 600 16px ${SANS}; fill: ${t.text}; }
+    .sub { font: 400 11.5px ${SANS}; fill: ${t.muted}; }
+    .ax  { font: 400 10px ${SANS}; fill: ${t.muted}; }
+    .pk  { font: 600 10.5px ${SANS}; fill: ${t.accent}; }
 
     /* Draws the line from left to right. */
     #wiperect { animation: wipe 1900ms cubic-bezier(.22,.61,.36,1) forwards; }
@@ -184,7 +187,7 @@ function renderChart(weeks, totals, t) {
 
   <rect width="${W}" height="${H}" fill="url(#bg)"/>
   <text x="${pad.left - 16}" y="28" class="ttl head">Contributions per week</text>
-  <text x="${pad.left - 16}" y="44" class="sub head b">PAST YEAR &#183; ${totals} CONTRIBUTIONS</text>
+  <text x="${pad.left - 16}" y="44" class="sub head b">Past year &#183; ${totals} contributions</text>
 
   <g>${gridLines.join('')}</g>
   <g>${monthLabels.join('')}</g>
@@ -209,7 +212,7 @@ function renderStats(tiles, t) {
   const cells = tiles.map((tile, i) => {
     const tx = i * (tw + gap);
     return `<g class="tile" style="animation-delay:${120 * i}ms">
-    <rect x="${tx.toFixed(1)}" y="0" width="${tw.toFixed(1)}" height="${H}" rx="10" fill="${t.tile}" stroke="${t.grid}"/>
+    <rect x="${tx.toFixed(1)}" y="0" width="${tw.toFixed(1)}" height="${H}" rx="14" fill="${t.tile}" stroke="${t.grid}"/>
     <text x="${(tx + tw / 2).toFixed(1)}" y="47" class="num" text-anchor="middle">${esc(tile.value)}</text>
     <text x="${(tx + tw / 2).toFixed(1)}" y="70" class="lbl" text-anchor="middle">${esc(tile.label)}</text>
   </g>`;
@@ -218,8 +221,8 @@ function renderStats(tiles, t) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tiles.map((x) => `${x.label}: ${x.value}`).join('. '))}">
   <title>GitHub activity at a glance</title>
   <style>
-    .num { font: 800 26px 'Bricolage Grotesque', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: ${t.accent}; }
-    .lbl { font: 500 9.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: ${t.muted}; letter-spacing: .12em; text-transform: uppercase; }
+    .num { font: 600 25px ${SANS}; fill: ${t.accent}; }
+    .lbl { font: 500 11px ${SANS}; fill: ${t.muted}; }
     .tile { opacity: 0; animation: pop 620ms cubic-bezier(.22,.61,.36,1) forwards; }
     @keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) { .tile { animation: none; opacity: 1; } }

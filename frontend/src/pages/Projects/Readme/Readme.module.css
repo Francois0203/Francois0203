@@ -1,0 +1,36 @@
+.readme { max-width: 46rem; margin-inline: auto; overflow-wrap: break-word; color: var(--ink-2); }
+.readme > :first-child { margin-top: 0; }
+.readme > :last-child { margin-bottom: 0; }
+
+.readme h3, .readme h4, .readme h5, .readme h6 { margin: 2em 0 0.6em; color: var(--ink); letter-spacing: var(--track-display); line-height: 1.25; }
+.readme h3 { font-size: var(--display-md); }
+.readme h4 { padding-bottom: 0.4em; border-bottom: 1px solid var(--rule); font-size: var(--text-xl); }
+.readme h5 { font-size: var(--text-lg); }
+.readme h6 { font-size: var(--text-md); }
+
+.readme p, .readme ul, .readme ol, .readme blockquote, .readme pre, .scroll { margin: 0 0 1em; }
+.readme ul, .readme ol { padding-left: 1.4em; }
+.readme li { margin: 0.25em 0; }
+.readme li > ul, .readme li > ol { margin-bottom: 0; }
+.readme strong { color: var(--ink); font-weight: 650; }
+.readme hr { height: 1px; margin: 2em 0; border: 0; background: var(--rule); }
+.readme blockquote { padding: 0.2em 0 0.2em 1em; border-left: 3px solid var(--rule-strong); color: var(--ink-3); }
+
+.readme a { color: var(--accent-text); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 0.2em; }
+.readme a:hover { text-decoration-color: currentColor; }
+.readme a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+.readme img { display: inline-block; max-width: 100%; height: auto; border-radius: 8px; vertical-align: middle; }
+
+.readme code { padding: 0.12em 0.4em; border-radius: 6px; background: var(--glass-well); font-family: var(--font-mono); font-size: 0.875em; color: var(--ink); }
+.readme pre { padding: 0.9rem 1rem; overflow-x: auto; border-radius: var(--r-field); background: var(--glass-well); box-shadow: var(--glass-well-shade); line-height: 1.55; }
+.readme pre code { padding: 0; background: none; font-size: var(--text-sm); white-space: pre; }
+
+.scroll { overflow-x: auto; }
+.scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.readme table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.readme th, .readme td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.readme th { color: var(--ink); font-weight: 650; white-space: nowrap; }
+
+.readme details { margin: 0 0 1em; }
+.readme summary { cursor: pointer; font-weight: 600; color: var(--ink); }

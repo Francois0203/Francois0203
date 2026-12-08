@@ -1,7 +1,0 @@
-.shape {
-    overflow: visible;
-    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
-}
-
-.lit { stop-color: color-mix(in srgb, var(--tone) 86%, white); }
-.deep { stop-color: color-mix(in srgb, var(--tone) 88%, black); }

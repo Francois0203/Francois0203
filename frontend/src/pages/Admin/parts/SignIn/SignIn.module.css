@@ -1,0 +1,20 @@
+.gate {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: var(--gutter);
+}
+
+.card {
+    display: grid;
+    justify-items: start;
+    gap: 0.9rem;
+    width: min(100%, 25rem);
+    padding: clamp(1.5rem, 5vw, 2.25rem);
+}
+
+.title { font-size: var(--display-md); }
+.text { margin: 0; color: var(--ink-2); }
+.button { width: 100%; margin-top: 0.5rem; }
+.denied { margin: 0; font-size: var(--text-sm); font-weight: 550; color: var(--danger); }
+.back { font-size: var(--text-sm); color: var(--ink-2); }

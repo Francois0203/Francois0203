@@ -1,0 +1,73 @@
+.jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+
+.section { padding-block: clamp(1.5rem, 4vh, 2.5rem); }
+.heading { margin-bottom: clamp(1.25rem, 3vh, 2rem); font-size: var(--display-lg); }
+
+/* A role and the pictures that go with it. The pictures stay in view while the role is read. */
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(1.5rem, 4.5vw, 4rem);
+    padding-block: clamp(1.5rem, 4vh, 2.5rem);
+    border-top: 1px solid var(--rule);
+}
+
+.role { max-width: var(--measure); }
+.roleHead { margin-bottom: 1.25rem; }
+.roleTitle { font-size: var(--display-md); }
+.org { margin: 0.4rem 0 0; font-size: var(--text-lg); font-weight: 550; color: var(--ink); }
+.org:empty { display: none; }
+.when { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.8rem; margin: 0.45rem 0 0; font-size: var(--text-sm); color: var(--ink-2); }
+.length { padding-left: 0.8rem; border-left: 1px solid var(--rule-strong); font-weight: 600; color: var(--pop-text); }
+
+.lead { font-size: var(--text-lg); line-height: 1.55; color: var(--ink); }
+.points { display: grid; gap: 0.7rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.points li { position: relative; padding-left: 1.35rem; color: var(--ink-2); }
+.points li::before { content: ''; position: absolute; left: 0.1rem; top: 0.62em; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); }
+
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem 0.45rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+
+.aside { min-width: 0; }
+.stick { position: sticky; top: calc(var(--nav-h) + var(--nav-top) + 1.25rem); display: grid; gap: 1.25rem; }
+.window { width: 100%; }
+.said { margin: 0.5rem 0 0; padding: 0; list-style: none; color: var(--ink-2); }
+.said li + li { margin-top: 0.15rem; }
+
+.earlier { padding-top: clamp(1.5rem, 4vh, 2.5rem); border-top: 1px solid var(--rule); }
+.subheading { margin-bottom: 1rem; font-size: var(--display-sm); }
+.compact { display: grid; gap: 0.6rem; max-width: 46rem; margin: 0; padding: 0; list-style: none; }
+.compact li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 0.25rem 1.5rem; align-items: baseline; color: var(--ink-2); }
+.compactTitle { font-weight: 600; color: var(--ink); }
+.compactWhen { font-size: var(--text-sm); white-space: nowrap; }
+
+.school { display: grid; gap: 0; align-content: start; max-width: var(--measure); margin: 0; padding: 0; list-style: none; }
+.school li { padding-block: 1.4rem; border-top: 1px solid var(--rule); }
+.school li:first-child { padding-top: 0; border-top: 0; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.card { padding: clamp(1.1rem, 2.4vw, 1.6rem); }
+.cardTitle { font-size: var(--display-sm); }
+.cardText { margin: 0.9rem 0 0; font-size: var(--text-md); }
+.cert { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+.badge { width: 5.5rem; height: 5.5rem; object-fit: contain; }
+.status { display: inline-block; }
+.status::first-letter { text-transform: uppercase; }
+.blank { display: grid; place-items: center; border-radius: var(--r-card); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--ink-2); }
+
+.onward { display: flex; padding-block: clamp(1.5rem, 4vh, 2.5rem) var(--block); }
+
+.failed { display: grid; gap: 1rem; justify-items: start; padding-block: 2rem; }
+.waiting { display: block; }
+.waiting .row { border-top: 0; }
+.waitLines { display: grid; gap: 0.8rem; align-content: start; }
+
+@media (max-width: 60rem) {
+    .row { grid-template-columns: minmax(0, 1fr); }
+    .stick { position: static; }
+    .window { max-width: 34rem; }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 36rem) {
+    .compact li { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--rule); }
+    .cert { grid-template-columns: minmax(0, 1fr); }
+}

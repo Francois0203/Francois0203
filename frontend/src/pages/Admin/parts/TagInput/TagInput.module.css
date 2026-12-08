@@ -1,37 +1,29 @@
-/* The tags and the typing box share one wrapping field. */
+/* The tags and the typing box share one well. */
 .box {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem;
     min-height: var(--field-h);
-    padding: 0.35rem 0.45rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--r-field);
-    background: var(--surface-2);
-    box-shadow: var(--inset);
+    padding: 0.4rem 0.5rem;
     cursor: text;
-    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    transition: box-shadow var(--t-fast) var(--ease);
 }
 
-.box:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
-}
+.box:focus-within { box-shadow: var(--glass-well-shade), 0 0 0 2px var(--tone, var(--focus)); }
 
 .tags { display: contents; }
 .slot { display: inline-flex; }
 .slot[data-dragging] { z-index: 2; }
-.slot[data-dragging] .tag { transform: scale(1.08) rotate(-2deg); box-shadow: inset 0 0 0 1px var(--edge), var(--lift-hover); }
+.slot[data-dragging] .tag { transform: scale(1.08) rotate(-2deg); --glass-shadow: var(--glass-cast-low); }
 
+/* Each tag is a small glass pill. */
 .tag {
+    --glass-tint: var(--glass-fill-strong);
     display: inline-flex;
     align-items: center;
     gap: 2px;
     padding: 2px 3px 2px 11px;
-    border-radius: var(--r-pill);
-    background: var(--surface-hi);
-    box-shadow: inset 0 0 0 1px var(--edge), var(--lift-press);
     font-size: var(--text-sm);
     font-weight: 550;
     color: var(--ink);
@@ -41,8 +33,8 @@
 
 /* A duplicate was typed, so the one that already exists pulses. */
 .tag[data-flash] {
-    background: var(--accent-wash);
-    box-shadow: inset 0 0 0 1.5px var(--accent);
+    --glass-tint: var(--tone-wash, var(--accent-wash));
+    box-shadow: inset 0 0 0 1.5px var(--tone, var(--accent));
     transform: scale(1.1);
 }
 
@@ -52,6 +44,7 @@
     cursor: pointer;
     touch-action: none;
     user-select: none;
+    -webkit-user-select: none;
     line-height: 1.6;
 }
 
@@ -63,8 +56,8 @@
     all: unset;
     display: grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     color: var(--danger);
     font-size: 1rem;
@@ -76,12 +69,15 @@
 .remove:hover { background: color-mix(in srgb, var(--danger) 18%, transparent); transform: rotate(90deg); }
 .remove:focus-visible { outline: 2px solid var(--danger); outline-offset: 1px; }
 
-/* Beats the admin input rule, which would give these a border and full height. */
-.box input.entry:not([type='checkbox']):not([type='radio']):not([type='file']),
-.box input.edit:not([type='checkbox']):not([type='radio']):not([type='file']) {
+/* The typing boxes sit inside the well, so they drop the well of their own. */
+.box input.entry,
+.box input.entry:focus,
+.box input.edit,
+.box input.edit:focus {
+    min-height: 0;
     height: 1.9rem;
     margin: 0;
-    border: 0;
+    border-radius: var(--r-pill);
     box-shadow: none;
     background: transparent;
     font: inherit;
@@ -89,22 +85,14 @@
     color: var(--ink);
 }
 
-.box input.entry:not([type='checkbox']):not([type='radio']):not([type='file']) {
-    flex: 1;
-    min-width: 9rem;
-    padding: 0 0.4rem;
-}
+.box input.entry, .box input.entry:focus { flex: 1; min-width: 8rem; padding: 0 0.4rem; }
 
-.box input.edit:not([type='checkbox']):not([type='radio']):not([type='file']) {
+.box input.edit,
+.box input.edit:focus {
     width: auto;
     padding: 0 0.6rem;
-    border-radius: var(--r-pill);
-    outline: 1.5px solid var(--accent);
-    background: var(--surface-hi);
+    outline: 1.5px solid var(--tone, var(--accent));
+    background: var(--glass-fill-strong);
 }
 
-.hint {
-    margin: 0.4rem 0 0;
-    font-size: var(--text-xs);
-    color: var(--ink-3);
-}
+.hint { margin: 0.4rem 0 0; font-size: var(--text-xs); color: var(--ink-3); }

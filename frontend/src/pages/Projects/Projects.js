@@ -1,134 +1,135 @@
-import { useMemo, useState } from 'react';
-import { useGitHubProjects, useStudioSites } from '../../hooks';
-import useSiteCopy from '../../hooks/useSiteCopy';
-import { resolveGroup } from '../../content/copy/resolve';
-import { PROJECTS_FIELDS } from '../../content/copy/projects';
-import { Modal } from '../../components';
-import Chip from '../../components/Chip';
-import Headline from '../../components/Headline';
-import Showcase, { ShowcaseSkeleton } from '../../components/Showcase';
-import Skeleton, { Bone } from '../../components/Skeleton';
-import ReadmeRenderer from './ReadmeRenderer';
-import Repo from './Repo';
-import Filter from './Filter';
-import { platformLabels } from './platform';
-import Jump from './Jump';
+import { Component, lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { getStudioSites, hasLiveSite } from '../../firebase/studio';
+import { getGitHubProjects } from '../../firebase/github';
 import { useCopy } from '../../content/copy/store';
+import PageIntro from '../../components/PageIntro';
+import Button from '../../components/Button';
+import Segmented from '../../components/Segmented';
+import Modal from '../../components/Modal';
+import Skeleton, { Bone } from '../../components/Skeleton';
+import DiagramWindow from '../../components/DiagramWindow';
+import { terraformScene } from '../../particles/scenes/terraform';
+import { podsScene } from '../../particles/scenes/pods';
+import useList from './useList';
+import SiteCard, { SiteCardSkeleton } from './SiteCard';
+import RepoCard, { RepoCardSkeleton } from './RepoCard';
 import styles from './Projects.module.css';
 
-const TONES = ['blue', 'green', 'orange', 'pink', 'yellow'];
+// The markdown reader is a big piece, so it only loads when a README is opened.
+const Readme = lazy(() => import('./Readme'));
+const REPLICAS = 3;
 
-// The same name always gets the same colour.
-const toneOf = (name = '') => TONES[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+const fill = (text, count) => text.replace('{count}', count);
 
-const RepoSkeleton = ({ label }) => (
-  <Skeleton label={label} className={styles.grid}>
-    {[0, 1, 2].map(i => <Bone key={i} h="7rem" r="var(--r-card)" />)}
-  </Skeleton>
+// A README that cannot be shown must not take the page down with it.
+class ReadmeGuard extends Component {
+  state = { broken: false };
+  static getDerivedStateFromError() { return { broken: true }; }
+  render() { return this.state.broken ? <p role="alert">{this.props.message}</p> : this.props.children; }
+}
+
+const Failed = ({ message, retry, label }) => (
+  <div className={`glass-card ${styles.failed}`} role="alert">
+    <p>{message}</p>
+    <Button variant="primary" size="sm" onClick={retry}>{label}</Button>
+  </div>
 );
 
-const Head = ({ title, lede, tone }) => {
-  return (
-    <header className={styles.sectionHead} data-tone={tone}>
-      <Headline as="h2" text={title} tone={tone} start={1} />
-      {lede && <p data-rise style={{ '--i': 3 }}>{lede}</p>}
-    </header>
-  );
-};
-
 const Projects = () => {
-  const a11y = useCopy('a11y');
-  const { projects, loading, error } = useGitHubProjects();
-  const { sites, loading: sitesLoading, error: sitesError } = useStudioSites();
-  const { overrides } = useSiteCopy();
-  const t = resolveGroup(PROJECTS_FIELDS, overrides.projects);
+  const titles = useCopy('pages');
+  const t = useCopy('projects');
+  const words = useCopy('a11y');
+  const [filter, setFilter] = useState('all');
+  const [reading, setReading] = useState(null);
 
-  const [open, setOpen] = useState(null);
-  const [pick, setPick] = useState(null);
+  const sites = useList(getStudioSites);
+  const repos = useList(getGitHubProjects);
+  const liveSites = useMemo(() => (sites.items ?? []).filter(hasLiveSite), [sites.items]);
+  const repoList = repos.items ?? [];
 
-  const repos = useMemo(() => projects ?? [], [projects]);
+  // The scenes are built from names only, so they rebuild when the names change and not on every render.
+  const siteKey = liveSites.map(s => s.name || s.repo || '').filter(Boolean).join('|');
+  const repoKey = repoList.map(r => r.name || '').filter(Boolean).join('|');
+  const plan = useCallback((narrow) => terraformScene(siteKey ? siteKey.split('|') : [], narrow), [siteKey]);
+  const scale = useCallback((narrow) => podsScene(repoKey ? repoKey.split('|') : [], REPLICAS, narrow), [repoKey]);
+  const drawnSites = Math.min(liveSites.length, 8);
+  const drawnRepos = Math.min(repoList.length, 5);
 
-  // Filter by what a project runs on and how it ships, not by language.
-  const platforms = useMemo(() => {
-    const counts = new Map();
-    repos.forEach(p => platformLabels(p.topics).forEach(l => counts.set(l, (counts.get(l) ?? 0) + 1)));
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  }, [repos]);
-
-  const shown = useMemo(() => (pick ? repos.filter(p => platformLabels(p.topics).includes(pick)) : repos), [repos, pick]);
-
-  const jump = [
-    { id: 'sites', value: sites.length, label: t.statSites, tone: 'green' },
-    { id: 'bench', value: repos.length, label: t.statRepos, tone: 'blue' },
+  const options = [
+    { value: 'all', label: t.filterAll },
+    { value: 'sites', label: t.filterSites },
+    { value: 'repos', label: t.filterRepos },
   ];
+  const close = useCallback(() => setReading(null), []);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <div data-rise style={{ '--i': 0 }}>
-            <Chip dot="live">{t.eyebrow}</Chip>
+    <>
+      <PageIntro title={titles.projectsTitle}><p>{t.intro}</p></PageIntro>
+      <div className={`page-column ${styles.filter}`}>
+        <Segmented options={options} value={filter} onChange={setFilter} label={t.filterLabel} />
+      </div>
+
+      {filter !== 'repos' && (
+        <section id="client-sites" className={`page-column ${styles.section}`} aria-labelledby="client-sites-title">
+          <div className={styles.lead}>
+            <div className={styles.words}>
+              <h2 id="client-sites-title" className={styles.heading}>{t.sitesHeading}</h2>
+              <p>{t.sitesText}</p>
+            </div>
+            {sites.loading && <Bone className={styles.windowBone} h="auto" r="var(--r-card)" />}
+            {drawnSites > 0 && (
+              <DiagramWindow title={t.planWindow} label={t.planAlt} scene={plan} className={styles.window}>
+                <p className={styles.note}>{t.planNote}</p>
+                <p className={styles.term}>
+                  <span>{fill(t.planLine, drawnSites)}</span>
+                  <span className={styles.applied} style={{ '--at': 0.8 }}>{fill(t.applyLine, drawnSites)}</span>
+                </p>
+              </DiagramWindow>
+            )}
           </div>
-          <Headline as="h1" text={t.heading} tone="green" className={styles.title} start={1} />
-          <p className={styles.lede} data-rise style={{ '--i': 4 }}>{t.lede}</p>
-        </div>
-        <Jump items={jump} label={t.jumpLabel} loading={loading || sitesLoading} />
-      </header>
 
-      <section className={styles.block} id="sites">
-        <Head tone="green" title={t.studioTitle} lede={t.studioLede} />
-        {sitesError
-          ? <p className={styles.note}>{t.studioError}</p>
-          : sitesLoading
-            ? <ShowcaseSkeleton />
-            : sites.length === 0
-              ? <p className={styles.note}>{t.studioEmpty}</p>
-              : <Showcase sites={sites} visitLabel={t.visitLabel} />}
-      </section>
+          {sites.failed ? <Failed message={t.sitesFailed} retry={sites.retry} label={t.retry} />
+            : sites.loading ? (
+              <Skeleton label={words.loadingSites}><ul className={styles.sites}><li><SiteCardSkeleton /></li><li><SiteCardSkeleton /></li></ul></Skeleton>
+            ) : liveSites.length === 0 ? <p className={styles.empty}>{t.sitesEmpty}</p>
+              : <ul className={styles.sites}>{liveSites.map(site => <li key={site.id}><SiteCard site={site} labels={t} /></li>)}</ul>}
+        </section>
+      )}
 
-      <section
-        className={styles.block}
-        id="bench"
-        style={{ '--step': '45ms' }}
-      >
-        <Head tone="blue" title={t.codeTitle} lede={t.codeLede} />
-
-        {platforms.length > 1 && (
-          <div className={styles.filter} data-rise style={{ '--i': 1 }}>
-            <Filter
-              options={platforms}
-              value={pick}
-              onChange={setPick}
-              allLabel={t.filterAll}
-              total={repos.length}
-              toneOf={toneOf}
-            />
+      {filter !== 'sites' && (
+        <section id="engineering" className={`page-column ${styles.section}`} aria-labelledby="engineering-title">
+          <div className={`${styles.lead} ${styles.flip}`}>
+            {repos.loading && <Bone className={styles.windowBone} h="auto" r="var(--r-card)" />}
+            {drawnRepos > 0 && (
+              <DiagramWindow title={t.scaleWindow} label={t.scaleAlt} scene={scale} className={styles.window}>
+                <p className={styles.note}>{t.scaleNote}</p>
+                <p className={styles.term}><span className={styles.applied}>{fill(t.scaleLine, drawnRepos * REPLICAS)}</span></p>
+              </DiagramWindow>
+            )}
+            <div className={styles.words}>
+              <h2 id="engineering-title" className={styles.heading}>{t.reposHeading}</h2>
+              <p>{t.reposText}</p>
+            </div>
           </div>
+
+          {repos.failed ? <Failed message={t.reposFailed} retry={repos.retry} label={t.retry} />
+            : repos.loading ? (
+              <Skeleton label={words.loadingRepos}><ul className={styles.repos}><li><RepoCardSkeleton /></li><li><RepoCardSkeleton /></li><li><RepoCardSkeleton /></li></ul></Skeleton>
+            ) : repoList.length === 0 ? <p className={styles.empty}>{t.reposEmpty}</p>
+              : <ul className={styles.repos}>{repoList.map(repo => <li key={repo.id}><RepoCard repo={repo} labels={t} onReadme={setReading} /></li>)}</ul>}
+        </section>
+      )}
+
+      <Modal open={Boolean(reading)} onClose={close} title={reading?.name} size="lg">
+        {reading && (
+          <ReadmeGuard key={reading.id} message={t.readmeFailed}>
+            <Suspense fallback={<Skeleton label={t.readmeLoading} className={styles.reading}><Bone w="50%" h="1.8rem" /><Bone /><Bone /><Bone w="80%" /><Bone h="7rem" /><Bone /><Bone w="65%" /></Skeleton>}>
+              <Readme repo={reading} />
+            </Suspense>
+          </ReadmeGuard>
         )}
-
-        <p className="sr-only" role="status">{pick ? t.filterStatus.replace('{shown}', shown.length).replace('{total}', repos.length).replace('{platform}', pick) : ''}</p>
-
-        {error
-          ? <p className={styles.note}>{t.codeError}</p>
-          : loading
-            ? <RepoSkeleton label={a11y.loadingRepos} />
-            : shown.length === 0
-              ? <p className={styles.note}>{t.codeEmpty}</p>
-              : (
-                <div key={pick ?? 'all'} className={styles.grid}>
-                  {shown.map((p, i) => (
-                    <div key={p.id} className={styles.cell} data-rise style={{ '--i': Math.min(i, 10) + 2 }}>
-                      <Repo project={p} tone={toneOf(p.name)} labels={t} onReadme={setOpen} />
-                    </div>
-                  ))}
-                </div>
-              )}
-      </section>
-
-      <Modal open={!!open} onClose={() => setOpen(null)} title={open?.name} size="lg">
-        {open?.readme && <ReadmeRenderer markdown={open.readme} />}
       </Modal>
-    </div>
+    </>
   );
 };
 

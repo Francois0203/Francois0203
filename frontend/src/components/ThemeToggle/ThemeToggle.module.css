@@ -1,0 +1,13 @@
+.sun circle,
+.moon { fill: currentColor; }
+.sun path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+.sun,
+.moon {
+    transform-origin: 12px 12px;
+    transition: opacity var(--t) var(--ease), transform var(--t-slow) var(--spring);
+}
+
+.sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+.picture[data-dark='true'] .sun { opacity: 1; transform: none; }
+.picture[data-dark='true'] .moon { opacity: 0; transform: rotate(90deg) scale(0.5); }

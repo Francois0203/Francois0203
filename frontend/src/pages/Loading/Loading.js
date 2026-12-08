@@ -1,26 +1,18 @@
+import { useLayoutEffect, useRef } from 'react';
 import { useCopy } from '../../content/copy/store';
+import { enter } from './stage';
 import styles from './Loading.module.css';
 
-const WORD = 'Loading';
-
-// Shown while a page's code downloads: a jelly hops and squashes over a bouncing word.
+// Shown while a page loads: dust gathers into the logo and its three nodes light in turn, like a small pipeline.
+// The box is sized here and the picture is laid over it, so nothing moves when either arrives or leaves.
 const Loading = () => {
   const { loading } = useCopy('site');
+  const stage = useRef(null);
+  useLayoutEffect(() => enter(stage.current), []);
   return (
     <div className={styles.wrap} role="status">
-      <span className="sr-only">{loading}</span>
-      <div className={styles.stage} aria-hidden="true">
-        <span className={styles.shadow} />
-        <span className={styles.hop}>
-          <span className={styles.jelly}>
-            <span className={styles.eyes}><i /><i /></span>
-          </span>
-        </span>
-      </div>
-      <p className={styles.word} aria-hidden="true">
-        {[...WORD].map((ch, i) => <span key={i} style={{ '--i': i }}>{ch}</span>)}
-        <span className={styles.dots}><i /><i /><i /></span>
-      </p>
+      <div ref={stage} className={styles.stage} aria-hidden="true" />
+      <p className={styles.text}>{loading}</p>
     </div>
   );
 };

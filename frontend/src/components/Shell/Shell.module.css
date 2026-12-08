@@ -1,0 +1,23 @@
+/* Room for the floating bar, and enough height that the footer never jumps up while a page loads. */
+.main {
+    min-height: 100svh;
+    padding-top: calc(var(--nav-top) + var(--nav-h));
+}
+
+.main:focus { outline: none; }
+
+.skip {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: calc(var(--z-nav) + 1);
+    padding: 0.6rem 1rem;
+    border-radius: var(--r-field);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translate3d(0, -200%, 0);
+}
+
+.skip:focus { transform: none; color: var(--on-accent); }

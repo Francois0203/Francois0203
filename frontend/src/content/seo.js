@@ -4,35 +4,41 @@ export const SITE_NAME = 'Francois Meiring';
 export const SITE_IMAGE = '/logo.png';
 
 export const SHARE_IMAGE = '/og/home.jpg';
-export const SHARE_ALT = 'Francois Meiring, DevOps and Software Engineer';
+export const SHARE_ALT = 'Francois Meiring, platform engineer';
 
 export const PAGE_META = [
   {
     path: '/',
     file: 'index.html',
-    title: 'Francois Meiring | DevOps and Software Engineer',
-    description: 'I keep websites and apps running smoothly behind the scenes, and I build websites for small businesses. DevOps and software engineering in Centurion.',
+    title: 'Francois Meiring | Platform Engineer',
+    description: 'Platform, cloud and DevOps engineer: AWS, Terraform, Kubernetes and CI/CD, with the work and the record behind it.',
   },
   {
-    path: '/bio',
-    file: 'bio.html',
-    title: 'Bio | Francois Meiring',
-    description: 'The longer story: roles, qualifications, certifications and skills, with a downloadable CV.',
-    image: '/og/bio.jpg',
+    path: '/experience',
+    file: 'experience.html',
+    title: 'Experience | Francois Meiring',
+    description: 'Roles, qualifications and certifications in platform, cloud and DevOps engineering.',
+    image: '/og/experience.jpg',
   },
   {
     path: '/projects',
     file: 'projects.html',
     title: 'Projects | Francois Meiring',
-    description: 'Live client sites and open source repositories built and shipped by Francois Meiring.',
+    description: 'Platform and software projects, with the tools and the decisions behind them.',
     image: '/og/projects.jpg',
   },
   {
-    path: '/connect',
-    file: 'connect.html',
-    title: 'Connect | Francois Meiring',
-    description: 'Get in touch with Francois Meiring by letter, or find him on LinkedIn and GitHub.',
-    image: '/og/connect.jpg',
+    path: '/about',
+    file: 'about.html',
+    title: 'About | Francois Meiring',
+    description: 'Background, skills and interests, with a downloadable CV.',
+    image: '/og/about.jpg',
+  },
+  {
+    path: '/contact',
+    file: 'contact.html',
+    title: 'Contact | Francois Meiring',
+    description: 'Get in touch about platform, cloud and DevOps work.',
   },
   {
     path: '/privacy',
@@ -64,7 +70,7 @@ export const PERSON_SCHEMA = {
   name: SITE_NAME,
   url: SITE_URL,
   image: absoluteUrl(SITE_IMAGE),
-  jobTitle: 'Software Developer',
+  jobTitle: 'Platform Engineer',
   address: { '@type': 'PostalAddress', addressLocality: 'Centurion', addressCountry: 'ZA' },
   sameAs: [
     'https://github.com/Francois0203',

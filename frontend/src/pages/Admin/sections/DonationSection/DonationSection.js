@@ -1,96 +1,58 @@
-import { useState, useEffect } from 'react';
 import { subscribeDonation, updateDonation } from '../../../../firebase/admin';
-import { useToast } from '../../../../components';
-import { FormSkeleton } from '../../parts/Skeletons';
-import Button from '../../../../components/Button';
+import { toast } from '../../../../components/Toast';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
+import useDraft from '../../hooks/useDraft';
+import Field, { Toggle, Input, Textarea } from '../../parts/Field';
 import SaveBar from '../../parts/SaveBar';
+import { FormSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
-import styles from './DonationSection.module.css';
 
-// Stored in portfolio/donation. Drives the support link on the Connect page.
+// Stored in portfolio/donation.
 const FIELDS = [
-  { key: 'title',      label: 'Title',       type: 'text',     placeholder: 'Support my work' },
-  { key: 'message',    label: 'Message',     type: 'textarea', placeholder: 'A short line shown with the support link' },
-  { key: 'link',       label: 'Donation link (URL)', type: 'text', placeholder: 'https://' },
-  { key: 'buttonText', label: 'Button text', type: 'text',     placeholder: 'Buy me a coffee' },
+  { key: 'title', label: 'Title', placeholder: 'Support my work' },
+  { key: 'buttonText', label: 'Button text', placeholder: 'Buy me a coffee' },
+  { key: 'link', label: 'Donation link', placeholder: 'https://' },
+  { key: 'message', label: 'Message', textarea: true, placeholder: 'A short line to go with the support link' },
 ];
 
+const toForm = (d = {}) => ({ enabled: Boolean(d.enabled), ...Object.fromEntries(FIELDS.map(f => [f.key, d[f.key] ?? ''])) });
+
 const DonationSection = () => {
-  const { toast } = useToast();
-  const [data, setData]     = useState({});
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    return subscribeDonation(
-      (d) => { setData(d); setLoaded(true); },
-      () => { setLoaded(true); toast.error('Failed to load donation settings'); },
-    );
-  }, [toast]);
-
-  const set = (key, value) => setData(prev => ({ ...prev, [key]: value }));
+  const { form, change, loaded, failed, dirty, saved, discard } = useDraft(subscribeDonation, toForm, 'the donation settings');
+  const set = (key, value) => change(prev => ({ ...prev, [key]: value }));
 
   const save = useAsyncAction(async () => {
     try {
-      await updateDonation({
-        enabled:    !!data.enabled,
-        title:      data.title ?? '',
-        message:    data.message ?? '',
-        link:       data.link ?? '',
-        buttonText: data.buttonText ?? '',
-      });
-      toast.success('Donation settings updated');
+      // The site only ever shows an https address, so anything else is stopped here with a reason.
+      if (form.enabled && !/^https:\/\/\S+$/i.test(form.link.trim())) { toast.warning('The link must start with https:// before the card can be shown.'); return false; }
+      if (form.enabled && !form.buttonText.trim() && !form.title.trim()) { toast.warning('Give the card a title or button text.'); return false; }
+      await updateDonation({ ...form, link: form.link.trim() });
+      saved();
+      toast.success('Support link saved');
+      return true;
     } catch (err) {
-      toast.error('Failed to save donation settings');
+      toast.error('Failed to save the donation settings');
       throw err;
     }
   });
 
-
-  if (!loaded) return <FormSkeleton />;
+  if (failed) return <LoadFailed why={failed} />;
+  if (!loaded) return <FormSkeleton fields={4} />;
 
   return (
-    <div className={styles.root}>
-      <label className={formStyles.toggleRow}>
-        <input
-          type="checkbox"
-          checked={!!data.enabled}
-          onChange={e => set('enabled', e.target.checked)}
-        />
-        <span>
-          <strong>Show the support link</strong>
-          <span className={formStyles.toggleHint}>
-            When off, the support link is hidden on the Connect page.
-          </span>
-        </span>
-      </label>
-
+    <div>
+      <p className={formStyles.hint}>Shown as a card on the About page, under your studies, and as a small link in the footer. All of its words come from here. The terms page already covers gifts.</p>
+      <Toggle label="Show the support link on the site" hint="Off: the card and the footer link are both hidden." checked={form.enabled} onChange={v => set('enabled', v)} />
       <div className={formStyles.grid}>
         {FIELDS.map(f => (
-          <div key={f.key} className="input-container">
-            <label htmlFor={`d-${f.key}`}>{f.label}</label>
-            {f.type === 'textarea' ? (
-              <textarea
-                id={`d-${f.key}`}
-                value={data[f.key] ?? ''}
-                onChange={e => set(f.key, e.target.value)}
-                placeholder={f.placeholder}
-                rows={3}
-              />
-            ) : (
-              <input
-                id={`d-${f.key}`}
-                type="text"
-                value={data[f.key] ?? ''}
-                onChange={e => set(f.key, e.target.value)}
-                placeholder={f.placeholder}
-              />
-            )}
-          </div>
+          <Field key={f.key} label={f.label} wide={f.textarea}>
+            {f.textarea
+              ? <Textarea rows={3} value={form[f.key]} placeholder={f.placeholder} onChange={e => set(f.key, e.target.value)} />
+              : <Input type="text" value={form[f.key]} placeholder={f.placeholder} onChange={e => set(f.key, e.target.value)} />}
+          </Field>
         ))}
       </div>
-
-      <SaveBar save={save} label="Save donation" />
+      <SaveBar save={save} dirty={dirty} onCancel={discard} label="Save support link" />
     </div>
   );
 };

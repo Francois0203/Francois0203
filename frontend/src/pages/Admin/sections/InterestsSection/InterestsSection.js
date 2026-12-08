@@ -1,70 +1,48 @@
-import { useState, useEffect, useRef } from 'react';
 import { subscribeInterests, updateInterests, subscribePersonal, updatePersonal } from '../../../../firebase/admin';
-import { useToast } from '../../../../components';
-import TagInput from '../../parts/TagInput';
-import useUnsaved from '../../hooks/useUnsaved';
-import { FormSkeleton } from '../../parts/Skeletons';
-import Button from '../../../../components/Button';
+import { toast } from '../../../../components/Toast';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
+import useDraft from '../../hooks/useDraft';
+import Field, { Toggle } from '../../parts/Field';
+import TagInput, { TAG_HINT } from '../../parts/TagInput';
 import SaveBar from '../../parts/SaveBar';
-import formStyles from '../../AdminForms.module.css';
-import styles from './InterestsSection.module.css';
+import { FormSkeleton, LoadFailed } from '../../parts/Skeletons';
+
+// The list has its own document; the CV switch is stored with the personal details, as cvInterests.
+const subscribe = (cb, onErr) => {
+  let items;
+  let personal;
+  const emit = () => { if (items && personal) cb({ items, onCv: personal.cvInterests !== false }); };
+  const a = subscribeInterests((d) => { items = d; emit(); }, onErr);
+  const b = subscribePersonal((d) => { personal = d; emit(); }, onErr);
+  return () => { a(); b(); };
+};
+
+const toForm = (d) => ({ items: d?.items ?? [], onCv: d?.onCv ?? true });
 
 const InterestsSection = () => {
-  const { toast } = useToast();
-  const [items, setItems]   = useState([]);
-  const [loaded, setLoaded] = useState(false);
-  const [onCv, setOnCv]     = useState(true);
-  const [dirty, setDirty]   = useState(false);
-  const dirtyRef = useRef(false);
-  useUnsaved(dirty);
-
-  useEffect(() => {
-    // An incoming snapshot never overwrites edits that are not saved yet.
-    const unsubI = subscribeInterests(
-      data => { if (!dirtyRef.current) setItems(data); setLoaded(true); },
-      () => { setLoaded(true); toast.error('Failed to load interests'); },
-    );
-    // The switch is stored with the personal details, as cvInterests.
-    const unsubP = subscribePersonal(d => { if (!dirtyRef.current) setOnCv(d?.cvInterests !== false); }, () => {});
-    return () => { unsubI(); unsubP(); };
-  }, [toast]);
-
-  const touch = () => { dirtyRef.current = true; setDirty(true); };
+  const { form, change, loaded, failed, dirty, saved, discard } = useDraft(subscribe, toForm, 'interests');
 
   const save = useAsyncAction(async () => {
     try {
-      await Promise.all([updateInterests(items), updatePersonal({ cvInterests: onCv })]);
-      dirtyRef.current = false;
-      setDirty(false);
-      toast.success('Interests updated');
+      await Promise.all([updateInterests(form.items), updatePersonal({ cvInterests: form.onCv })]);
+      saved();
+      toast.success('Interests saved');
     } catch (err) {
       toast.error('Failed to save interests');
       throw err;
     }
   });
 
-
-  if (!loaded) return <FormSkeleton />;
+  if (failed) return <LoadFailed why={failed} />;
+  if (!loaded) return <FormSkeleton fields={2} />;
 
   return (
-    <div className={styles.root}>
-      <div className="input-container">
-        <label htmlFor="interests-input">Interests</label>
-        <TagInput
-          id="interests-input"
-          value={items}
-          onChange={next => { touch(); setItems(next); }}
-          placeholder="Add an interest, e.g. Photography"
-        />
-      </div>
-
-      <label className={formStyles.toggleRow}>
-        <input type="checkbox" checked={onCv} onChange={e => { touch(); setOnCv(e.target.checked); }} />
-        <span><strong>Show interests on the printed CV</strong></span>
-      </label>
-
-      <SaveBar save={save} dirty={dirty} label="Save interests" />
+    <div>
+      <Field label="Interests" hint={TAG_HINT}>
+        <TagInput value={form.items} onChange={items => change(prev => ({ ...prev, items }))} placeholder="Add an interest, e.g. Hiking" hint={false} />
+      </Field>
+      <Toggle label="Show interests on the CV" checked={form.onCv} onChange={onCv => change(prev => ({ ...prev, onCv }))} />
+      <SaveBar save={save} dirty={dirty} onCancel={discard} label="Save interests" />
     </div>
   );
 };

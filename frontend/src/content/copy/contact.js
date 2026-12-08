@@ -1,0 +1,41 @@
+// Words on the Contact page. Facts (email, town, profiles, availability) come from the record, never from here.
+export const CONTACT_FIELDS = [
+  { key: 'intro', label: 'Intro under the title', type: 'textarea', default: 'Tell me what you are building or hiring for, and I will reply by email.' },
+  { key: 'particleLine', label: 'Line written in particles (keep it short)', type: 'text', default: "Let's talk" },
+  { key: 'particleAlt', label: 'Particle line - description for screen readers', type: 'text', default: 'Written in particles:' },
+
+  { key: 'formHeading', label: 'Form - heading', type: 'text', default: 'Send a message' },
+  { key: 'nameLabel', label: 'Form - name label', type: 'text', default: 'Name' },
+  { key: 'emailLabel', label: 'Form - email label', type: 'text', default: 'Email' },
+  { key: 'emailHint', label: 'Form - email hint', type: 'text', default: 'Only used to reply to you.' },
+  { key: 'messageLabel', label: 'Form - message label', type: 'text', default: 'Message' },
+  { key: 'send', label: 'Form - send button', type: 'text', default: 'Send message' },
+  { key: 'privacyNote', label: 'Form - privacy note, before the link', type: 'textarea', default: 'Your message is stored securely, emailed to me and deleted after 12 months. Details are in the' },
+  { key: 'privacyLink', label: 'Form - privacy link text', type: 'text', default: 'privacy policy' },
+
+  { key: 'needName', label: 'Error - name missing', type: 'text', default: 'Please tell me your name.' },
+  { key: 'needEmail', label: 'Error - email missing', type: 'text', default: 'Please add your email so I can reply.' },
+  { key: 'badEmail', label: 'Error - email looks wrong', type: 'text', default: 'That email address does not look right.' },
+  { key: 'needMessage', label: 'Error - message missing', type: 'text', default: 'Please write a message.' },
+  { key: 'shortMessage', label: 'Error - message too short', type: 'text', default: 'A little more detail, please (at least 10 characters).' },
+  { key: 'tooLong', label: 'Error - text too long', type: 'text', default: 'That is too long.' },
+  { key: 'fixFields', label: 'Error - shown when the form is not valid', type: 'text', default: 'Please check the marked fields.' },
+
+  { key: 'sent', label: 'Result - message sent', type: 'text', default: 'Message sent. Thank you, I will reply by email.' },
+  { key: 'failed', label: 'Result - sending failed', type: 'text', default: 'The message could not be sent. Please try again, or email me directly.' },
+  { key: 'offline', label: 'Result - no connection', type: 'text', default: 'You seem to be offline. Your message is still here; try again when you are connected.' },
+  { key: 'limitSender', label: 'Result - too many messages from this person', type: 'text', default: 'You have sent a few messages already. Please try again later, or email me directly.' },
+  { key: 'limitEveryone', label: 'Result - form is busy today', type: 'text', default: 'The form has reached its limit for today. Please email me directly.' },
+
+  { key: 'detailsHeading', label: 'Details - heading', type: 'text', default: 'Other ways to reach me' },
+  { key: 'availability', label: 'Details - availability label', type: 'text', default: 'Availability' },
+  { key: 'emailHeading', label: 'Details - email label', type: 'text', default: 'Email' },
+  { key: 'copyEmail', label: 'Details - copy email button, for screen readers', type: 'text', default: 'Copy email address' },
+  { key: 'copied', label: 'Details - email copied', type: 'text', default: 'Email address copied.' },
+  { key: 'copyFailed', label: 'Details - copy failed', type: 'text', default: 'Could not copy. Select the address and copy it by hand.' },
+  { key: 'mailApp', label: 'Details - open mail app link', type: 'text', default: 'Open in your mail app' },
+  { key: 'location', label: 'Details - location label', type: 'text', default: 'Based in' },
+  { key: 'profiles', label: 'Details - profiles label', type: 'text', default: 'Profiles' },
+  { key: 'detailsFailed', label: 'Details - could not load', type: 'text', default: 'My contact details could not be loaded. The form still works.' },
+  { key: 'retry', label: 'Details - try again button', type: 'text', default: 'Try again' },
+];
