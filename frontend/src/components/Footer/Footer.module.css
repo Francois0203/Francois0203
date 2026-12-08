@@ -27,7 +27,7 @@
     transition: color var(--t-fast) var(--ease), transform var(--t) var(--spring);
 }
 
-.col a:hover { color: var(--accent-text); transform: translate3d(3px, 0, 0); }
+.col a:hover { color: var(--pop-text); transform: translate3d(3px, 0, 0); }
 .col a svg { width: 0.85rem; height: 0.85rem; color: var(--ink-3); }
 
 .rights {
@@ -44,4 +44,23 @@
 @media (max-width: 46rem) {
     .card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lead { grid-column: 1 / -1; }
+}
+
+/* The support link: small, with the same marigold heart as the button on the About page. */
+.support { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; margin-top: 0.35rem; font-size: var(--text-sm); font-weight: 550; text-decoration: none; color: var(--ink); transition: color var(--t-fast) var(--ease); }
+.support:hover { color: var(--pop-text); }
+.support svg { width: 0.85rem; height: 0.85rem; color: var(--ink-3); }
+.support .heart { width: 1rem; height: 1rem; color: var(--pop); transform-origin: 50% 58%; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .support:hover .heart { animation: footerBeat 1200ms var(--ease) infinite; }
+}
+
+[data-no-animations='true'] .support:hover .heart { animation: none; }
+
+@keyframes footerBeat {
+    0%, 52%, 100% { transform: scale(1); }
+    12% { transform: scale(1.22); }
+    24% { transform: scale(0.98); }
+    36% { transform: scale(1.12); }
 }

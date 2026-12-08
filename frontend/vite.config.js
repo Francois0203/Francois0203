@@ -156,6 +156,10 @@ export default defineConfig({
     react(),
   ],
   envPrefix: ['FIREBASE_', 'ADMIN_'],
+  build: {
+    // Sounds stay as their own files, so they load after the page and never ride inside the first script.
+    assetsInlineLimit: (file) => (file.endsWith('.mp3') ? false : undefined),
+  },
   server: {
     port: 3000,
     open: false,

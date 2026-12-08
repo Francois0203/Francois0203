@@ -46,7 +46,7 @@ export const orgScene = (root, nodes, narrow = false) => {
   const span = count + 0.6;
 
   return {
-    palette: ['--accent', '--earth', '--ink-3'],
+    palette: ['--accent', '--second', '--ink-3'],
     breeze: 0.25,
     aspect: narrow ? `4 / ${(0.6 + count * 0.5).toFixed(2)}` : (deep ? '16 / 11.5' : '16 / 8.5'),
     labels: items.map((item, i) => {

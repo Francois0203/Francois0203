@@ -12,7 +12,7 @@
 .tocTitle { margin: 0 0 0.5rem; font-size: var(--text-sm); font-weight: 600; color: var(--ink-3); }
 .toc ol { display: grid; gap: 0.1rem; margin: 0; padding: 0 0 0 1.1rem; font-size: var(--text-sm); color: var(--ink-3); }
 .toc a { display: inline-block; padding: 0.2rem 0; text-decoration: none; color: var(--ink-2); }
-.toc a:hover { color: var(--accent-text); }
+.toc a:hover { color: var(--pop-text); }
 
 .sheet { padding: clamp(1.25rem, 3.5vw, 2.5rem); border-radius: var(--r-panel); }
 .section { scroll-margin-top: 6.5rem; }

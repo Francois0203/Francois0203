@@ -55,6 +55,16 @@ const Nav = () => {
 
   useEffect(() => { setOpen(false); }, [pathname]);
 
+  // Every page change, from any link, gets one breath of air.
+  const was = useRef(pathname);
+  useEffect(() => {
+    if (was.current === pathname) return;
+    was.current = pathname;
+    sound.play('whoosh');
+  }, [pathname]);
+
+  const pop = () => sound.play('press');
+
   // The open phone menu holds the page still, keeps Tab inside the bar and the sheet, and closes on Escape.
   useEffect(() => {
     if (!open) return undefined;
@@ -75,13 +85,11 @@ const Nav = () => {
     return () => { unlock(); document.removeEventListener('keydown', onKey); narrow.removeEventListener('change', onWide); };
   }, [open]);
 
-  const go = (to) => () => { if (to !== pathname) sound.play('whoosh'); };
-
   return (
     <header ref={header} className={styles.wrap} data-open={open ? '' : undefined} data-print-hide>
       {open && <div className={styles.scrim} onClick={() => setOpen(false)} aria-hidden="true" />}
       <div className={`glass-nav ${styles.bar}`}>
-        <Link to="/" className={styles.brand} onClick={go('/')} aria-label={name ? `${name}, ${words.homeLink}` : words.homeLink}>
+        <Link to="/" className={styles.brand} aria-label={name ? `${name}, ${words.homeLink}` : words.homeLink}>
           <Logo size={26} />
           {name ? <span className={styles.name}>{name}</span> : <Bone w="7.5rem" h="0.9rem" />}
         </Link>
@@ -91,7 +99,7 @@ const Nav = () => {
             <li className={styles.pill} aria-hidden="true" />
             {NAV_LINKS.map(l => (
               <li key={l.to}>
-                <NavLink to={l.to} end={l.end} className={styles.link} onClick={go(l.to)}>{t[l.key]}</NavLink>
+                <NavLink to={l.to} end={l.end} className={styles.link} onPointerDown={pop}>{t[l.key]}</NavLink>
               </li>
             ))}
           </ul>
@@ -121,7 +129,7 @@ const Nav = () => {
         <ul className={styles.sheetList}>
           {NAV_LINKS.map((l, i) => (
             <li key={l.to} style={{ '--i': i }}>
-              <NavLink to={l.to} end={l.end} className={styles.sheetLink} onClick={go(l.to)}>
+              <NavLink to={l.to} end={l.end} className={styles.sheetLink} onPointerDown={pop}>
                 {t[l.key]}
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" /></svg>
               </NavLink>

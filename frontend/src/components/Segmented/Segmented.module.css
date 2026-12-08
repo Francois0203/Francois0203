@@ -2,7 +2,7 @@
     position: relative;
     display: inline-flex;
     padding: 0.25rem;
-    border-radius: var(--r-control);
+    border-radius: var(--r-pill);
 }
 
 .thumb {
@@ -11,11 +11,11 @@
     bottom: 0.25rem;
     left: 0;
     width: var(--w, 0px);
-    border-radius: calc(var(--r-control) - 4px);
-    background: var(--glass-fill-strong);
-    box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1.5px 0 var(--glass-lo), 0 0 0 1px var(--glass-edge), 0 2px 6px -2px rgb(0 0 0 / 0.3);
+    border-radius: var(--r-pill);
+    background: var(--button-fill);
+    box-shadow: inset 0 1px 1px var(--button-light), inset 0 -0.5rem 0.6rem -0.5rem var(--button-shade), 0 0.35rem 0.6rem -0.4rem var(--button-cast);
     transform: translate3d(var(--x, 0px), 0, 0);
-    transition: transform 420ms var(--spring), width 320ms var(--ease-out);
+    transition: transform 620ms var(--squish), width 320ms var(--ease-out);
 }
 
 .option {
@@ -23,16 +23,16 @@
     min-height: 2.25rem;
     padding: 0 0.95rem;
     border: 0;
-    border-radius: calc(var(--r-control) - 4px);
+    border-radius: var(--r-pill);
     background: none;
     font-size: var(--text-sm);
     font-weight: 550;
     color: var(--ink-3);
     cursor: pointer;
-    transition: color var(--t-fast) var(--ease), transform var(--t) var(--spring);
+    transition: color var(--t-fast) var(--ease), transform 620ms var(--squish);
 }
 
 .option:hover { color: var(--ink); }
-.option:active { transform: scale(0.96); transition-duration: 70ms; }
+.option:active { transform: scale(0.95, 0.9); transition-duration: var(--t-fast), 80ms; transition-timing-function: var(--ease), var(--ease-out); }
 .option[aria-checked='true'] { color: var(--ink); }
 .option:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }

@@ -18,6 +18,10 @@ export const ABOUT_FIELDS = [
   { key: 'studyNote', label: 'Study picture - line under it', type: 'text', default: 'A correlator lines up the signals from many dishes and joins them, so the array sees like one large telescope.' },
   { key: 'studyLink', label: 'Study - link to all qualifications', type: 'text', default: 'All qualifications' },
 
+  { key: 'supportFine', label: 'Support card - small print before the terms link', type: 'text', default: 'A voluntary gift through a separate payment provider. It buys nothing and cannot be refunded. See the' },
+  { key: 'supportTerms', label: 'Support card - words of the terms link', type: 'text', default: 'terms' },
+  { key: 'supportNewTab', label: 'Support link - note for screen readers', type: 'text', default: 'opens in a new tab' },
+
   { key: 'photosHeading', label: 'Photos - heading', type: 'text', default: 'Photos' },
   { key: 'photoOpen', label: 'Photos - words before a caption on the button that opens it', type: 'text', default: 'Open photo:' },
   { key: 'photoPlain', label: 'Photos - name for a photo without a caption', type: 'text', default: 'Photo' },

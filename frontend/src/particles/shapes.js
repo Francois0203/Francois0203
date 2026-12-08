@@ -1,5 +1,5 @@
 // Ways to turn a shape into points. Every sampler returns a list of [x, y] pairs.
-// Paths and text come back inside a box 1 wide (text also tells its height); the rest use the units they are given.
+// Paths come back inside a box 1 wide; the rest use the units they are given.
 
 export const seeded = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -21,17 +21,6 @@ export const disc = (cx, cy, r, n, rand) => Array.from({ length: n }, () => {
   const d = r * Math.sqrt(rand());
   return [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
 });
-
-export const line = (x1, y1, x2, y2, n, rand, wobble = 0) => Array.from({ length: n }, (_, i) => {
-  const t = (i + 0.5) / n;
-  return [x1 + (x2 - x1) * t + (rand() - 0.5) * wobble, y1 + (y2 - y1) * t + (rand() - 0.5) * wobble];
-});
-
-export const grid = (x, y, w, h, cols, rows) => {
-  const out = [];
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push([x + (cols > 1 ? (c / (cols - 1)) * w : w / 2), y + (rows > 1 ? (r / (rows - 1)) * h : h / 2)]);
-  return out;
-};
 
 // A loose cloud of points around a middle, for a shape that has not formed yet.
 export const scatter = (cx, cy, rx, ry, n, rand) => Array.from({ length: n }, () => {
@@ -75,34 +64,62 @@ export const textWidth = (text, weight = 600) => {
   return Math.max(8, Math.ceil(ctx.measureText(text).width)) / 72;
 };
 
-// Points that fill the letters of a word, in the site's own font. Returns the points and how tall the word is for 1 wide.
-// pitch, when given, sets the space between dots as a share of the letter height, and n is then ignored.
-export const fromText = (text, n, rand, weight = 600, pitch = 0) => {
-  const family = fontFamily();
-  const px = 72;
+// How far apart the dots of a written word sit, in CSS pixels, for letters `size` tall. It is a whole number of
+// screen pixels, and never under four, so every dot is drawn the same and there is always a clear gap between dots.
+export const gridPitch = (size, dpr = 1) => {
+  const want = Math.min(4.2, Math.max(2.6, size / 20));
+  return Math.max(4, Math.round(want * dpr)) / dpr;
+};
+
+// How wide a written word's dot is, in CSS pixels: a little over half the space between dots, so the gaps stay clear.
+export const gridDot = (pitch, dpr = 1) => Math.max(2, pitch * dpr * 0.58) / dpr;
+
+// How tall a capital letter is, for letters 1 tall.
+export const capHeight = (weight = 600) => {
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = `${weight} 100px ${fontFamily()}`;
+  return ctx.measureText('H').actualBoundingBoxAscent / 100;
+};
+
+// A word drawn at its real size and filled with dots on an even grid, `pitch` pixels apart. The points are in pixels
+// from the word's left edge and the line its letters stand on. That line falls between two rows of dots, so the feet
+// of the letters end on a full row.
+export const gridText = (text, size, weight, pitch) => {
+  const font = `${weight} ${size}px ${fontFamily()}`;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  const font = `${weight} ${px}px ${family}`;
   ctx.font = font;
-  const wide = Math.max(8, Math.ceil(ctx.measureText(text).width));
-  const tall = Math.ceil(px * 1.3);
-  canvas.width = wide; canvas.height = tall;
-  ctx.font = font; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
-  ctx.fillText(text, 0, tall / 2);
-  const data = ctx.getImageData(0, 0, wide, tall).data;
-  let filled = 0;
-  for (let i = 3; i < data.length; i += 4) if (data[i] > 128) filled++;
-  // An even lattice, barely jittered, keeps the letters crisp where random picks would blotch.
-  const gap = pitch ? Math.max(1, pitch * px) : Math.max(1, Math.sqrt(filled / Math.max(1, n)));
+  const up = Math.ceil((size * 1.1) / pitch), down = Math.ceil((size * 0.32) / pitch);
+  const across = Math.ceil(ctx.measureText(text).width / pitch) + 2;
+  canvas.width = Math.ceil(across * pitch); canvas.height = Math.ceil((up + down) * pitch);
+  ctx.font = font; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#000';
+  ctx.fillText(text, pitch, up * pitch);
+  const wide = canvas.width;
+  const data = ctx.getImageData(0, 0, wide, canvas.height).data;
   const points = [];
-  for (let y = gap / 2; y < tall; y += gap) {
-    for (let x = gap / 2; x < wide; x += gap) {
-      const sx = Math.min(wide - 1, Math.round(x + (rand() - 0.5) * gap * 0.16));
-      const sy = Math.min(tall - 1, Math.round(y + (rand() - 0.5) * gap * 0.16));
-      if (data[(sy * wide + sx) * 4 + 3] > 128) points.push([sx / wide, sy / wide]);
+  for (let r = 0; r < up + down; r++) {
+    const y0 = Math.round(r * pitch), y1 = Math.round((r + 1) * pitch);
+    for (let c = 0; c < across; c++) {
+      const x0 = Math.round(c * pitch), x1 = Math.round((c + 1) * pitch);
+      let ink = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) ink += data[(y * wide + x) * 4 + 3];
+      // A dot stands where the letter covers at least half of its square. The smoothed edge pixels count in part.
+      if (ink >= (x1 - x0) * (y1 - y0) * 127) points.push([(c - 0.5) * pitch, (r - up + 0.5) * pitch]);
     }
   }
-  return { points, height: tall / wide };
+  return points;
+};
+
+// Moves a set of points so its middle sits at (cx, cy), landing every dot squarely on the screen's pixels.
+// dot is the dot's width in CSS pixels.
+export const centred = (points, cx, cy, dot, dpr = 1) => {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of points) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  // An odd-width dot is sharpest centred on a pixel, an even one centred between two.
+  const half = Math.round(Math.max(dot * dpr, 2)) % 2 ? 0.5 : 0;
+  const snap = (v, first) => (Math.round((v + first) * dpr - half) + half) / dpr - first;
+  const dx = snap(cx - (x0 + x1) / 2, points[0]?.[0] ?? 0), dy = snap(cy - (y0 + y1) / 2, points[0]?.[1] ?? 0);
+  return points.map(([x, y]) => [x + dx, y + dy]);
 };
 
 // Scenes describe each particle as { at: [[x, y] per state], size, colour, alpha, group, sway }.

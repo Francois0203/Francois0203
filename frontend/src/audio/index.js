@@ -1,22 +1,97 @@
-// The interface's sounds: one audio context, made on the first press, and a mute switch remembered on the device.
-// sound.play('tick' | 'tock' | 'thock' | 'on' | 'off' | 'success' | 'error' | 'whoosh')
-import { makeNoise, burst, tone } from './kit';
+// The interface's sounds: short recordings, one audio context made on the first press, and a mute switch remembered on the device.
+// sound.play(name). Every name is a key of SLOTS in ./slots.
+import { SLOTS, urlOf } from './slots';
 
 const KEY = 'uiSound';
 const MASTER = 0.55;
+// A sound still loading when it is asked for plays only if it is ready this soon, in ms. A late click is worse than none.
+const LATE = 160;
 
 const remembered = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } };
 
 let on = typeof window === 'undefined' ? false : remembered();
 let ctx = null;
 let out = null;
-let noise = null;
 const listeners = new Set();
+
+// The least time between two plays of the same sound, in ms, so quick presses never rattle.
+const GAP = { press: 60, release: 60, thock: 90, hover: 140, whoosh: 260, open: 160, close: 160, next: 90, prev: 90, chime: 1500, day: 400, night: 400, error: 350, invalid: 350, success: 350, copy: 350, rustle: 1300, thanks: 700 };
+const GAP_DEFAULT = 45;
+// Sounds that stand in for each other share one timer.
+const FAMILY = { invalid: 'error', prev: 'next', night: 'day', close: 'open', thock: 'press', copy: 'success' };
+// No more than this many sounds may start within one short window, whatever they are, so one action never plays a chord.
+const BURST = { most: 2, within: 150 };
+// The let-go and the hover only fill silence: they give way when the press has already set off something that says more.
+const FILLER = new Set(['release', 'hover']);
+const TOUCH = new Set(['press', 'thock', 'release', 'hover']);
+let lastSaid = -1e6;
+const lastAt = {};
+let recent = [];
+
+const allowed = (name) => {
+  const now = performance.now();
+  const key = FAMILY[name] ?? name;
+  if (now - (lastAt[key] ?? -1e6) < (GAP[name] ?? GAP_DEFAULT)) return false;
+  if (FILLER.has(name) && now - lastSaid < 180) return false;
+  recent = recent.filter(t => now - t < BURST.within);
+  if (recent.length >= BURST.most) return false;
+  lastAt[key] = now;
+  if (!TOUCH.has(name)) lastSaid = now;
+  recent.push(now);
+  return true;
+};
+
+// The files are fetched once, as plain bytes, and turned into sound once the audio context exists.
+const bytes = new Map();
+const samples = new Map();
+
+const fetchAll = () => {
+  for (const slot of Object.values(SLOTS)) {
+    for (const file of slot.files) {
+      if (!bytes.has(file)) bytes.set(file, fetch(urlOf(file)).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+    }
+  }
+};
+
+// An mp3 starts with a little silence, which would make a click feel late, so playing starts just after it.
+const leadOf = (buffer) => {
+  const d = buffer.getChannelData(0);
+  let i = 0;
+  while (i < d.length && Math.abs(d[i]) < 0.004) i++;
+  return Math.max(0, i / buffer.sampleRate - 0.001);
+};
+
+const decodeAll = () => {
+  fetchAll();
+  for (const [file, loading] of bytes) {
+    if (samples.has(file)) continue;
+    samples.set(file, loading.then(data => data && new Promise((done) => {
+      // The older callback form, which every Safari understands.
+      ctx.decodeAudioData(data, buffer => done({ buffer, lead: leadOf(buffer) }), () => done(null));
+    })));
+  }
+};
+
+// Set by the first real press or key, for browsers that cannot tell us themselves.
+let touched = false;
+if (typeof window !== 'undefined') {
+  const mark = () => { touched = true; window.removeEventListener('pointerdown', mark, true); window.removeEventListener('keydown', mark, true); };
+  window.addEventListener('pointerdown', mark, true);
+  window.addEventListener('keydown', mark, true);
+
+  // The sounds are fetched at the visitor's first move, so they cost the first paint nothing and are ready by the first press.
+  const SIGNS = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'];
+  const warm = () => {
+    SIGNS.forEach(type => window.removeEventListener(type, warm, true));
+    if (on) fetchAll();
+  };
+  SIGNS.forEach(type => window.addEventListener(type, warm, { capture: true, passive: true }));
+}
 
 // Browsers only allow sound after a tap or a key, so nothing can play on page load.
 const ready = () => {
   if (!on || typeof window === 'undefined') return false;
-  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return false;
+  if (navigator.userActivation ? !navigator.userActivation.hasBeenActive : !touched) return false;
   if (!ctx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return false;
@@ -27,54 +102,44 @@ const ready = () => {
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -18; limiter.ratio.value = 6; limiter.attack.value = 0.003; limiter.release.value = 0.2;
     out.connect(limiter); limiter.connect(ctx.destination);
-    noise = makeNoise(ctx);
   }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  // Also covers a sound turned back on after a visit that began muted.
+  decodeAll();
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
   return true;
 };
 
-const SOUNDS = {
-  // Finger down: a small dry tap.
-  tick: () => {
-    tone(ctx, out, { wave: 'triangle', from: 1750, to: 1180, gain: 0.05, decay: 0.035 });
-    burst(ctx, out, noise, { gain: 0.022, decay: 0.014, filter: { type: 'highpass', from: 3800 } });
-  },
-  // Finger up: the same tap, lighter and higher.
-  tock: () => tone(ctx, out, { wave: 'triangle', from: 2250, to: 1650, gain: 0.03, decay: 0.03 }),
-  // The big buttons: a deeper knock with a little body.
-  thock: () => {
-    tone(ctx, out, { from: 210, to: 96, gain: 0.2, decay: 0.11 });
-    tone(ctx, out, { wave: 'triangle', from: 880, to: 520, gain: 0.03, decay: 0.03 });
-    burst(ctx, out, noise, { gain: 0.03, decay: 0.02, filter: { type: 'lowpass', from: 1400 } });
-  },
-  on: () => {
-    tone(ctx, out, { wave: 'triangle', from: 980, gain: 0.04, decay: 0.03 });
-    tone(ctx, out, { wave: 'triangle', from: 1470, gain: 0.045, decay: 0.05, delay: 0.045 });
-  },
-  off: () => {
-    tone(ctx, out, { wave: 'triangle', from: 1320, gain: 0.04, decay: 0.03 });
-    tone(ctx, out, { wave: 'triangle', from: 880, gain: 0.04, decay: 0.05, delay: 0.045 });
-  },
-  // Two soft notes going up.
-  success: () => {
-    tone(ctx, out, { from: 659.3, gain: 0.07, decay: 0.26 });
-    tone(ctx, out, { wave: 'triangle', from: 1318.5, gain: 0.012, decay: 0.2 });
-    tone(ctx, out, { from: 987.8, gain: 0.075, decay: 0.42, delay: 0.095 });
-    tone(ctx, out, { wave: 'triangle', from: 1975.5, gain: 0.012, decay: 0.3, delay: 0.095 });
-  },
-  // Two dull knocks going down, never a harsh buzzer.
-  error: () => {
-    const filter = { type: 'lowpass', from: 620 };
-    tone(ctx, out, { wave: 'sawtooth', from: 196, to: 174, gain: 0.085, decay: 0.11, filter });
-    tone(ctx, out, { wave: 'sawtooth', from: 155, to: 132, gain: 0.085, decay: 0.16, delay: 0.12, filter });
-  },
-  // A page change: a short breath of air.
-  whoosh: () => burst(ctx, out, noise, { gain: 0.035, attack: 0.05, decay: 0.16, filter: { type: 'bandpass', from: 500, to: 1900, q: 0.9 } }),
+// The file a slot plays next: never the one it played last.
+const lastFile = {};
+const turn = (name, files) => {
+  let file = files[Math.floor(Math.random() * files.length)];
+  if (files.length > 1 && file === lastFile[name]) file = files[(files.indexOf(file) + 1) % files.length];
+  lastFile[name] = file;
+  return file;
+};
+
+const voice = async (name) => {
+  const slot = SLOTS[name];
+  const asked = performance.now();
+  const sample = await samples.get(turn(name, slot.files));
+  if (!sample || performance.now() - asked > LATE) return;
+  // A small drift in pitch keeps a repeated sound from feeling like a machine.
+  const rate = (slot.rate ?? 1) * (1 + (Math.random() * 2 - 1) * (slot.wobble ?? 0));
+  const now = ctx.currentTime;
+  for (const [later, pitch] of slot.notes ?? [[0, 1]]) {
+    const source = ctx.createBufferSource();
+    source.buffer = sample.buffer;
+    source.playbackRate.value = rate * pitch;
+    const level = ctx.createGain();
+    level.gain.value = slot.gain;
+    source.connect(level); level.connect(out);
+    source.start(now + later, sample.lead);
+  }
 };
 
 const play = (name) => {
-  if (!SOUNDS[name] || !ready()) return;
-  try { SOUNDS[name](); } catch { /* a sound that fails is simply not heard */ }
+  if (!SLOTS[name] || !ready() || !allowed(name)) return;
+  voice(name).catch(() => { /* a sound that fails is simply not heard */ });
 };
 
 const setOn = (next) => {
@@ -86,6 +151,7 @@ const setOn = (next) => {
 export const sound = {
   play,
   isOn: () => on,
-  toggle: () => { setOn(!on); if (on) play('on'); },
+  // Turning sound off is heard too: the last sound before the quiet.
+  toggle: () => { if (on) { play('off'); setOn(false); } else { setOn(true); play('on'); } },
   subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
 };

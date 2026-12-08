@@ -1,6 +1,6 @@
 import { Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { Loading, Home, Experience, Projects, About, Contact, Admin, NotFound, Privacy, Terms, Ui } from './pages';
+import { Loading, Home, Experience, Projects, About, Contact, Admin, NotFound, Privacy, Terms } from './pages';
 import Shell from './components/Shell';
 import Toaster from './components/Toast';
 import { useThemeSetup, useAnimations } from './hooks';
@@ -33,7 +33,6 @@ const App = () => {
           <Route path="/connect" element={<Navigate to="/contact" replace />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
-          {Ui && <Route path="/__ui" element={<Ui />} />}
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="/admin" element={<Suspense fallback={<Loading />}><Admin /></Suspense>} />

@@ -80,3 +80,16 @@
     .actions { display: grid; width: 100%; }
     .actions > * { width: 100%; }
 }
+
+/* The support card sits right under the studies it pays for. It stays plain so the button is the one thing that glows. */
+.supportRow { padding-block: 0 clamp(2rem, 6vh, 3.5rem); }
+.support { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem clamp(1.5rem, 5vw, 4rem); padding: clamp(1.4rem, 3.2vw, 2.25rem) clamp(1.4rem, 3.6vw, 2.75rem); }
+.supportWords { display: grid; gap: 0.35rem; }
+.supportText { margin: 0; max-width: var(--measure); }
+.fine { margin: 0; font-size: var(--text-xs); color: var(--ink-2); }
+.fine a { color: inherit; font-weight: 600; }
+
+@media (max-width: 44rem) {
+    .support { grid-template-columns: minmax(0, 1fr); }
+    .supportButton { width: 100%; }
+}

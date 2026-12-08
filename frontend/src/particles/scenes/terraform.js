@@ -23,7 +23,7 @@ export const terraformScene = (names, narrow = false) => {
   const created = (p, i) => smooth((p - createAt(i)) / 0.2);
 
   return {
-    palette: ['--accent', '--earth', '--ink-3', '--ok'],
+    palette: ['--accent', '--second', '--ink-3', '--ok'],
     breeze: 0.3,
     aspect: narrow ? `4 / ${(0.5 + count * 0.9).toFixed(2)}` : (rows > 1 ? '16 / 9.2' : '16 / 6'),
     labels: shown.map((text, i) => {

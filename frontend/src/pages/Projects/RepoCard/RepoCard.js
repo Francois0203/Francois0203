@@ -19,7 +19,7 @@ const RepoCard = ({ repo, labels, onReadme }) => {
     <article className={`glass-card ${styles.card}`}>
       <header className={styles.head}>
         <h3 className={styles.name}>{repo.name}</h3>
-        {repo.isPrivate && <Chip tone="earth">{labels.privateRepo}</Chip>}
+        {repo.isPrivate && <Chip tone="second">{labels.privateRepo}</Chip>}
       </header>
 
       {repo.description && <p className={styles.about}>{repo.description}</p>}

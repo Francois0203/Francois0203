@@ -52,7 +52,7 @@ const SkillsSection = () => {
     change(prev => prev.filter((_, idx) => idx !== i));
   };
 
-  if (failed) return <LoadFailed />;
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <ListSkeleton />;
 
   return (

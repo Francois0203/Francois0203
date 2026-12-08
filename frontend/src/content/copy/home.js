@@ -20,9 +20,9 @@ export const HOME_FIELDS = [
 
   { key: 'skillsGroup', label: 'Skills picture - name of the skill group to draw (the first group is used if none matches)', type: 'text', default: 'Platform and DevOps' },
   { key: 'skillsHeading', label: 'Skills picture - heading', type: 'text', default: 'The tools I reach for' },
-  { key: 'skillsText', label: 'Skills picture - text', type: 'textarea', default: 'Scroll and the names write themselves out, then gather into one connected set. Move the pointer through them to stir them.' },
+  { key: 'skillsText', label: 'Skills picture - text', type: 'textarea', default: 'Each name is written out in particles, one after another. Move the pointer through the letters to stir them. The full list is under the picture.' },
   { key: 'skillsWindow', label: 'Skills picture - window title when the group has no name', type: 'text', default: 'Core skills' },
-  { key: 'skillsAlt', label: 'Skills picture - description for screen readers (the skills are added)', type: 'text', default: 'A graph of skills joined to one hub:' },
+  { key: 'skillsAlt', label: 'Skills picture - description for screen readers (the skills are added)', type: 'text', default: 'Each skill written in particles, one at a time:' },
 
   { key: 'failed', label: 'Page could not load - text', type: 'text', default: 'This page could not load.' },
   { key: 'retry', label: 'Page could not load - button', type: 'text', default: 'Try again' },

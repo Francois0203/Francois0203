@@ -18,7 +18,7 @@
 .org { margin: 0.4rem 0 0; font-size: var(--text-lg); font-weight: 550; color: var(--ink); }
 .org:empty { display: none; }
 .when { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.8rem; margin: 0.45rem 0 0; font-size: var(--text-sm); color: var(--ink-2); }
-.length { padding-left: 0.8rem; border-left: 1px solid var(--rule-strong); font-weight: 600; color: var(--accent-text); }
+.length { padding-left: 0.8rem; border-left: 1px solid var(--rule-strong); font-weight: 600; color: var(--pop-text); }
 
 .lead { font-size: var(--text-lg); line-height: 1.55; color: var(--ink); }
 .points { display: grid; gap: 0.7rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }

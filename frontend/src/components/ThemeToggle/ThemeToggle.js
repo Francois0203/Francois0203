@@ -1,6 +1,7 @@
 import Button from '../Button';
 import { useTheme } from '../../hooks/useTheme';
 import { useCopy } from '../../content/copy/store';
+import { sound } from '../../audio';
 import styles from './ThemeToggle.module.css';
 
 // Day and night. The picture shows where a press leads: the moon by day, the sun by night.
@@ -12,6 +13,8 @@ const ThemeToggle = ({ size = 'md', className = '' }) => {
 
   const press = (e) => {
     const box = e.currentTarget.getBoundingClientRect();
+    // Each way has its own short tune: climbing into day, sinking into night.
+    sound.play(dark ? 'day' : 'night');
     toggleTheme({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
   };
 
@@ -25,7 +28,7 @@ const ThemeToggle = ({ size = 'md', className = '' }) => {
     </svg>
   );
 
-  return <Button variant="quiet" size={size} round icon={picture} aria-label={label} title={label} onClick={press} className={className} data-print-hide />;
+  return <Button variant="quiet" size={size} round mute icon={picture} aria-label={label} title={label} onClick={press} className={className} data-print-hide />;
 };
 
 export default ThemeToggle;

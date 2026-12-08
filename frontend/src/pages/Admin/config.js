@@ -44,19 +44,19 @@ export const CERTIFICATION_FIELDS = [
 export const GROUPS = ['You', 'Record', 'Site', 'Projects', 'Inbox'];
 
 // Each section has its own colour, so it is easy to tell where you are. Green and red are kept for Save and Cancel.
-// `note` marks a section whose content the site does not show.
+// `note` marks a section whose content the site does not show (none at the moment).
 export const SECTIONS = [
-  { id: 'personal', group: 'You', tone: 'clay', title: 'Personal details', desc: 'Name, title, summary, photo, availability and how people reach you.', icon: <MdPerson /> },
+  { id: 'personal', group: 'You', tone: 'marigold', title: 'Personal details', desc: 'Name, title, summary, photo, availability and how people reach you.', icon: <MdPerson /> },
   { id: 'socials', group: 'You', tone: 'lake', title: 'Profile links', desc: 'Your profiles on other sites, shown in the footer, on Contact and on the CV.', icon: <MdShare /> },
   { id: 'experience', group: 'Record', tone: 'heather', title: 'Experience', desc: 'Jobs. The site and the CV list them newest first.', icon: <MdWork /> },
   { id: 'education', group: 'Record', tone: 'lichen', title: 'Education', desc: 'Degrees and schooling.', icon: <MdSchool /> },
   { id: 'certifications', group: 'Record', tone: 'lake', title: 'Certifications', desc: 'Certificates, earned and on the way.', icon: <MdVerified /> },
   { id: 'skills', group: 'Record', tone: 'moss', title: 'Skills', desc: 'Skill groups shown on Home, About and the CV.', icon: <MdBuild /> },
-  { id: 'interests', group: 'Record', tone: 'clay', title: 'Interests', desc: 'Things you do outside work, shown on About.', icon: <MdFavorite /> },
+  { id: 'interests', group: 'Record', tone: 'marigold', title: 'Interests', desc: 'Things you do outside work, shown on About.', icon: <MdFavorite /> },
   { id: 'copy', group: 'Site', tone: 'lichen', title: 'Site copy', desc: 'Every heading, button and label on the site.', icon: <MdEditNote /> },
   { id: 'photos', group: 'Site', tone: 'heather', title: 'Photos', desc: 'Your photo library, shown on the About page.', icon: <MdPhotoLibrary /> },
   { id: 'studio', group: 'Projects', tone: 'lake', title: 'Client sites', desc: 'Live client sites, synced from GitHub and shown on the Projects page.', icon: <MdPublic /> },
   { id: 'github', group: 'Projects', tone: 'moss', title: 'GitHub projects', desc: 'Your repositories, shown on the Projects page in this order.', icon: <FaGithub /> },
-  { id: 'donation', group: 'Projects', tone: 'lichen', title: 'Donation', desc: 'A support link, kept here for later.', note: 'Not shown on the site yet', icon: <MdVolunteerActivism /> },
-  { id: 'messages', group: 'Inbox', tone: 'clay', title: 'Messages', desc: 'Letters sent through the contact form.', icon: <MdMailOutline /> },
+  { id: 'donation', group: 'Projects', tone: 'lichen', title: 'Support link', desc: 'The "support my studies" card on About and the small link in the footer.', icon: <MdVolunteerActivism /> },
+  { id: 'messages', group: 'Inbox', tone: 'marigold', title: 'Messages', desc: 'Letters sent through the contact form.', icon: <MdMailOutline /> },
 ];

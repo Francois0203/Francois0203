@@ -1,8 +1,8 @@
 .wrap { position: relative; display: inline-flex; gap: 2px; }
 
 /* The two halves read as one button cut in two. */
-.main { --radius: var(--r-control) 5px 5px var(--r-control); }
-.more { --radius: 5px var(--r-control) var(--r-control) 5px; --pad: 0; width: calc(var(--h) * 0.86); }
+.main { --radius: var(--r-pill) 6px 6px var(--r-pill); }
+.more { --radius: 6px var(--r-pill) var(--r-pill) 6px; --pad: 0; width: calc(var(--h) * 0.86); }
 .more svg { transition: transform var(--t) var(--spring); }
 .more[aria-expanded='true'] svg { transform: rotate(180deg); }
 

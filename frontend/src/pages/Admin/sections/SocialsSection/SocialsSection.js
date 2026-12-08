@@ -52,7 +52,7 @@ const SocialsSection = () => {
     }
   });
 
-  if (failed) return <LoadFailed />;
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <ListSkeleton />;
 
   return (

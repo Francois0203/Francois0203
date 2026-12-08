@@ -23,12 +23,13 @@ const tick = () => {
   const most = document.documentElement.scrollHeight - vh;
   const live = [];
   // Read every position first, then write, so the browser lays the page out once.
-  items.forEach((item, el) => { if (item.visible) live.push([el, item, el.getBoundingClientRect().top]); });
+  items.forEach((item, el) => { if (item.visible) { const box = el.getBoundingClientRect(); live.push([el, item, box.top, box.height]); } });
   let moving = false;
-  for (const [el, item, top] of live) {
+  for (const [el, item, top, tall] of live) {
     // Near the top or the bottom of a page the element may never reach its lines, so the lines move to where it can.
     const start = Math.min(vh * item.from, top + y - 8);
-    const end = Math.max(vh * item.to, top - (most - y) + 24);
+    // It has also finished by the time it stands in the middle of the screen, where a reader stops to look.
+    const end = Math.max(vh * item.to, (vh - tall) / 2, top - (most - y) + 24);
     item.target = Math.min(1, Math.max(0, (start - top) / Math.max(1, start - end)));
     const gap = item.target - item.p;
     if (Math.abs(gap) < 0.0015) {

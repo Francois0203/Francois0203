@@ -5,7 +5,10 @@
 // labels?: [{ text, x, y, align, from, over, floor }], aspect?: css ratio }. The last two are read by DiagramWindow.
 // build returns pack(...) output: { n, states, look, sway } in canvas pixels, plus an optional crown { x, y, r } for motes.
 // progress gets set.phase(group, 0..states-1) and set.lit(group, 0..1), and is called with scroll progress 0 to 1.
+// set.lit takes a speed as a third value, for light that eases over time.
 // set.flow(group, laps per second) makes a group travel through its states in order, again and again, like a stream.
+// frame?(dt, set) is called every frame the canvas is on screen, for scenes that change by the clock.
+// build may also return unit: a scale for the dots. The budget tells build the screen's pixel ratio as dpr.
 import { join, kick, pointer } from './loop';
 import { makePainter, GROUPS, COLOURS } from './painter';
 
@@ -48,6 +51,8 @@ export const createField = (canvas, scene, { still = false } = {}) => {
   const lit = new Float32Array(GROUPS).fill(1);
   const stage = new Float32Array(GROUPS);
   const flow = new Float32Array(GROUPS);
+  const glow = new Float32Array(GROUPS).fill(1);
+  const pace = new Float32Array(GROUPS);
   const motes = scene.motes ? Array.from({ length: MOTES }, (_, i) => ({
     x: 0, y: 0, vx: 0, vy: 0, ux: Math.random() * 2 - 1, uy: Math.random(), seed: Math.random() * 100, firefly: i % 2 === 0,
     halo: Array.from({ length: MOTE_PARTS - 1 }, (_, k) => ({ a: (k / (MOTE_PARTS - 1)) * Math.PI * 2 + Math.random(), d: 0.45 + Math.random() * 0.55 })),
@@ -61,7 +66,7 @@ export const createField = (canvas, scene, { still = false } = {}) => {
 
   const set = {
     phase: (g, v) => { stage[g] = Math.max(0, Math.min(states.length - 1, v)); },
-    lit: (g, v) => { lit[g] = v; },
+    lit: (g, v, speed = 0) => { glow[g] = v; pace[g] = speed; if (!speed || still) lit[g] = v; },
     flow: (g, v) => { flow[g] = v; },
   };
   const play = () => { scene.progress?.(progress, set); lit[MOTE_GROUP] = 1; };
@@ -72,9 +77,10 @@ export const createField = (canvas, scene, { still = false } = {}) => {
     return states[a][i * 2 + axis] + (states[b][i * 2 + axis] - states[a][i * 2 + axis]) * f;
   };
 
+  let built = null;
   const rebuild = () => {
     const low = document.documentElement.dataset.tier === 'low';
-    const built = scene.build(w, h, { low, small: w < 420 });
+    built = scene.build(w, h, { low, small: w < 420, dpr });
     const same = built.n === n;
     n = built.n; total = n + motes.length * MOTE_PARTS;
     states = built.states; sway = built.sway; crown = built.crown ?? null;
@@ -98,13 +104,18 @@ export const createField = (canvas, scene, { still = false } = {}) => {
 
   const moteHome = (m, axis) => (crown ? (axis ? crown.y + (m.uy - 0.55) * crown.r * 1.5 : crown.x + m.ux * crown.r * 1.15) : (axis ? h / 2 : w / 2));
 
-  const resize = () => {
+  const resize = (entries) => {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = rect.width; h = rect.height;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    const real = window.devicePixelRatio || 1;
+    dpr = Math.min(real, 2);
+    // Where the browser tells the true size in screen pixels, the canvas matches it exactly, so no dot is smeared by scaling.
+    // A browser that reports a size that does not fit its own pixel ratio is not believed.
+    const told = real <= 2 ? entries?.[0]?.devicePixelContentBoxSize?.[0] : null;
+    const exact = told && Math.abs(told.inlineSize - rect.width * dpr) < 1.5 && Math.abs(told.blockSize - rect.height * dpr) < 1.5 ? told : null;
+    canvas.width = exact ? exact.inlineSize : Math.round(rect.width * dpr);
+    canvas.height = exact ? exact.blockSize : Math.round(rect.height * dpr);
+    w = canvas.width / dpr; h = canvas.height / dpr;
     rebuild();
     if (born >= 0 || still) draw(clock);
     wake();
@@ -251,6 +262,8 @@ export const createField = (canvas, scene, { still = false } = {}) => {
       px = pointer.x - rect.left; py = pointer.y - rect.top;
       pointerOn = pointer.on && px > -REACH && py > -REACH && px < w + REACH && py < h + REACH;
       const energy = step(dt, clock);
+      if (!still) scene.frame?.(dt, set);
+      for (let g = 0; g < GROUPS; g++) if (pace[g]) lit[g] += (glow[g] - lit[g]) * Math.min(1, dt * pace[g]);
       draw(clock);
       // With motion off there is no breeze, so the canvas rests once everything has settled.
       if (still && !pointerOn && !ripples.length && energy < 0.4 && mixAt < 0 && clock - lastInput > 1.2) resting = true;
@@ -268,7 +281,8 @@ export const createField = (canvas, scene, { still = false } = {}) => {
   const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); });
   seen.observe(canvas);
   const sized = new ResizeObserver(resize);
-  sized.observe(canvas);
+  // Safari cannot report screen pixels and throws when asked to.
+  try { sized.observe(canvas, { box: 'device-pixel-content-box' }); } catch { sized.observe(canvas); }
   const leave = join(field);
 
   // A resting canvas wakes when the pointer comes near again.

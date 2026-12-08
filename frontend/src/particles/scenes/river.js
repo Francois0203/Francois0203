@@ -18,7 +18,7 @@ export const riverScene = (all, narrow = false) => {
   const span = count + 0.4;
 
   return {
-    palette: ['--accent', '--earth', '--info'],
+    palette: ['--accent', '--pop', '--info'],
     breeze: 0.3,
     aspect: narrow ? `4 / ${(0.9 + count * 0.8).toFixed(2)}` : `4 / ${(0.7 + count * 0.56).toFixed(2)}`,
     labels: entries.map((entry, i) => ({

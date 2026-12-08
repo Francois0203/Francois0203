@@ -71,7 +71,7 @@ const PhotosSection = ({ tone }) => {
 
   useEffect(() => subscribePhotos(
     (rows) => { setPhotos(rows); countRef.current = rows.length; setLoaded(true); },
-    () => { setFailed(true); toast.error('Failed to load photos'); },
+    (err) => { setFailed(err?.code || true); toast.error('Failed to load photos'); },
   ), []);
 
   const addFiles = async (fileList) => {
@@ -146,7 +146,7 @@ const PhotosSection = ({ tone }) => {
     }).catch(() => {});
   };
 
-  if (failed) return <LoadFailed />;
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <ListSkeleton />;
 
   return (

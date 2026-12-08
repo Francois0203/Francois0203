@@ -9,6 +9,7 @@ export { default as Button } from './Button';
 export { default as SplitButton } from './SplitButton';
 export { default as Segmented } from './Segmented';
 export { default as CvButton } from './CvButton';
+export { default as SupportButton } from './SupportButton';
 export { default as Chip } from './Chip';
 export { default as Field, Input, Textarea, Select } from './Field';
 export { default as Checkbox } from './Checkbox';

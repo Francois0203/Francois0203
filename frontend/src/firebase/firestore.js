@@ -10,7 +10,8 @@ const portfolioDoc = (id) => getDoc(doc(db, 'portfolio', id)).then(s => s.data()
 
 const getPersonal  = ()  => portfolioDoc('personal');
 const getContact   = ()  => portfolioDoc('contact');
-const getDonation  = ()  => portfolioDoc('donation');
+// The support link is only ever an https address; anything else is dropped here, before a page can use it.
+const getDonation  = ()  => portfolioDoc('donation').then(d => (d ? { ...d, link: typeof d.link === 'string' && /^https:\/\/[^\s]+$/i.test(d.link.trim()) ? d.link.trim() : '' } : null));
 export const getCopy      = ()  => portfolioDoc('copy').then(d => d ?? {});
 const getSkills    = ()  => portfolioDoc('skills');
 const getSocial    = ()  => portfolioDoc('social').then(d => d?.platforms ?? []);

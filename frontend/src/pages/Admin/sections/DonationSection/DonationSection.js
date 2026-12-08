@@ -23,22 +23,26 @@ const DonationSection = () => {
 
   const save = useAsyncAction(async () => {
     try {
-      await updateDonation(form);
+      // The site only ever shows an https address, so anything else is stopped here with a reason.
+      if (form.enabled && !/^https:\/\/\S+$/i.test(form.link.trim())) { toast.warning('The link must start with https:// before the card can be shown.'); return false; }
+      if (form.enabled && !form.buttonText.trim() && !form.title.trim()) { toast.warning('Give the card a title or button text.'); return false; }
+      await updateDonation({ ...form, link: form.link.trim() });
       saved();
-      toast.success('Donation settings saved');
+      toast.success('Support link saved');
+      return true;
     } catch (err) {
       toast.error('Failed to save the donation settings');
       throw err;
     }
   });
 
-  if (failed) return <LoadFailed />;
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <FormSkeleton fields={4} />;
 
   return (
     <div>
-      <p className={formStyles.hint}>No page shows the support link yet. What you save here is kept, ready for when one does.</p>
-      <Toggle label="Support link is on" hint="Has no effect on the site yet." checked={form.enabled} onChange={v => set('enabled', v)} />
+      <p className={formStyles.hint}>Shown as a card on the About page, under your studies, and as a small link in the footer. All of its words come from here. The terms page already covers gifts.</p>
+      <Toggle label="Show the support link on the site" hint="Off: the card and the footer link are both hidden." checked={form.enabled} onChange={v => set('enabled', v)} />
       <div className={formStyles.grid}>
         {FIELDS.map(f => (
           <Field key={f.key} label={f.label} wide={f.textarea}>
@@ -48,7 +52,7 @@ const DonationSection = () => {
           </Field>
         ))}
       </div>
-      <SaveBar save={save} dirty={dirty} onCancel={discard} label="Save donation" />
+      <SaveBar save={save} dirty={dirty} onCancel={discard} label="Save support link" />
     </div>
   );
 };

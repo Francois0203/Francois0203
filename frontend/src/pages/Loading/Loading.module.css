@@ -2,46 +2,31 @@
 .wrap {
     display: grid;
     place-items: center;
+    align-content: center;
+    gap: 0.5rem;
     min-height: calc(100svh - var(--nav-top) - var(--nav-h));
     padding: var(--gutter);
-    animation: late 300ms 160ms var(--ease) both;
 }
 
+.stage { width: clamp(11rem, 46vmin, 15rem); aspect-ratio: 1; }
+
+/* A beat late, like the bones, so a fast load never flashes a word. */
+.text { margin: 0; font-size: var(--text-sm); font-weight: 550; letter-spacing: 0.01em; color: var(--ink-2); animation: late 320ms 180ms var(--ease) backwards; }
 @keyframes late { from { opacity: 0; } }
 
-.pill { display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.8rem 1.2rem 0.8rem 1rem; border-radius: var(--r-pill); }
-
-.steps { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; }
-.steps::before { content: ''; position: absolute; left: 0.3rem; right: 0.3rem; height: 2px; background: var(--rule-strong); }
-
-.steps i {
-    position: relative;
-    width: 0.6rem;
-    height: 0.6rem;
-    border-radius: 50%;
-    background: var(--glass-solid);
-    box-shadow: inset 0 0 0 1.5px var(--ink-3);
-}
-
-/* The lit layer is faded, never recoloured, so the loop costs nothing. */
-.steps i::after {
-    content: '';
+/* The picture itself, laid over the stage. It outlives the stage for a moment, to dissolve over the new page. */
+.host {
     position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--accent);
-    opacity: 0;
-    animation: step 1.75s calc(var(--i) * 0.22s) var(--ease) infinite;
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 300ms var(--ease), transform 340ms var(--ease-out);
 }
 
-@keyframes step {
-    0%, 100% { opacity: 0; transform: scale(0.6); }
-    18%, 46% { opacity: 1; transform: scale(1.25); }
-    70% { opacity: 0; transform: scale(0.6); }
-}
+.host canvas { width: 100%; height: 100%; }
+.host[data-leaving] { opacity: 0; transform: scale(1.16); }
 
-.text { font-size: var(--text-sm); font-weight: 550; color: var(--ink-2); }
-
+/* Motion off: the finished mark, breathing slowly. */
+@keyframes breathe { 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) {
-    .steps i::after { opacity: 1; transform: none; }
+    .host[data-still] { animation: breathe 3s ease-in-out infinite !important; animation-duration: 3s !important; animation-iteration-count: infinite !important; }
 }

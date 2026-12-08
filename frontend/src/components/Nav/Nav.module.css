@@ -51,7 +51,7 @@
     list-style: none;
 }
 
-/* The current page: a raised glass pill, with a dot of accent so it reads without colour too. */
+/* The current page: a soft raised pad in the accent, with no rim. The fill alone says where you are. */
 .pill {
     position: absolute;
     top: 0;
@@ -60,7 +60,7 @@
     width: var(--pill-w, 0px);
     border-radius: var(--r-pill);
     background: var(--accent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 1px 1px rgb(0 0 0 / 0.14), 0 5px 12px -5px rgb(0 0 0 / 0.4);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.34), inset 0 -0.6rem 0.7rem -0.6rem rgb(0 0 0 / 0.2), 0 0.45rem 0.8rem -0.5rem color-mix(in oklch, color-mix(in oklch, var(--accent) 55%, black) 62%, transparent);
     opacity: var(--pill-on, 0);
     transform: translate3d(var(--pill-x, 0px), 0, 0);
     pointer-events: none;
@@ -79,11 +79,11 @@
     font-weight: 550;
     text-decoration: none;
     color: var(--ink-2);
-    transition: color var(--t) var(--ease), background-color var(--t-fast) var(--ease), transform var(--t) var(--spring);
+    transition: color var(--t) var(--ease), background-color var(--t-fast) var(--ease), transform 620ms var(--squish);
 }
 
-.link:hover { color: var(--ink); background: var(--glass-well); }
-.link:active { transform: scale(0.96); transition-duration: 70ms; }
+.link:hover { color: var(--ink); background: var(--button-soft); }
+.link:active { transform: scale(0.95, 0.9); transition-duration: var(--t), var(--t-fast), 80ms; transition-timing-function: var(--ease), var(--ease), var(--ease-out); }
 .link[aria-current='page'],
 .link[aria-current='page']:hover { color: var(--on-accent); background: none; font-weight: 600; }
 
@@ -101,12 +101,13 @@
     border-radius: 50%;
     background: var(--accent);
     color: var(--on-accent);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 3px 8px -3px rgb(0 0 0 / 0.4);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.34), inset 0 -0.6rem 0.7rem -0.6rem rgb(0 0 0 / 0.2), 0 0.4rem 0.7rem -0.45rem color-mix(in oklch, color-mix(in oklch, var(--accent) 55%, black) 62%, transparent);
     cursor: pointer;
-    transition: transform var(--t) var(--spring);
+    transition: transform 620ms var(--squish);
 }
 
-.menu:active { transform: scale(0.92); transition-duration: 70ms; }
+.menu:active { transform: scale(0.9); transition-duration: 80ms; transition-timing-function: var(--ease-out); }
+.menu:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .bars { position: relative; width: 1.1rem; height: 0.7rem; }
 .bars i { position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: currentColor; transition: transform var(--t) var(--spring); }
 .bars i:first-child { top: 0; }
@@ -145,12 +146,12 @@
     letter-spacing: -0.012em;
     text-decoration: none;
     color: var(--ink);
-    transition: background-color var(--t-fast) var(--ease), transform var(--t) var(--spring);
+    transition: background-color var(--t-fast) var(--ease), transform 620ms var(--squish);
 }
 
 .sheetLink svg { width: 1.15rem; height: 1.15rem; color: var(--ink-3); }
-.sheetLink:active { transform: scale(0.98); transition-duration: 70ms; }
-.sheetLink[aria-current='page'] { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.18); }
+.sheetLink:active { transform: scale(0.975, 0.94); transition-duration: var(--t-fast), 80ms; transition-timing-function: var(--ease), var(--ease-out); }
+.sheetLink[aria-current='page'] { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.34), inset 0 -0.6rem 0.7rem -0.6rem rgb(0 0 0 / 0.2); }
 .sheetLink[aria-current='page'] svg { color: currentColor; }
 
 @media (max-width: 53.99rem) {
@@ -169,6 +170,7 @@
         color: var(--ink-2);
     }
     .here:empty { display: none; }
+    .here::before { content: ''; display: inline-block; width: 0.42rem; height: 0.42rem; margin-right: 0.45rem; border-radius: 50%; background: var(--pop); vertical-align: 0.08em; }
     .tools { margin-left: 0.1rem; }
 }
 

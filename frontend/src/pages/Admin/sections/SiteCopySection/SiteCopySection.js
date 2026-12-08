@@ -92,7 +92,7 @@ const SiteCopySection = () => {
   // A new area or search starts the fields from the top.
   useEffect(() => { mainRef.current?.scrollIntoView({ block: 'nearest' }); }, [activeKey, query]);
 
-  if (failed) return <LoadFailed />;
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <FormSkeleton />;
 
   const active = COPY_SCHEMA.find(g => g.key === activeKey) ?? COPY_SCHEMA[0];

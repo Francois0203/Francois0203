@@ -7,7 +7,7 @@ import { scene, markColours } from './scene.mjs';
 
 // The only facts drawn into pictures. Change them here and run the build again.
 const FACTS = {
-  name: 'Fran\u00e7ois Meiring',
+  name: 'Francois Meiring',
   title: 'Platform Engineer',
   tools: ['AWS', 'Terraform', 'Kubernetes', 'CI/CD'],
   host: 'francois-portfolio.web.app',

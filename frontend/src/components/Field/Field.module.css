@@ -4,6 +4,7 @@
 .control { position: relative; }
 
 /* The well itself is styled once in global.css; this only adds the states. */
+.input:disabled { opacity: 0.55; cursor: not-allowed; }
 .input { display: block; }
 .field[data-state] .input { padding-right: 2.6rem; }
 .field[data-state='error'] .input { box-shadow: var(--glass-well-shade), 0 0 0 1.5px var(--danger); }
