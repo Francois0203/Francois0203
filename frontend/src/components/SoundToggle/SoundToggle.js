@@ -18,8 +18,8 @@ const SoundToggle = ({ size = 'md', className = '' }) => {
     </svg>
   );
 
-  // The switch makes its own sound when turned on, so the button's tap is not needed on top of it.
-  return <Button variant="quiet" size={size} round icon={picture} aria-label={label} title={label} aria-pressed={on} onClick={toggle} className={className} data-print-hide />;
+  // The switch makes its own sound both ways, so the button's tap is not needed on top of it.
+  return <Button variant="quiet" size={size} round mute icon={picture} aria-label={label} title={label} aria-pressed={on} onClick={toggle} className={className} data-print-hide />;
 };
 
 export default SoundToggle;

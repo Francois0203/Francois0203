@@ -36,6 +36,8 @@
     --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    /* A soft rubber bounce for things let go of. Browsers without linear() keep this plain curve. */
+    --squish: cubic-bezier(0.3, 1.7, 0.5, 1);
     --t-fast: 150ms;
     --t: 260ms;
     --t-slow: 620ms;
@@ -48,6 +50,7 @@
     --z-toast: 150;
 
     --field-h: 2.9rem;
+
 
     /* Palette families. Steps run 50 (palest) to 975 (deepest) and look evenly spaced to the eye. */
 
@@ -100,22 +103,7 @@
     --moss-950: #0b1e04;
     --moss-975: #061403;
 
-    /* Terracotta: the second accent. */
-    --clay-50: #fef3ef;
-    --clay-100: #fee9df;
-    --clay-200: #fdd6c4;
-    --clay-300: #f4bca2;
-    --clay-400: #e09673;
-    --clay-500: #c47046;
-    --clay-600: #a55124;
-    --clay-700: #853807;
-    --clay-800: #622600;
-    --clay-850: #4f1c00;
-    --clay-900: #3e1400;
-    --clay-950: #2e0c00;
-    --clay-975: #200700;
-
-    /* Slate lake blue: information. */
+    /* Slate lake blue: the second accent, and information. */
     --lake-50: #eff7fc;
     --lake-100: #e2f0f8;
     --lake-200: #cde4f0;
@@ -190,6 +178,24 @@
     --heather-950: #25111c;
     --heather-975: #190a13;
 
+    /* Marigold: the pop. A sunlit flower by day, a firefly by night. Used sparingly. */
+    /* 550 and 650 are half steps, set by measuring against the sunlit backdrop, which is darker than the stone it tints. */
+    --marigold-50: #fff4e8;
+    --marigold-100: #ffebd3;
+    --marigold-200: #ffd8a9;
+    --marigold-300: #fdbd69;
+    --marigold-400: #e69812;
+    --marigold-500: #ba7a05;
+    --marigold-550: #ae7102;
+    --marigold-600: #945f00;
+    --marigold-650: #8c5a03;
+    --marigold-700: #714802;
+    --marigold-800: #533300;
+    --marigold-850: #412700;
+    --marigold-900: #331e00;
+    --marigold-950: #251400;
+    --marigold-975: #190d02;
+
 }
 
 /* Roles. Components use these names; each theme points them at different steps of the families. */
@@ -221,11 +227,21 @@
     --accent-wash: color-mix(in oklch, var(--moss-400) 16%, var(--surface));
     --on-accent: var(--stone-0);
 
-    --earth: var(--clay-600);
-    --earth-lo: var(--clay-700);
-    --earth-text: var(--clay-700);
-    --earth-wash: color-mix(in oklch, var(--clay-400) 14%, var(--surface));
-    --on-earth: var(--stone-0);
+    /* The second accent is lake water: cool beside the moss, and far from the marigold. */
+    --second: var(--lake-600);
+    --second-lo: var(--lake-700);
+    --second-text: var(--lake-700);
+    --second-wash: color-mix(in oklch, var(--lake-400) 16%, var(--surface));
+    --on-second: var(--stone-0);
+
+    /* The pop: --pop for marks and rims (3:1), --pop-text for words (4.5:1), --pop-hi for small bright details only. */
+    --pop: var(--marigold-550);
+    --pop-hi: var(--marigold-400);
+    --pop-text: var(--marigold-650);
+    --pop-wash: color-mix(in oklch, var(--marigold-400) 18%, var(--surface));
+    --pop-glow: rgb(230 152 18 / 0.3);
+    --pop-fill: var(--marigold-400);
+    --on-pop: var(--night-975);
 
     --ok: var(--fern-700);
     --ok-fill: var(--fern-600);
@@ -235,7 +251,7 @@
     --info: var(--lake-700);
     --on-status: var(--stone-0);
 
-    --focus: var(--moss-700);
+    --focus: var(--marigold-650);
 
     /* Glass: a tinted pane with a bright top edge, an inner glow and a heavy soft shadow. */
     --glass-fx: blur(22px) saturate(1.5);
@@ -255,11 +271,21 @@
     --glass-well-shade: inset 0 1px 2px rgb(6 19 13 / 0.16), inset 0 0 0 1px rgb(6 19 13 / 0.08), 0 1px 0 rgb(255 255 255 / 0.7);
     --scrim: rgb(6 19 13 / 0.42);
 
+    /* Buttons have no outline, so their shape comes from the fill, a soft top light and a shadow underneath. */
+    --button-fill: var(--stone-0);
+    --button-soft: rgb(6 19 13 / 0.07);
+    --button-light: rgb(255 255 255 / 0.5);
+    --button-shade: rgb(6 19 13 / 0.14);
+    --button-cast: rgb(14 28 22 / 0.3);
+    /* The specks in the air behind the page. */
+    --mote: rgb(161 135 45 / 0.7);
+    --mote-warm: rgb(222 160 52 / 0.8);
+
     /* The page backdrop: a warm morning sky over pale stone. */
     --sky-top: #f6efe2;
     --sky-sun: rgb(250 222 170 / 0.75);
     --sky-leaf: rgb(183 213 173 / 0.55);
-    --sky-clay: rgb(244 188 162 / 0.38);
+    --sky-low: rgb(218 202 152 / 0.34);
     --sky-lake: rgb(175 208 227 / 0.4);
     --contour: rgb(53 95 36 / 0.11);
     --stars: 0;
@@ -283,7 +309,7 @@
     --tree-leaf-4: var(--moss-500);
     --tree-leaf-5: #9fbf5a;
     --tree-leaf-6: var(--lichen-400);
-    --tree-mote: #e7c873;
+    --tree-mote: var(--marigold-400);
     --tree-ground: var(--moss-600);
 }
 
@@ -312,11 +338,19 @@
     --accent-wash: color-mix(in oklch, var(--moss-400) 16%, var(--surface));
     --on-accent: var(--night-975);
 
-    --earth: var(--clay-400);
-    --earth-lo: var(--clay-500);
-    --earth-text: var(--clay-300);
-    --earth-wash: color-mix(in oklch, var(--clay-400) 14%, var(--surface));
-    --on-earth: var(--night-975);
+    --second: var(--lake-400);
+    --second-lo: var(--lake-500);
+    --second-text: var(--lake-300);
+    --second-wash: color-mix(in oklch, var(--lake-400) 16%, var(--surface));
+    --on-second: var(--night-975);
+
+    --pop: var(--marigold-300);
+    --pop-hi: var(--marigold-200);
+    --pop-text: var(--marigold-300);
+    --pop-wash: color-mix(in oklch, var(--marigold-400) 16%, var(--surface));
+    --pop-glow: rgb(253 189 105 / 0.34);
+    --pop-fill: var(--marigold-300);
+    --on-pop: var(--night-975);
 
     --ok: var(--fern-400);
     --ok-fill: var(--fern-400);
@@ -326,7 +360,7 @@
     --info: var(--lake-300);
     --on-status: var(--night-975);
 
-    --focus: var(--moss-300);
+    --focus: var(--marigold-300);
 
     /* Night glass is cooler and smokier, lit from above by the moon. */
     --glass-fx: blur(24px) saturate(1.4);
@@ -346,11 +380,19 @@
     --glass-well-shade: inset 0 1px 3px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(0 0 0 / 0.3), 0 1px 0 rgb(226 240 248 / 0.07);
     --scrim: rgb(0 6 4 / 0.62);
 
+    --button-fill: var(--night-800);
+    --button-soft: rgb(226 240 248 / 0.09);
+    --button-light: rgb(226 240 248 / 0.2);
+    --button-shade: rgb(0 0 0 / 0.26);
+    --button-cast: rgb(0 6 4 / 0.7);
+    --mote: rgb(226 240 248 / 0.9);
+    --mote-warm: rgb(253 189 105 / 0.95);
+
     /* The backdrop at night: a moon glow, cool mist low down and a few stars. */
     --sky-top: #0a1713;
     --sky-sun: rgb(175 208 227 / 0.2);
     --sky-leaf: rgb(53 95 36 / 0.3);
-    --sky-clay: rgb(81 44 66 / 0.28);
+    --sky-low: rgb(81 44 66 / 0.28);
     --sky-lake: rgb(15 64 85 / 0.5);
     --contour: rgb(175 208 227 / 0.075);
     --stars: 1;
@@ -373,6 +415,11 @@
     --tree-leaf-4: #68a69b;
     --tree-leaf-5: #9cc9c0;
     --tree-leaf-6: #c9e2ea;
-    --tree-mote: #ffd27a;
+    --tree-mote: var(--marigold-300);
     --tree-ground: #2c6660;
+}
+
+/* A real spring where the browser can draw one: it overshoots once and settles. */
+@supports (transition-timing-function: linear(0, 1)) {
+    :root { --squish: linear(0, 0.085, 0.291, 0.547, 0.797, 1.001, 1.142, 1.217, 1.233, 1.207, 1.156, 1.095, 1.038, 0.993, 0.963, 0.948, 0.946, 0.953, 0.966, 0.98, 0.993, 1.003, 1.01, 1.012, 1.012, 1.01, 1); }
 }

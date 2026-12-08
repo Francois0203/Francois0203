@@ -21,7 +21,7 @@ const Segmented = ({ options, value, onChange, label, className = '' }) => {
     return () => sized.disconnect();
   }, [value, options]);
 
-  const pick = (v) => { if (v !== value) { sound.play('tick'); onChange?.(v); } };
+  const pick = (v) => { if (v !== value) { sound.play('slide'); onChange?.(v); } };
 
   const keys = (e) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];

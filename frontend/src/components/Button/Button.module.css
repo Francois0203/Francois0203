@@ -1,13 +1,17 @@
 /* The button keeps its box; the face inside it is what folds into a circle, so nothing beside it moves. */
+/* No outline anywhere: a button is a soft pad, shaped by its fill, a top light and the shadow under it. */
 .button {
     --h: 2.75rem;
-    --pad: 1.15rem;
-    --radius: var(--r-control);
-    --bg: var(--glass-fill-strong);
+    --pad: 1.25rem;
+    --radius: var(--r-pill);
+    --bg: var(--button-fill);
     --fg: var(--ink);
-    --lip: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-rim), inset 0 -2px 0 var(--glass-lo);
-    --shade: var(--lip), 0 0 0 1px var(--glass-edge), 0 1px 1px rgb(0 0 0 / 0.08), 0 4px 10px -5px rgb(0 0 0 / 0.3);
-    --shade-up: 0 10px 22px -10px rgb(0 0 0 / 0.42);
+    --glow: var(--button-light);
+    --dip: var(--button-shade);
+    --cast: var(--button-cast);
+    --shade: inset 0 1px 1px var(--glow), inset 0 -0.6rem 0.7rem -0.6rem var(--dip), 0 1px 2px -1px var(--cast), 0 0.5rem 0.9rem -0.6rem var(--cast);
+    --shade-up: 0 0.9rem 1.5rem -0.8rem var(--cast);
+    --shade-in: inset 0 0.15rem 0.5rem var(--dip);
     --light: rgb(255 255 255 / 0.4);
     position: relative;
     isolation: isolate;
@@ -41,6 +45,7 @@
 .button:hover { color: var(--fg); }
 .button:disabled { cursor: default; opacity: 0.5; }
 .button[data-status] { cursor: default; }
+/* Shown for the keyboard only. */
 .button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius); }
 
 .face {
@@ -55,26 +60,30 @@
     box-shadow: var(--shade);
     transition:
         left 420ms var(--ease-out), right 420ms var(--ease-out), border-radius 420ms var(--ease-out),
-        background-color 220ms var(--ease), transform 420ms var(--spring);
+        background-color 220ms var(--ease), transform 620ms var(--squish);
 }
 
-/* The deeper shadow of a lifted button fades in on its own layer. */
-.face::before {
+/* The deeper shadow of a lifted button and the dent of a pressed one each fade on their own layer. */
+.face::before,
+.face::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: var(--shade-up);
     opacity: 0;
+    pointer-events: none;
     transition: opacity var(--t) var(--ease);
 }
+.face::before { box-shadow: var(--shade-up); }
+.face::after { box-shadow: var(--shade-in); }
 
+/* A soft light that follows the pointer across the face. */
 .sheen {
     position: absolute;
     inset: 0;
     overflow: hidden;
     border-radius: inherit;
-    background: radial-gradient(5.5rem circle at var(--sx, 50%) var(--sy, -40%), var(--light), transparent 70%);
+    background: radial-gradient(6rem circle at var(--sx, 50%) var(--sy, -40%), var(--light), transparent 70%);
     opacity: 0;
     transition: opacity var(--t) var(--ease);
 }
@@ -85,22 +94,23 @@
     .button:not(:disabled, [data-status]):hover .sheen { opacity: 1; }
 }
 
-/* Pressed: it sinks and squashes fast, then springs back when let go. */
+/* Pressed: it squashes down fast like soft rubber, then bounces back when let go. */
 .button:not(:disabled, [data-status]):active .face {
-    transform: translate3d(0, 1.5px, 0) scale(0.975, 0.93);
-    transition-duration: 420ms, 420ms, 420ms, 220ms, 70ms;
-    transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), var(--ease), var(--ease);
+    transform: translate3d(0, 2px, 0) scale(0.96, 0.9);
+    transition-duration: 420ms, 420ms, 420ms, 220ms, 80ms;
+    transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), var(--ease), var(--ease-out);
 }
-.button:not(:disabled, [data-status]):active .face::before { opacity: 0; }
+.button:not(:disabled, [data-status]):active .face::before { opacity: 0; transition-duration: 80ms; }
+.button:not(:disabled, [data-status]):active .face::after { opacity: 1; transition-duration: 80ms; }
 
 .label {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    transition: opacity 160ms var(--ease), transform var(--t) var(--ease);
+    transition: opacity 160ms var(--ease), transform 620ms var(--squish);
 }
 
-.button:not(:disabled, [data-status]):active .label { transform: translate3d(0, 1.5px, 0); transition-duration: 70ms; }
+.button:not(:disabled, [data-status]):active .label { transform: translate3d(0, 2px, 0) scale(0.97); transition-duration: 160ms, 80ms; transition-timing-function: var(--ease), var(--ease-out); }
 .icon { display: inline-flex; }
 .icon svg { width: 1.15em; height: 1.15em; }
 
@@ -139,47 +149,59 @@
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
 /* Sizes. */
-.sm { --h: 2.25rem; --pad: 0.85rem; --radius: var(--r-field); }
+.sm { --h: 2.25rem; --pad: 0.95rem; }
 .md { --h: 2.75rem; }
-.lg { --h: 3.25rem; --pad: 1.5rem; --radius: 16px; font-size: var(--text-md); }
-.cta { --h: 3.75rem; --pad: 1.9rem; --radius: var(--r-pill); font-size: var(--text-lg); letter-spacing: -0.01em; }
+.lg { --h: 3.25rem; --pad: 1.6rem; font-size: var(--text-md); }
+.cta { --h: 3.75rem; --pad: 1.9rem; font-size: var(--text-lg); letter-spacing: -0.01em; }
 .round { --pad: 0; --radius: 50%; width: var(--h); }
 .round .icon svg { width: 1.3em; height: 1.3em; }
 
-/* Solid colours share one lip: a bright top edge and a thick dark foot, which is what makes them feel heavy. */
-.primary, .secondary, .danger, .save {
-    --lip: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2.5px 0 rgb(0 0 0 / 0.2);
-    --shade: var(--lip), 0 1px 1px rgb(0 0 0 / 0.14), 0 5px 12px -5px rgb(0 0 0 / 0.38);
+/* Solid colours: a brighter top light, and a shadow tinted by the button itself. */
+.primary, .secondary, .danger, .save, .pop {
+    --glow: rgb(255 255 255 / 0.34);
+    --dip: rgb(0 0 0 / 0.2);
+    --cast: color-mix(in oklch, color-mix(in oklch, var(--bg) 55%, black) 62%, transparent);
     --light: rgb(255 255 255 / 0.3);
 }
 
 /* The page's main action. Admin sections set --tone, the public site falls back to the accent. */
 .primary { --bg: var(--tone, var(--accent)); --fg: var(--on-tone, var(--on-accent)); }
-.secondary { --bg: var(--earth); --fg: var(--on-earth); }
+.secondary { --bg: var(--second); --fg: var(--on-second); }
 .danger { --bg: var(--danger-fill); --fg: var(--on-status); }
 /* Save is always green and Cancel is always red. */
 .save { --bg: var(--ok-fill); --fg: var(--on-status); }
 
-.outline {
-    --bg: transparent;
-    --shade: inset 0 0 0 1.5px var(--rule-strong);
-    --shade-up: inset 0 0 0 1.5px var(--ink-3);
-    --light: var(--glass-well);
+/* A flat pad with no shadow, for an action that should sit back. */
+.soft {
+    --bg: var(--button-soft);
+    --shade: none;
+    --shade-up: none;
+    --light: var(--button-soft);
 }
 
+/* Nothing until the pointer or the finger arrives. */
 .quiet {
     --bg: transparent;
     --shade: none;
-    --shade-up: inset 0 0 0 1px var(--rule);
-    --light: var(--glass-well);
+    --shade-up: none;
+    --light: var(--button-soft);
 }
-.quiet .sheen { background: var(--glass-well); }
+.quiet .sheen { background: var(--button-soft); }
+
+/* The one action a page wants pressed most is the marigold one. Kept after the variants so it wins over them. */
+.pop { --bg: var(--pop-fill); --fg: var(--on-pop); }
 
 /* A toggle that is on sits pressed in and takes the accent. */
 .button[data-pressed] {
     --bg: var(--accent-wash);
     --fg: var(--accent-text);
-    --shade: inset 0 1px 2px rgb(0 0 0 / 0.2), inset 0 0 0 1.5px var(--accent);
+    --shade: inset 0 0.12rem 0.4rem var(--button-shade);
+    --shade-up: none;
+}
+
+/* Forced colours drop fills and shadows, so there the button gets a plain edge back. */
+@media (forced-colors: active) {
+    .face { border: 1px solid ButtonText; }
 }
 
 @media (prefers-reduced-motion: reduce) {

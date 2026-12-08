@@ -29,7 +29,14 @@ export const FormSkeleton = ({ fields = 6 }) => (
   </Skeleton>
 );
 
-// Shown in place of a form whose saved values could not be read.
-export const LoadFailed = () => (
-  <p className={`glass-well ${styles.failed}`} role="alert">This could not be loaded, so it cannot be edited right now. Reload the page to try again.</p>
+// Shown in place of a form whose saved values could not be read. why: the error code, when the database gave one.
+export const LoadFailed = ({ why }) => (
+  <p className={`glass-well ${styles.failed}`} role="alert">
+    {why === 'permission-denied'
+      ? 'The database refused this read. Check that you are signed in with an admin account and that the latest Firestore rules are deployed.'
+      : 'This could not be loaded, so it cannot be edited right now. Reload the page to try again.'}
+  </p>
 );
+
+// A small line inside a section that still works, about one part of it that does not.
+export const Notice = ({ children }) => <p className={`glass-well ${styles.notice}`} role="status">{children}</p>;

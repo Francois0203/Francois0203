@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import usePortfolio from '../../hooks/usePortfolio';
 import { useCopy } from '../../content/copy/store';
 import { githubAvatar } from '../../content/avatar';
-import { area, namesOf, periodOf, skillGroups } from '../../content/records';
+import { area, namesOf, periodOf, skillGroups, supportOf } from '../../content/records';
 import { paragraphs, sentences } from '../../content/text';
+import { sound } from '../../audio';
 import Button from '../../components/Button';
 import CvButton from '../../components/CvButton';
+import SupportButton from '../../components/SupportButton';
 import Chip from '../../components/Chip';
 import Modal from '../../components/Modal';
 import Skeleton, { Bone } from '../../components/Skeleton';
@@ -43,7 +46,10 @@ const Waiting = ({ label }) => (
 const Photos = ({ photos, t }) => {
   const [open, setOpen] = useState(null);
   const photo = open === null ? null : photos[open];
-  const step = useCallback((by) => setOpen(at => (at === null ? at : (at + by + photos.length) % photos.length)), [photos.length]);
+  const step = useCallback((by) => {
+    sound.play(by > 0 ? 'next' : 'prev');
+    setOpen(at => (at === null ? at : (at + by + photos.length) % photos.length));
+  }, [photos.length]);
 
   useEffect(() => {
     if (open === null) return undefined;
@@ -79,9 +85,9 @@ const Photos = ({ photos, t }) => {
               <span>{[photo.where, photo.when].filter(Boolean).join(', ')}{photo.note ? `. ${photo.note}` : ''}</span>
               {photos.length > 1 && (
                 <span className={styles.viewerNav}>
-                  <Button variant="glass" size="sm" round icon={<Arrow back />} aria-label={t.photoPrev} onClick={() => step(-1)} />
+                  <Button variant="glass" size="sm" round mute icon={<Arrow back />} aria-label={t.photoPrev} onClick={() => step(-1)} />
                   <span aria-live="polite">{open + 1} {t.photoOf} {photos.length}</span>
-                  <Button variant="glass" size="sm" round icon={<Arrow />} aria-label={t.photoNext} onClick={() => step(1)} />
+                  <Button variant="glass" size="sm" round mute icon={<Arrow />} aria-label={t.photoNext} onClick={() => step(1)} />
                 </span>
               )}
             </figcaption>
@@ -115,6 +121,7 @@ const About = () => {
       interests: namesOf(data.interests),
       study: match ? (data.education ?? []).find(e => String(e.description ?? '').toLowerCase().includes(match)) : null,
       photos: (data.photos ?? []).filter(p => p.src || p.thumb),
+      support: supportOf(data.donation),
     };
   }, [data, t.studyMatch]);
 
@@ -195,11 +202,24 @@ const About = () => {
             </section>
           )}
 
+          {view.support && (
+            <section className={`page-column ${styles.supportRow}`} aria-labelledby="support-heading">
+              <div className={`glass-card ${styles.support}`}>
+                <div className={styles.supportWords}>
+                  <h2 id="support-heading" className={styles.groupTitle}>{view.support.title}</h2>
+                  {view.support.text && <p className={styles.supportText}>{view.support.text}</p>}
+                  <p className={styles.fine}>{t.supportFine} <Link to="/terms">{t.supportTerms}</Link>.</p>
+                </div>
+                <SupportButton href={view.support.link} note={t.supportNewTab} className={styles.supportButton}>{view.support.button}</SupportButton>
+              </div>
+            </section>
+          )}
+
           {view.interests.length > 0 && (
             <section className={`page-column ${styles.section}`} aria-labelledby="interests-heading">
               <h2 id="interests-heading" className={styles.heading}>{bio.interestsHeading}</h2>
               <ul className={`${styles.chips} ${styles.loose}`}>
-                {view.interests.map((item, i) => <li key={item}><Chip tone={i % 2 ? 'earth' : 'accent'}>{item}</Chip></li>)}
+                {view.interests.map((item, i) => <li key={item}><Chip tone={i % 2 ? 'second' : 'accent'}>{item}</Chip></li>)}
               </ul>
             </section>
           )}

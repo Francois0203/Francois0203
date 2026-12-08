@@ -70,7 +70,7 @@ a {
     transition: color var(--t-fast) var(--ease), text-decoration-color var(--t-fast) var(--ease);
 }
 
-a:hover { color: var(--accent-text); text-decoration-color: currentColor; }
+a:hover { color: var(--pop-text); text-decoration-color: currentColor; }
 
 hr { height: 0; margin: 0; border: 0; border-top: 1px solid var(--rule); }
 
@@ -119,7 +119,7 @@ pre {
     box-shadow: var(--glass-well-shade);
 }
 
-::selection { background: var(--accent); color: var(--on-accent); }
+::selection { background: var(--pop-hi); color: var(--on-pop); }
 
 /* One focus ring everywhere: the ground colour first, so it shows on any surface. */
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }

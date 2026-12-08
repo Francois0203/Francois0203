@@ -19,7 +19,7 @@ const RecordSection = ({ title, tone, fields, subscribe, onCreate, onUpdate, onD
 
   useEffect(() => subscribe(
     (rows) => { setRecords(rows); setLoaded(true); },
-    () => { setFailed(true); toast.error(`Failed to load ${name}`); },
+    (err) => { setFailed(err?.code || true); toast.error(`Failed to load ${name}`); },
   ), [subscribe, name]);
 
   const close = () => setModal(null);
@@ -58,7 +58,7 @@ const RecordSection = ({ title, tone, fields, subscribe, onCreate, onUpdate, onD
     }
   };
 
-  if (failed) return <LoadFailed />;
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <ListSkeleton />;
 
   return (

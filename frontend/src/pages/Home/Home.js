@@ -1,5 +1,6 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import usePortfolio from '../../hooks/usePortfolio';
+import useRustle from '../../hooks/useRustle';
 import { useCopy } from '../../content/copy/store';
 import { githubAvatar } from '../../content/avatar';
 import { area, isCurrent, newestFirst, skillGroups } from '../../content/records';
@@ -27,6 +28,7 @@ const Arrow = () => (
 const Home = () => {
   const { data, loading, failed, retry } = usePortfolio();
   const t = useCopy('home');
+  useRustle(styles.tree);
   const personal = data?.personal ?? {};
   // Availability lives on the contact record; only an open status earns the chip.
   const avail = data?.contact?.availability;
@@ -46,12 +48,18 @@ const Home = () => {
     .filter(([, name]) => name).map(pair => pair.join(':')).join('|');
   const stages = useMemo(() => stageKey.split('|').map((pair) => { const cut = pair.indexOf(':'); return { kind: pair.slice(0, cut), name: pair.slice(cut + 1) }; }), [stageKey]);
   const pipeline = useCallback((narrow) => pipelineScene(stages, narrow, t.pipelineLive), [stages, t.pipelineLive]);
-  const graph = useCallback((narrow) => skillsScene(skills, narrow), [skills]);
+  // The picture writes one name at a time, and the same name is marked in the list under it.
+  const tags = useRef(null);
+  const mark = useCallback((now) => {
+    [...(tags.current?.children ?? [])].forEach((item, i) => { if (i === now) item.dataset.on = ''; else delete item.dataset.on; });
+  }, []);
+  const graph = useCallback((narrow) => skillsScene(skills, narrow, mark), [skills, mark]);
 
   return (
     <>
       <section className={`page-column ${styles.hero}`}>
         <div className={styles.words}>
+          <div className={styles.lead}>
           {failed ? (
             <div className={styles.failed} role="alert">
               <p>{t.failed}</p>
@@ -75,8 +83,8 @@ const Home = () => {
                 )}
                 <ul className={styles.facts}>
                   {availability && <li><Chip tone="ok">{availability}</Chip></li>}
-                  {job?.company && <li><Chip tone="accent">{t.nowAt} {job.company}</Chip></li>}
-                  {town && <li><Chip tone="earth">{t.basedIn} {town}</Chip></li>}
+                  {job?.company && <li><Chip tone="pop">{t.nowAt} {job.company}</Chip></li>}
+                  {town && <li><Chip tone="second">{t.basedIn} {town}</Chip></li>}
                 </ul>
               </div>
               <h1 className={styles.name}>{personal.name}</h1>
@@ -84,11 +92,12 @@ const Home = () => {
               {pitch && <p className={styles.intro}>{pitch}</p>}
             </>
           )}
+          </div>
 
           <div className={styles.actions}>
             <Button variant="primary" size="lg" to="/experience" iconEnd={<Arrow />}>{t.viewExperience}</Button>
             <Button variant="glass" size="lg" to="/contact">{t.contact}</Button>
-            <CvButton data={data} size="lg" variant="outline" />
+            <CvButton data={data} size="lg" />
           </div>
         </div>
 
@@ -110,8 +119,8 @@ const Home = () => {
 
       {skills.length > 0 && (
         <section className={`page-column ${styles.flow} ${styles.flip}`}>
-          <DiagramWindow title={core.name || t.skillsWindow} label={`${t.skillsAlt} ${skills.join(', ')}.`} scene={graph} className={styles.window}>
-            <ul className={styles.tags}>
+          <DiagramWindow title={core.name || t.skillsWindow} label={`${t.skillsAlt} ${skills.join(', ')}.`} scene={graph} to={0.16} className={styles.window}>
+            <ul ref={tags} className={styles.tags} data-skills>
               {skills.map(skill => <li key={skill}><Chip>{skill}</Chip></li>)}
             </ul>
           </DiagramWindow>

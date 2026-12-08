@@ -210,7 +210,7 @@ const Contact = () => {
                 <div>
                   <dt>{t.emailHeading}</dt>
                   <dd className={styles.email}>
-                    <Button variant="glass" className={styles.copy} onClick={copy} iconEnd={<CopyIcon />}>
+                    <Button variant="glass" className={styles.copy} onClick={copy} done="copy" iconEnd={<CopyIcon />}>
                       <span className="sr-only">{t.copyEmail}: </span><span className={styles.address}>{email}</span>
                     </Button>
                     <a className={styles.link} href={`mailto:${email}`}>{t.mailApp}</a>

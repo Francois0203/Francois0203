@@ -1,6 +1,6 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useSyncExternalStore } from 'react';
 import { MdUpload, MdRestartAlt } from 'react-icons/md';
-import { subscribePersonal, updatePersonal, subscribeContact, updateContact, subscribeSocial } from '../../../../firebase/admin';
+import { subscribePersonal, updatePersonal, subscribeContact, updateContact, subscribeSocial, privateAccess, PRIVATE_KEYS } from '../../../../firebase/admin';
 import { uploadProfilePhoto, removeProfilePhoto } from '../../../../firebase/profile';
 import { githubAvatar } from '../../../../content/avatar';
 import { namesOf } from '../../../../content/records';
@@ -11,7 +11,7 @@ import useDraft from '../../hooks/useDraft';
 import Field, { Toggle, Input, Textarea } from '../../parts/Field';
 import TagInput from '../../parts/TagInput';
 import SaveBar from '../../parts/SaveBar';
-import { FormSkeleton, LoadFailed } from '../../parts/Skeletons';
+import { FormSkeleton, LoadFailed, Notice } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
 import styles from './PersonalSection.module.css';
 
@@ -42,6 +42,8 @@ const PRIVATE = [
 const PERSONAL_KEYS = [...ABOUT, ...PRIVATE].map(f => f.key);
 const CONTACT_KEYS = CONTACT.map(f => f.key);
 const MAX_MB = 30;
+const LOCKED = [...PRIVATE_KEYS.personal, ...PRIVATE_KEYS.contact];
+const LOCKED_NOTE = 'Private fields need the latest rules deployed. Everything else here can be edited and saved; the greyed-out fields are left untouched.';
 
 // Both documents arrive as one value, once each has answered.
 const subscribe = (cb, onErr) => {
@@ -69,6 +71,8 @@ const PersonalSection = () => {
   const { form, change, loaded, failed, dirty, saved, discard } = useDraft(subscribe, toForm, 'your details');
   const [photo, setPhoto] = useState({ url: '', path: '' });
   const [github, setGithub] = useState(null);
+  // True when the database refused the private half; those fields are then shown but cannot be changed.
+  const shut = useSyncExternalStore(privateAccess.subscribe, privateAccess.isShut, privateAccess.isShut);
   const fileRef = useRef(null);
 
   // The photo saves on its own, so it is read apart from the form.
@@ -127,7 +131,7 @@ const PersonalSection = () => {
     }
   };
 
-  if (failed) return <LoadFailed />;
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <FormSkeleton />;
 
   const shown = photo.url || github;
@@ -136,12 +140,13 @@ const PersonalSection = () => {
     <Field key={f.key} label={f.label} hint={f.hint} wide={f.textarea}>
       {f.textarea
         ? <Textarea rows={5} value={form[f.key]} onChange={e => set(f.key, e.target.value)} />
-        : <Input type="text" value={form[f.key]} onChange={e => set(f.key, e.target.value)} />}
+        : <Input type="text" value={form[f.key]} disabled={shut && LOCKED.includes(f.key)} onChange={e => set(f.key, e.target.value)} />}
     </Field>
   ));
 
   return (
     <div>
+      {shut && <Notice>{LOCKED_NOTE}</Notice>}
       <div className={`glass-well ${styles.photoRow}`}>
         <div className={styles.photo} data-busy={upload.busy ? '' : undefined}>
           {shown && <img key={shown} src={shown} alt="" />}

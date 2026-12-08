@@ -33,7 +33,7 @@ const InterestsSection = () => {
     }
   });
 
-  if (failed) return <LoadFailed />;
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <FormSkeleton fields={2} />;
 
   return (

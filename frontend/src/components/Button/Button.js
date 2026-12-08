@@ -1,7 +1,7 @@
 // One button for the whole site.
-// variant: primary | secondary | glass | outline | quiet | danger | save. size: sm | md | lg | cta. round: icon only.
+// variant: primary | secondary | glass | soft | quiet | danger | save. size: sm | md | lg | cta. round: icon only.
 // Async: return a promise from onClick (or pass status) and it folds into a circle with a spinner, then a tick or a cross.
-// to / href render a link that looks the same. pressed makes it a toggle.
+// to / href render a link that looks the same. pressed makes it a toggle. mute: the caller plays its own sound instead. pop: the marigold one.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCopy } from '../../content/copy/store';
@@ -26,8 +26,8 @@ const Mark = ({ status, ring }) => (
 );
 
 const Button = ({
-  variant = 'glass', size = 'md', round = false, icon, iconEnd, status, ring = false, holdFor = 1500,
-  magnetic, pressed, to, href, disabled = false, onClick, onPointerDown, className = '', children, ...rest
+  variant = 'glass', size = 'md', round = false, icon, iconEnd, status, ring = false, holdFor = 1500, done = 'success',
+  magnetic, pressed, mute = false, pop = false, to, href, disabled = false, onClick, onPointerDown, onPointerEnter, className = '', children, ...rest
 }) => {
   const words = useCopy('a11y');
   const [inner, setInner] = useState('idle');
@@ -40,12 +40,12 @@ const Button = ({
 
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
-  // The result has its own sound, whoever drives the status.
+  // The result has its own sound, whoever drives the status. A button may name its own sound for a success.
   const last = useRef(now);
   useEffect(() => {
-    if (last.current !== now && (now === 'success' || now === 'error')) sound.play(now);
+    if (last.current !== now && (now === 'success' || now === 'error')) sound.play(now === 'success' ? done : now);
     last.current = now;
-  }, [now]);
+  }, [now, done]);
 
   const run = useCallback(async (promise) => {
     setInner('loading');
@@ -60,19 +60,32 @@ const Button = ({
     if (alive.current) setInner('idle');
   }, [holdFor]);
 
+  // A toggle answers with its own on or off sound, so only a plain button pops under the finger.
+  const pops = !mute && pressed === undefined;
   const down = (e) => {
-    if (!busy && !disabled) sound.play(size === 'cta' ? 'thock' : 'tick');
+    if (pops && !busy && !disabled) sound.play(size === 'cta' ? 'thock' : 'press');
     onPointerDown?.(e);
+  };
+
+  // Only the big buttons answer the pointer arriving, and only just.
+  const enter = (e) => {
+    if (big && !busy && !disabled && !mute && e.pointerType === 'mouse') sound.play('hover');
+    onPointerEnter?.(e);
   };
 
   const click = (e) => {
     if (busy || disabled) { e.preventDefault(); return; }
-    // A press from the keyboard has no finger-down, so it gets the tap here.
-    if (pressed !== undefined) sound.play(pressed ? 'off' : 'on');
-    else if (e.detail === 0) sound.play(size === 'cta' ? 'thock' : 'tick');
-    else if (size !== 'cta') sound.play('tock');
+    if (!mute && pressed !== undefined) sound.play(pressed ? 'off' : 'on');
     const result = onClick?.(e);
-    if (status === undefined && result && typeof result.then === 'function') run(result);
+    const waits = result && typeof result.then === 'function';
+    if (pops) {
+      // A press from the keyboard has no finger-down, so it gets the pop here.
+      if (e.detail === 0) sound.play(size === 'cta' ? 'thock' : 'press');
+      // One action, one answer: when a result or a new page is about to sound, the let-go stays silent.
+      // It waits a moment, so a window or a switch this press opened can speak instead.
+      else if (!waits && status === undefined && !to) setTimeout(() => sound.play('release'), 30);
+    }
+    if (status === undefined && waits) run(result);
   };
 
   // The light follows the pointer, and big buttons lean toward it. Written straight to the element, never through state.
@@ -98,13 +111,14 @@ const Button = ({
   };
 
   const spoken = { loading: words.working, success: words.done, error: words.failed }[now] ?? '';
-  const classes = [styles.button, styles[variant], styles[size], round ? styles.round : '', now === 'error' ? styles.failed : '', className].filter(Boolean).join(' ');
+  const classes = [styles.button, styles[variant], styles[size], round ? styles.round : '', pop ? styles.pop : '', now === 'error' ? styles.failed : '', className].filter(Boolean).join(' ');
   const shared = {
     ref: node,
     className: classes,
     'data-status': busy ? now : undefined,
     'data-pressed': pressed ? '' : undefined,
     onPointerDown: down,
+    onPointerEnter: enter,
     onPointerMove: move,
     onPointerLeave: leave,
     onClick: click,

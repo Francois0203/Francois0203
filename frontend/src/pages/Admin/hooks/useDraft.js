@@ -3,7 +3,7 @@ import { toast } from '../../../components/Toast';
 import useUnsaved from './useUnsaved';
 
 // An editable copy of live data. While it has unsaved edits, incoming updates never overwrite it.
-// `subscribe` and `toForm` must be stable (defined outside the component).
+// `subscribe` and `toForm` must be stable (defined outside the component). `failed` holds the error code when there is one.
 const useDraft = (subscribe, toForm, what) => {
   const [form, setForm] = useState(() => toForm(undefined));
   const [loaded, setLoaded] = useState(false);
@@ -20,7 +20,7 @@ const useDraft = (subscribe, toForm, what) => {
       setLoaded(true);
     },
     // A failed load never becomes an empty form: saving that would wipe what is stored.
-    () => { setFailed(true); toast.error(`Failed to load ${what}`); },
+    (err) => { setFailed(err?.code || true); toast.error(`Failed to load ${what}`); },
   ), [subscribe, toForm, what]);
 
   const change = useCallback((updater) => {

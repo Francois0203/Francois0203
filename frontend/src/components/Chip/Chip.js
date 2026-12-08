@@ -2,7 +2,7 @@ import { sound } from '../../audio';
 import styles from './Chip.module.css';
 
 // A small glass pill. Plain by default; give it onToggle and it becomes a switch you can press on and off.
-// tone: accent | earth | info | warn | ok | danger colours the dot.
+// tone: accent | second | info | warn | ok | danger | pop colours the dot.
 const Chip = ({ tone, dot = false, pressed = false, onToggle, className = '', children, ...rest }) => {
   const classes = ['glass-chip', styles.chip, className].filter(Boolean).join(' ');
   const inside = <>{(dot || tone) && <span className={styles.dot} aria-hidden="true" />}{children}</>;

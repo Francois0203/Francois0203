@@ -12,7 +12,7 @@ export const correlatorScene = ({ dishes = '', correlator = '', beam = '' }, nar
   const SIGNAL = count, NODE = count * 2, BEAM = NODE + 1, OUT = NODE + 2;
 
   return {
-    palette: ['--accent', '--earth', '--info'],
+    palette: ['--accent', '--pop', '--info'],
     breeze: 0.25,
     aspect: narrow ? '4 / 4.7' : '4 / 3.3',
     labels: [

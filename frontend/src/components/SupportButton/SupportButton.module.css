@@ -1,0 +1,132 @@
+.wrap { position: relative; display: inline-flex; }
+
+/* Glossy marigold: lighter at the top, with a warm shadow under it. The shadow colour is set here because a gradient cannot be mixed into one. */
+.wrap .button {
+    --bg: linear-gradient(180deg, color-mix(in oklch, var(--pop-fill) 80%, white), var(--pop-fill));
+    --glow: rgb(255 255 255 / 0.6);
+    --dip: rgb(90 50 0 / 0.22);
+    --cast: color-mix(in oklch, color-mix(in oklch, var(--pop-fill) 50%, black) 60%, transparent);
+    --pad: 1.7rem;
+    width: 100%;
+    font-weight: 650;
+}
+
+/* A band of light that crosses the face once. It sits over the face and under the words. */
+.sweep {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: var(--r-pill);
+    pointer-events: none;
+}
+
+.sweep::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 38%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.5) 50%, transparent);
+    opacity: 0;
+    transform: translate3d(-130%, 0, 0) skewX(-20deg);
+}
+
+.wrap[data-seen] .sweep::before { animation: arrive 1100ms 250ms var(--ease) both; }
+.wrap .button:active .sweep { opacity: 0; }
+
+@keyframes arrive {
+    0% { opacity: 0; transform: translate3d(-130%, 0, 0) skewX(-20deg); }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(330%, 0, 0) skewX(-20deg); }
+}
+
+/* The same band under another name, so the hover can start it again. */
+@keyframes sweep {
+    0% { opacity: 0; transform: translate3d(-130%, 0, 0) skewX(-20deg); }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(330%, 0, 0) skewX(-20deg); }
+}
+
+.heart { position: relative; display: inline-flex; margin-left: -0.15rem; }
+.heart > svg { width: 1.4em; height: 1.4em; overflow: visible; transform-origin: 50% 58%; }
+.fill { opacity: 0; transition: opacity 220ms var(--ease); }
+
+.out { display: inline-flex; margin-left: -0.1rem; opacity: 0.6; transition: transform var(--t) var(--spring), opacity var(--t-fast) var(--ease); }
+.out svg { width: 0.9em; height: 0.9em; }
+
+/* Once pressed, the heart stays full. */
+.wrap[data-loved] .fill,
+.wrap .button:focus-visible .fill,
+.wrap .button:active .fill { opacity: 1; }
+
+.wrap .button:focus-visible .heart > svg { animation: beat 1200ms var(--ease) infinite; }
+
+@media (hover: hover) {
+    .wrap .button:hover .fill { opacity: 1; }
+    .wrap .button:hover .heart > svg { animation: beat 1200ms var(--ease) infinite; }
+    .wrap .button:hover .sweep { transform: translate3d(0, -1.5px, 0); }
+    .wrap .button:hover .sweep::before { animation: sweep 900ms var(--ease) both; }
+    .wrap .button:hover .out { opacity: 1; transform: translate3d(2px, -2px, 0); }
+}
+
+/* Two quick beats and a rest, like a real one. */
+@keyframes beat {
+    0%, 52%, 100% { transform: scale(1); }
+    12% { transform: scale(1.2); }
+    24% { transform: scale(0.98); }
+    36% { transform: scale(1.12); }
+}
+
+/* The press: one bigger thump. Listed after the beat so it wins while it plays. */
+.wrap .button .heart > svg.pulse { animation: pulse 520ms var(--squish) both; }
+
+@keyframes pulse {
+    0% { transform: scale(0.72); }
+    100% { transform: scale(1); }
+}
+
+/* Small hearts that leave the big one and float up and away. */
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; color: var(--pop-fill); }
+
+.burst svg {
+    position: absolute;
+    left: -0.45rem;
+    top: -0.45rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    /* The site caps every svg at its parent's width, and this parent has none. */
+    max-width: none;
+    opacity: 0;
+    animation: fly 1050ms var(--ease-out) var(--wait, 0ms) both;
+}
+
+.burst svg:nth-child(1) { --x: -2.6rem; --y: -3.1rem; --turn: -24deg; --size: 1; }
+.burst svg:nth-child(2) { --x: -0.9rem; --y: -4.2rem; --turn: 12deg; --size: 1.35; --wait: 40ms; }
+.burst svg:nth-child(3) { --x: 1.3rem; --y: -3.6rem; --turn: 26deg; --size: 0.8; --wait: 20ms; }
+.burst svg:nth-child(4) { --x: 3rem; --y: -2.7rem; --turn: 34deg; --size: 1.1; --wait: 70ms; }
+.burst svg:nth-child(5) { --x: -3.7rem; --y: -1.5rem; --turn: -38deg; --size: 0.7; --wait: 60ms; }
+.burst svg:nth-child(6) { --x: 0.4rem; --y: -5rem; --turn: -8deg; --size: 0.9; --wait: 110ms; }
+
+@keyframes fly {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.3); }
+    25% { opacity: 1; }
+    65% { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(var(--x), var(--y), 0) rotate(var(--turn)) scale(var(--size)); }
+}
+
+/* Motion off: the heart still fills, and nothing beats, sweeps or flies. */
+@media (prefers-reduced-motion: reduce) {
+    .sweep, .burst { display: none; }
+    .wrap .button .heart > svg, .wrap .button .heart > svg.pulse { animation: none; }
+    .fill, .out { transition: none; }
+    .wrap .button:hover .out { transform: none; }
+}
+
+[data-no-animations='true'] .sweep,
+[data-no-animations='true'] .burst { display: none; }
+[data-no-animations='true'] .wrap .button .heart > svg { animation: none; }
+[data-no-animations='true'] .wrap .button:hover .out { transform: none; }

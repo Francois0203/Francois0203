@@ -4,16 +4,17 @@ import { subscribeGitHubProjects, deleteGitHubProject, reorderCollection } from 
 import { toast } from '../../../../components/Toast';
 import KebabMenu from '../../../../components/KebabMenu';
 import { SortableList, DragHandle, moveItems } from '../../parts/Sortable';
-import { ListSkeleton } from '../../parts/Skeletons';
+import { ListSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
 
 const GitHubSection = () => {
   const [projects, setProjects] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => subscribeGitHubProjects(
     (rows) => { setProjects(rows); setLoaded(true); },
-    () => { setLoaded(true); toast.error('Failed to load GitHub projects'); },
+    (err) => { setFailed(err?.code || true); toast.error('Failed to load GitHub projects'); },
   ), []);
 
   const handleReorder = async (next) => {
@@ -37,6 +38,7 @@ const GitHubSection = () => {
     }
   };
 
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <ListSkeleton />;
 
   return (

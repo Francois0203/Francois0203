@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { subscribeStudioSites } from '../../../../firebase/admin';
 import { toast } from '../../../../components/Toast';
-import { ListSkeleton } from '../../parts/Skeletons';
+import { ListSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
 
 const SOURCE_LABEL = {
@@ -15,12 +15,14 @@ const SOURCE_LABEL = {
 const StudioSection = () => {
   const [sites, setSites] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => subscribeStudioSites(
     (rows) => { setSites(rows); setLoaded(true); },
-    () => { setLoaded(true); toast.error('Failed to load client sites'); },
+    (err) => { setFailed(err?.code || true); toast.error('Failed to load client sites'); },
   ), []);
 
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <ListSkeleton />;
 
   return (

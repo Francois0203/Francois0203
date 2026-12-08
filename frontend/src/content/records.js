@@ -86,3 +86,12 @@ export const monthsOf = (r, now = new Date()) => {
   }
   return Math.max(1, end - start + 1);
 };
+
+// The support link as the pages show it, or null when it is off, has no safe address or has no words to show.
+export const supportOf = (donation) => {
+  const link = clean(donation?.link);
+  const title = clean(donation?.title);
+  const button = clean(donation?.buttonText) || title;
+  if (donation?.enabled !== true || !/^https:\/\//i.test(link) || !button) return null;
+  return { link, title: title || button, button, text: clean(donation?.message) };
+};

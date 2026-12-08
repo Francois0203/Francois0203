@@ -1,6 +1,7 @@
 // Form fields in glass wells. Field wraps any control with its label, hint and error; Input, Textarea and Select are the controls.
 // <Field label="Email" error={msg} hint="..."><Input type="email" ... /></Field>
-import { cloneElement, useId } from 'react';
+import { cloneElement, useEffect, useId } from 'react';
+import { sound } from '../../audio';
 import styles from './Field.module.css';
 
 const Warn = () => (
@@ -15,6 +16,14 @@ const Field = ({ label, hint, error, valid, required, className = '', children }
   const id = useId();
   const noteId = `${id}-note`;
   const state = error ? 'error' : valid ? 'valid' : undefined;
+  const wrong = Boolean(error);
+
+  // A new error knocks once. It waits a beat, so a failed send's own sound comes first and stands in for it.
+  useEffect(() => {
+    if (!wrong) return undefined;
+    const timer = setTimeout(() => sound.play('invalid'), 40);
+    return () => clearTimeout(timer);
+  }, [wrong]);
   return (
     <div className={`${styles.field} ${className}`} data-state={state}>
       {label && <label htmlFor={id} className={styles.label}>{label}{required && <span className={styles.need} aria-hidden="true"> *</span>}</label>}

@@ -34,7 +34,7 @@ export const clusterScene = ({ cluster = '', services = [], api = '', stores = [
   const FRAME = 0, API = 6, CALLS = 7, STORE = 8, READS = 11;
 
   return {
-    palette: ['--accent', '--earth', '--ink-3', '--tree-leaf-4', '--info'],
+    palette: ['--accent', '--pop', '--ink-3', '--tree-leaf-4', '--info'],
     breeze: 0.25,
     aspect: narrow ? `4 / ${(total * 0.37).toFixed(2)}` : `16 / ${(total * 1.12).toFixed(2)}`,
     labels: [

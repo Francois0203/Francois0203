@@ -3,7 +3,7 @@ import { MdDeleteOutline, MdReply } from 'react-icons/md';
 import { subscribeMessages, deleteMessage } from '../../../../firebase/admin';
 import { toast } from '../../../../components/Toast';
 import KebabMenu from '../../../../components/KebabMenu';
-import { ListSkeleton } from '../../parts/Skeletons';
+import { ListSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
 import styles from './MessagesSection.module.css';
 
@@ -16,10 +16,11 @@ const when = (ts) => {
 const MessagesSection = () => {
   const [messages, setMessages] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => subscribeMessages(
     (rows) => { setMessages(rows); setLoaded(true); },
-    () => { setLoaded(true); toast.error('Failed to load messages'); },
+    (err) => { setFailed(err?.code || true); toast.error('Failed to load messages'); },
   ), []);
 
   const remove = async (id) => {
@@ -32,6 +33,7 @@ const MessagesSection = () => {
     }
   };
 
+  if (failed) return <LoadFailed why={failed} />;
   if (!loaded) return <ListSkeleton />;
   if (messages.length === 0) return <p className={`glass-well ${formStyles.empty}`}>No messages yet.</p>;
 

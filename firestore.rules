@@ -67,7 +67,7 @@ service cloud.firestore {
       allow get: if doc in ['personal', 'contact', 'social', 'donation', 'skills', 'interests', 'copy'] || isAdmin();
       allow list, delete: if isAdmin();
       allow create, update: if isAdmin()
-        && doc in ['personal', 'contact', 'social', 'donation', 'skills', 'interests', 'copy', 'githubConfig', 'story']
+        && doc in ['personal', 'contact', 'social', 'donation', 'skills', 'interests', 'copy', 'githubConfig']
         && validPortfolio(doc, request.resource.data);
     }
 
@@ -97,9 +97,6 @@ service cloud.firestore {
       allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create: if false;
       allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['order']) && request.resource.data.order is number;
     }
-
-    // Left over from the story site, which no page reads any more. Closed to visitors until it is deleted or used again.
-    match /storyChapters/{doc}  { allow read, write: if isAdmin(); }
 
     // Letters arrive only through the sendMessage function, which checks for spam first.
     // The admin may read and delete them. Rate limit records are server only.

@@ -40,10 +40,10 @@ const MOSS = '#4c7a3b';
 const MOSS_INK = '#355f24';
 const MOSS_LIGHT = '#b7d5ad';
 const MOSS_BRIGHT = '#90b883';
-const CLAY = '#a55124';
-const CLAY_INK = '#853807';
-const CLAY_SOFT = '#fee9df';
-const CLAY_LIGHT = '#e09673';
+const LAKE = '#3a7390';
+const LAKE_INK = '#225973';
+const LAKE_SOFT = '#e2f0f8';
+const LAKE_LIGHT = '#84b2cb';
 
 const SIDE_W = 60;
 const PAD = 12;
@@ -63,7 +63,7 @@ const s = StyleSheet.create({
   title: { marginTop: '1.4mm', fontSize: 11.5, fontWeight: 500, color: MOSS_LIGHT },
   reach: { flexDirection: 'row', flexWrap: 'wrap', marginTop: '3.4mm' },
   reachItem: { flexDirection: 'row', alignItems: 'center', marginRight: '4.5mm', marginTop: '1mm' },
-  reachDot: { width: '1.3mm', height: '1.3mm', borderRadius: '0.65mm', marginRight: '1.5mm', backgroundColor: CLAY_LIGHT },
+  reachDot: { width: '1.3mm', height: '1.3mm', borderRadius: '0.65mm', marginRight: '1.5mm', backgroundColor: LAKE_LIGHT },
   reachText: { fontSize: 8, color: FOREST_TEXT, textDecoration: 'none' },
   photo: { width: '25mm', height: '25mm', borderRadius: '4mm', objectFit: 'cover' },
   hairline: { height: '1mm', backgroundColor: MOSS },
@@ -93,7 +93,7 @@ const s = StyleSheet.create({
   entryGap: { paddingTop: '2.5mm' },
   entryHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   role: { flex: 1, fontSize: 9.6, fontWeight: 600, lineHeight: 1.25, marginRight: '3mm', color: INK },
-  when: { fontSize: 7.2, fontWeight: 600, lineHeight: 1, borderRadius: '1.2mm', paddingVertical: '0.9mm', paddingHorizontal: '1.8mm', color: CLAY_INK, backgroundColor: CLAY_SOFT },
+  when: { fontSize: 7.2, fontWeight: 600, lineHeight: 1, borderRadius: '1.2mm', paddingVertical: '0.9mm', paddingHorizontal: '1.8mm', color: LAKE_INK, backgroundColor: LAKE_SOFT },
   org: { marginTop: '0.3mm', fontSize: 8.3, fontWeight: 500, color: MOSS_INK },
   text: { marginTop: '0.8mm', color: INK_2 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', marginTop: '1.4mm' },
@@ -104,7 +104,7 @@ const s = StyleSheet.create({
   groupGap: { marginTop: '2.2mm' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginRight: '-1mm' },
   chip: { fontSize: 6.9, lineHeight: 1, color: INK_2, backgroundColor: '#ffffff', borderWidth: 0.7, borderColor: EDGE, borderRadius: '1mm', paddingVertical: '0.8mm', paddingHorizontal: '1.5mm', marginRight: '1mm', marginBottom: '1mm' },
-  cert: { borderLeftWidth: 2, borderColor: CLAY, paddingLeft: '2.2mm', paddingVertical: '0.6mm' },
+  cert: { borderLeftWidth: 2, borderColor: LAKE, paddingLeft: '2.2mm', paddingVertical: '0.6mm' },
   certEarned: { borderColor: MOSS },
   itemTitle: { fontSize: 8.2, fontWeight: 600, lineHeight: 1.3, color: INK },
   itemText: { fontSize: 7.4, color: INK_3, marginTop: '0.3mm' },

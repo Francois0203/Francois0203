@@ -4,6 +4,8 @@ import { NAV_LINKS } from '../Nav';
 import usePortfolio from '../../hooks/usePortfolio';
 import useSecretAdminEntry from '../../hooks/useSecretAdminEntry';
 import { useCopy } from '../../content/copy/store';
+import { supportOf } from '../../content/records';
+import { Heart } from '../SupportButton';
 import styles from './Footer.module.css';
 
 const Out = () => (
@@ -15,7 +17,9 @@ const Footer = () => {
   const t = useCopy('shell');
   const site = useCopy('site');
   const words = useCopy('a11y');
+  const about = useCopy('about');
   const { data } = usePortfolio();
+  const support = supportOf(data?.donation);
   const tap = useSecretAdminEntry();
   const name = data?.personal?.name ?? '';
   const profiles = (data?.social ?? []).filter(p => /^https:\/\//.test(p?.url ?? ''));
@@ -27,6 +31,11 @@ const Footer = () => {
           <Logo size={34} />
           <p className={styles.name}>{name}</p>
           <p className={styles.line}>{t.footerLead}</p>
+          {support && (
+            <a className={styles.support} href={support.link} target="_blank" rel="noopener noreferrer">
+              <Heart className={styles.heart} />{support.title}<span className="sr-only"> ({about.supportNewTab})</span><Out />
+            </a>
+          )}
         </div>
 
         <nav className={styles.col} aria-label={words.pagesNav}>

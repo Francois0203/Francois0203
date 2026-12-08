@@ -2,8 +2,8 @@
 
 /* Section colours. The fill is strong enough for pale text by day and dark text at night. */
 .ui {
-    --tone: light-dark(var(--clay-600), var(--clay-400));
-    --tone-text: light-dark(var(--clay-700), var(--clay-300));
+    --tone: light-dark(var(--marigold-600), var(--marigold-400));
+    --tone-text: light-dark(var(--marigold-700), var(--marigold-300));
     --on-tone: light-dark(var(--stone-0), var(--night-975));
     --tone-wash: color-mix(in oklch, var(--tone) 16%, transparent);
     accent-color: var(--tone);
@@ -13,7 +13,7 @@
 .ui[data-tone='lichen'], .ui [data-tone='lichen'] { --tone: light-dark(var(--lichen-600), var(--lichen-400)); --tone-text: light-dark(var(--lichen-700), var(--lichen-300)); }
 .ui[data-tone='moss'], .ui [data-tone='moss'] { --tone: light-dark(var(--moss-600), var(--moss-400)); --tone-text: light-dark(var(--moss-700), var(--moss-300)); }
 .ui[data-tone='lake'], .ui [data-tone='lake'] { --tone: light-dark(var(--lake-600), var(--lake-400)); --tone-text: light-dark(var(--lake-700), var(--lake-300)); }
-.ui[data-tone='clay'], .ui [data-tone='clay'] { --tone: light-dark(var(--clay-600), var(--clay-400)); --tone-text: light-dark(var(--clay-700), var(--clay-300)); }
+.ui[data-tone='marigold'], .ui [data-tone='marigold'] { --tone: light-dark(var(--marigold-600), var(--marigold-400)); --tone-text: light-dark(var(--marigold-700), var(--marigold-300)); }
 .ui [data-tone] { --tone-wash: color-mix(in oklch, var(--tone) 16%, transparent); }
 
 .ui ::selection { background: var(--tone); color: var(--on-tone); }
