@@ -1,40 +1,178 @@
-/* A still, matte ground lit softly from the top. Nothing here moves. */
 .backdrop {
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
+    background: linear-gradient(180deg, var(--sky-top), var(--ground) 62%);
     pointer-events: none;
-    background: radial-gradient(110% 70% at 50% -10%, var(--ground-2), transparent 62%), var(--ground);
+    contain: strict;
 }
 
-.grain {
+/* By day the warm patch is the sun; at night the same patch is the moon's glow. */
+.fields {
     position: absolute;
     inset: 0;
-    opacity: var(--grain);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background:
+        radial-gradient(52vmax 44vmax at 88% -6%, var(--sky-sun), transparent 68%),
+        radial-gradient(46vmax 40vmax at -8% 28%, var(--sky-leaf), transparent 70%),
+        radial-gradient(50vmax 38vmax at 100% 78%, var(--sky-lake), transparent 70%),
+        radial-gradient(44vmax 34vmax at 18% 108%, var(--sky-low), transparent 70%);
 }
 
-/* Tap rings sit above the page and only move with transforms. */
-.light {
-    position: fixed;
+.contours {
+    position: absolute;
+    inset: -2%;
+    background: var(--contour);
+    -webkit-mask: url('../../assets/backdrop/contours.svg') center / cover no-repeat;
+    mask: url('../../assets/backdrop/contours.svg') center / cover no-repeat;
+}
+
+/* A handful of stars, each painted once. Only the night theme shows this layer. */
+.stars {
+    position: absolute;
     inset: 0;
-    z-index: var(--z-overlay);
-    overflow: hidden;
-    pointer-events: none;
+    opacity: var(--stars);
+    background-image:
+        radial-gradient(1.1px 1.1px at 12% 14%, rgb(226 240 248 / 0.9) 50%, transparent 51%),
+        radial-gradient(1px 1px at 27% 31%, rgb(226 240 248 / 0.55) 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 41% 9%, rgb(226 240 248 / 0.8) 50%, transparent 51%),
+        radial-gradient(1px 1px at 58% 22%, rgb(226 240 248 / 0.5) 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 69% 6%, rgb(255 244 214 / 0.8) 50%, transparent 51%),
+        radial-gradient(1px 1px at 81% 34%, rgb(226 240 248 / 0.6) 50%, transparent 51%),
+        radial-gradient(1.3px 1.3px at 93% 44%, rgb(226 240 248 / 0.7) 50%, transparent 51%),
+        radial-gradient(1px 1px at 6% 47%, rgb(226 240 248 / 0.45) 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 34% 55%, rgb(226 240 248 / 0.4) 50%, transparent 51%),
+        radial-gradient(1px 1px at 52% 41%, rgb(255 244 214 / 0.55) 50%, transparent 51%),
+        radial-gradient(1px 1px at 74% 58%, rgb(226 240 248 / 0.35) 50%, transparent 51%),
+        radial-gradient(1.1px 1.1px at 19% 68%, rgb(226 240 248 / 0.3) 50%, transparent 51%),
+        radial-gradient(1px 1px at 88% 17%, rgb(226 240 248 / 0.75) 50%, transparent 51%),
+        radial-gradient(1px 1px at 47% 27%, rgb(226 240 248 / 0.5) 50%, transparent 51%);
 }
 
-.ring {
-    position: fixed;
-    width: 20px;
-    height: 20px;
-    margin: -10px 0 0 -10px;
+/* The moon sits in the side margin, so page content never covers half of it. */
+.stars::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at calc(100% - 4.75rem) 9.5rem, rgb(232 242 247 / 0.82) 0 1.05rem, rgb(226 240 248 / 0.16) 1.12rem, rgb(226 240 248 / 0.05) 3.4rem, transparent 8rem);
+}
+
+/* Narrow screens have no free margin, so they keep the stars only. */
+@media (max-width: 84rem) {
+    .stars::before {
+        display: none;
+    }
+}
+
+/* The air: a few specks, each its own tiny layer. Only transform and opacity ever change, so they cost almost nothing. */
+.air { position: absolute; inset: 0; }
+
+.mote {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--s) * 3);
+    height: calc(var(--s) * 3);
+    margin: calc(var(--s) * -1.5);
     border-radius: 50%;
-    border: 1.5px solid var(--ink-3);
-    animation: wave 700ms var(--ease-out) forwards;
+    /* A bright middle with a soft edge painted in: no blur filter to pay for. */
+    background: radial-gradient(circle, var(--speck) 0 16%, color-mix(in srgb, var(--speck) 30%, transparent) 34%, transparent 68%);
+    opacity: 0;
+    will-change: transform, opacity;
+    animation:
+        drift var(--d) linear var(--delay) infinite,
+        sway calc(var(--d) / 4) ease-in-out var(--delay) infinite alternate,
+        show var(--d) ease-in-out var(--delay) infinite;
 }
 
-@keyframes wave {
-    from { transform: scale(0.4); opacity: 0.7; }
-    to { transform: scale(5); opacity: 0; }
+/* By day they are pollen and dust in the sun, rising slowly. Every third one is a paler fleck. */
+.mote { --speck: var(--mote-warm); }
+.mote:nth-child(3n) { --speck: var(--mote); }
+
+.mote:nth-child(1) { --x: 6%; --y: 78%; --s: 5px; --dx: 7vw; --dy: -26vh; --sway: 14px; --d: 38s; --delay: -12.3s; --o: 0.7; }
+.mote:nth-child(2) { --x: 17%; --y: 34%; --s: 4px; --dx: -5vw; --dy: -18vh; --sway: 10px; --d: 31s; --delay: -4.7s; --o: 0.55; }
+.mote:nth-child(3) { --x: 29%; --y: 88%; --s: 7px; --dx: 9vw; --dy: -30vh; --sway: 18px; --d: 44s; --delay: -28.6s; --o: 0.6; }
+.mote:nth-child(4) { --x: 38%; --y: 52%; --s: 4px; --dx: 4vw; --dy: -16vh; --sway: 9px; --d: 27s; --delay: -2.0s; --o: 0.5; }
+.mote:nth-child(5) { --x: 47%; --y: 18%; --s: 5px; --dx: -6vw; --dy: -12vh; --sway: 12px; --d: 35s; --delay: -18.8s; --o: 0.6; }
+.mote:nth-child(6) { --x: 55%; --y: 72%; --s: 16px; --dx: 6vw; --dy: -22vh; --sway: 16px; --d: 52s; --delay: -19.0s; --o: 0.3; }
+.mote:nth-child(7) { --x: 63%; --y: 40%; --s: 4px; --dx: -4vw; --dy: -20vh; --sway: 10px; --d: 29s; --delay: -1.7s; --o: 0.55; }
+.mote:nth-child(8) { --x: 71%; --y: 90%; --s: 5px; --dx: 8vw; --dy: -28vh; --sway: 15px; --d: 41s; --delay: -20.8s; --o: 0.7; }
+.mote:nth-child(9) { --x: 79%; --y: 26%; --s: 4px; --dx: 5vw; --dy: -14vh; --sway: 8px; --d: 33s; --delay: -1.2s; --o: 0.5; }
+.mote:nth-child(10) { --x: 87%; --y: 62%; --s: 7px; --dx: -7vw; --dy: -24vh; --sway: 17px; --d: 47s; --delay: -20.4s; --o: 0.55; }
+.mote:nth-child(11) { --x: 94%; --y: 12%; --s: 4px; --dx: -3vw; --dy: -10vh; --sway: 9px; --d: 26s; --delay: -1.8s; --o: 0.5; }
+.mote:nth-child(12) { --x: 12%; --y: 10%; --s: 18px; --dx: 5vw; --dy: -14vh; --sway: 14px; --d: 58s; --delay: -5.3s; --o: 0.26; }
+.mote:nth-child(13) { --x: 44%; --y: 96%; --s: 5px; --dx: -8vw; --dy: -32vh; --sway: 13px; --d: 37s; --delay: -15.7s; --o: 0.65; }
+.mote:nth-child(14) { --x: 83%; --y: 82%; --s: 4px; --dx: 6vw; --dy: -18vh; --sway: 11px; --d: 30s; --delay: -24.8s; --o: 0.6; }
+
+@keyframes drift { to { translate: var(--dx) var(--dy); } }
+@keyframes sway { from { transform: translate3d(calc(var(--sway) * -1), 0, 0); } to { transform: translate3d(var(--sway), 0, 0); } }
+@keyframes show { 0%, 100% { opacity: 0; } 18%, 82% { opacity: var(--o); } }
+
+/* At night the odd ones are fireflies: warm, wandering less, and glowing on and off. */
+[data-theme='dark'] .mote:nth-child(odd) {
+    --speck: var(--mote-warm);
+    --dx: calc(var(--s) * 9);
+    --dy: calc(var(--s) * -7);
+    --sway: 22px;
+    animation-name: drift, sway, blink;
 }
+
+/* The even ones are far glints that stay put and twinkle. */
+[data-theme='dark'] .mote:nth-child(even) {
+    --speck: var(--mote);
+    width: 7px;
+    height: 7px;
+    margin: -3.5px;
+    animation: twinkle calc(var(--d) / 5) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 0; }
+    7% { opacity: var(--o); }
+    16% { opacity: calc(var(--o) * 0.2); }
+    27% { opacity: var(--o); }
+    40% { opacity: calc(var(--o) * 0.12); }
+    52% { opacity: calc(var(--o) * 0.9); }
+    65% { opacity: calc(var(--o) * 0.2); }
+    77% { opacity: var(--o); }
+    90% { opacity: calc(var(--o) * 0.25); }
+}
+@keyframes twinkle { from { opacity: calc(var(--o) * 0.25); } to { opacity: var(--o); } }
+
+/* nth-child(n) only lifts this above the night rules, which set the whole animation again. */
+[data-paused] .mote:nth-child(n),
+[data-paused] .streak { animation-play-state: paused; }
+
+/* Now and then, at night only, one faint shooting star. It is seen for about a second in every forty. */
+.streak {
+    position: absolute;
+    top: 14%;
+    left: 58%;
+    width: 7rem;
+    height: 1.5px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, transparent, var(--mote));
+    opacity: 0;
+    rotate: 158deg;
+    display: none;
+}
+[data-theme='dark'] .streak { display: block; will-change: transform, opacity; animation: fall 41s linear -20s infinite; }
+@keyframes fall {
+    0%, 96.8% { opacity: 0; transform: translate3d(0, 0, 0); }
+    97.4% { opacity: 0.7; }
+    99.4% { opacity: 0; transform: translate3d(22vw, 0, 0); }
+    100% { opacity: 0; transform: translate3d(22vw, 0, 0); }
+}
+
+/* A phone and a weak machine get fewer. */
+@media (max-width: 40rem) { .mote:nth-child(n + 9) { display: none; } }
+[data-tier='low'] .mote:nth-child(n + 7) { display: none; }
+
+/* Motion off: the specks stay where they are, as part of the still picture. */
+@media (prefers-reduced-motion: reduce) {
+    .mote, [data-theme='dark'] .mote:nth-child(n) { animation: none; opacity: calc(var(--o) * 0.7); will-change: auto; }
+    [data-theme='dark'] .streak { display: none; }
+}
+[data-no-animations='true'] .mote,
+[data-no-animations='true'][data-theme='dark'] .mote:nth-child(n) { animation: none; opacity: calc(var(--o) * 0.7); will-change: auto; }
+[data-no-animations='true'][data-theme='dark'] .streak, [data-tier='low'] .streak { display: none; }

@@ -158,13 +158,14 @@ exports.sendMessage = onCall(
     if (Number(request.rawRequest?.headers?.['content-length'] ?? 0) > MAX_BODY_BYTES) {
       throw new HttpsError('invalid-argument', 'The message is too long.');
     }
-    const d = request.data ?? {};
+    const d = request.data !== null && typeof request.data === 'object' ? request.data : {};
     const name = oneLine(text(d.name, 100));
     const email = text(d.email, 254);
     const message = text(d.message, 5000);
 
     // Bots fill the hidden field or post instantly. They get a quiet fake success.
-    if (text(d.company, 200) || Number(d.elapsed) < LIMITS.minFillMs) {
+    // Written as 'not at least', so a missing or made-up time counts as too fast.
+    if (text(d.company, 200) || !(Number(d.elapsed) >= LIMITS.minFillMs)) {
       logger.info('Contact form: dropped a likely bot');
       return { ok: true };
     }

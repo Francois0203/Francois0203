@@ -1,47 +1,43 @@
+/* Sticks to the bottom of the scrolling content, so Save is always in reach on a long form. */
 .bar {
     position: sticky;
-    bottom: 1rem;
-    z-index: var(--z-sticky);
+    bottom: 0.9rem;
+    z-index: 4;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-start;
-    gap: 0.75rem;
-    margin-top: var(--spacing-xl);
-    padding: 0.6rem 1.1rem 0.6rem 0.6rem;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+    padding: 0.6rem 0.6rem 0.6rem 1.1rem;
     border-radius: var(--r-card);
-    background: linear-gradient(180deg, var(--surface-hi), var(--surface));
-    box-shadow: inset 0 0 0 1px var(--edge), var(--bevel), var(--cast);
-    transition: box-shadow var(--t) var(--ease);
 }
 
-.bar[data-dirty] {
-    box-shadow: inset 0 0 0 1px var(--edge), var(--bevel), var(--cast-hover);
-}
-
-.unsaved {
+.state {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    margin-left: auto;
+    margin-right: auto;
     font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--tone-warning);
-    animation: slide 320ms var(--spring) both;
+    font-weight: 550;
+    color: var(--ink-3);
 }
 
-.dot {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: var(--warn);
-    animation: pulse 1.6s var(--ease) infinite;
-}
+.dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--ok-fill); }
 
-@keyframes slide { from { opacity: 0; transform: translateX(10px); } }
+/* Unsaved edits: the bar takes a warm edge and the dot pulses once. */
+.bar[data-dirty] { --glass-shadow: 0 0 0 1.5px var(--warn), var(--glass-cast-low); }
+.bar[data-dirty] .state { color: var(--warn); font-weight: 650; }
+.bar[data-dirty] .dot { background: currentColor; animation: nudge 420ms var(--spring) both; }
 
-@keyframes pulse { 50% { opacity: 0.35; } }
+@keyframes nudge { from { transform: scale(2.2); opacity: 0.4; } }
 
-@media (max-width: 560px) {
-    .bar { border-radius: var(--r-node); }
+.short { display: none; }
+
+/* A phone has no room for the long label, so the button just says Save. */
+@media (max-width: 520px) {
+    .bar { flex-wrap: nowrap; gap: 0.45rem; padding: 0.5rem 0.5rem 0.5rem 0.9rem; }
+    .state { min-width: 0; }
+    .long { display: none; }
+    .short { display: inline; }
 }

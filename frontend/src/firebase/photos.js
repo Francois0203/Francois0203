@@ -1,12 +1,8 @@
-import {
-  collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, serverTimestamp,
-  getDocs, getDoc, query, where, writeBatch,
-} from 'firebase/firestore';
-import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject, listAll, getMetadata } from 'firebase/storage';
-import { app, db } from './index';
+import { collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, serverTimestamp, getDocs } from 'firebase/firestore';
+import { ref, listAll, getMetadata } from 'firebase/storage';
+import { db } from './index';
+import { storage, putFile as put, removeFile } from './storage';
 
-// Admin only. The public site reads photos through getPortfolio and never loads Storage.
-const storage = getStorage(app);
 const photosCol = collection(db, 'photos');
 
 const FULL_SIDE = 2000;
@@ -59,22 +55,7 @@ export const preparePhoto = async (file) => {
   }
 };
 
-const put = (path, blob, onProgress) => new Promise((resolve, reject) => {
-  const task = uploadBytesResumable(ref(storage, path), blob, {
-    contentType: blob.type,
-    cacheControl: 'public, max-age=31536000, immutable',
-  });
-  task.on('state_changed',
-    s => onProgress?.(s.bytesTransferred / Math.max(1, s.totalBytes)),
-    reject,
-    () => getDownloadURL(task.snapshot.ref).then(resolve, reject));
-});
-
 const extOf = (blob) => (blob.type === 'image/webp' ? 'webp' : 'jpg');
-
-const removeFile = (path) => (path
-  ? deleteObject(ref(storage, path)).catch((e) => { if (e?.code !== 'storage/object-not-found') throw e; })
-  : Promise.resolve());
 
 // Uploads a full and a small copy. If anything fails, whatever did upload is removed again.
 const uploadPair = async (prepared, stem, onProgress) => {
@@ -104,8 +85,7 @@ export const uploadPhoto = async (file, meta = {}, onProgress) => {
     await setDoc(doc(photosCol, id), {
       ...files,
       w: prepared.w, h: prepared.h, tint: prepared.tint,
-      caption: '', where: '', when: '', note: '', chapter: '',
-      onHome: true,
+      caption: '', where: '', when: '', note: '',
       order: 0,
       ...meta,
       createdAt: serverTimestamp(),
@@ -149,19 +129,9 @@ export const deletePhoto = async (photo) => {
   await Promise.allSettled([removeFile(photo.srcPath), removeFile(photo.thumbPath)]);
 };
 
-// Story photos of a deleted job or degree go back to being plain photos.
-export const releaseChapter = async (chapter) => {
-  const snap = await getDocs(query(photosCol, where('chapter', '==', chapter)));
-  if (snap.empty) return 0;
-  const batch = writeBatch(db);
-  snap.docs.forEach(d => batch.update(d.ref, { chapter: '', updatedAt: serverTimestamp() }));
-  await batch.commit();
-  return snap.size;
-};
-
 const HOUR = 60 * 60 * 1000;
 
-// Removes unused image files over an hour old, and story links to entries that are gone.
+// Removes gallery image files that no photo uses and that are over an hour old.
 export const sweepPhotos = async () => {
   const [snap, listing] = await Promise.all([getDocs(photosCol), listAll(ref(storage, 'photos'))]);
   const used = new Set(snap.docs.flatMap(d => [d.get('srcPath'), d.get('thumbPath')]).filter(Boolean));
@@ -174,16 +144,5 @@ export const sweepPhotos = async () => {
       files += 1;
     }
   }
-  let links = 0;
-  for (const d of snap.docs) {
-    const chapter = d.get('chapter');
-    const m = /^(exp|edu)-(.+)$/.exec(chapter ?? '');
-    if (!m) continue;
-    const owner = await getDoc(doc(db, m[1] === 'exp' ? 'experience' : 'education', m[2]));
-    if (!owner.exists()) {
-      await updateDoc(d.ref, { chapter: '', updatedAt: serverTimestamp() });
-      links += 1;
-    }
-  }
-  return { files, links };
+  return files;
 };

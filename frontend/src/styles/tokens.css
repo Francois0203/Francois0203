@@ -1,44 +1,46 @@
 /* Every colour, size and timing on the site lives here. Components never hold raw hexes. */
+/* Colour: a forest by day and by night. Families are even OKLCH steps; the roles below pick from them per theme. */
 
 :root {
-    --font-display: 'Bricolage Grotesque Variable', system-ui, -apple-system, sans-serif;
-    --font-text: 'Onest Variable', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    --font-text: 'IBM Plex Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: var(--font-text);
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-    --display-xxl: clamp(3.5rem, 10vw, 9rem);
-    --display-xl: clamp(2.75rem, 7vw, 6rem);
-    --display-lg: clamp(2.1rem, 4.6vw, 4.1rem);
-    --display-md: clamp(1.7rem, 3.2vw, 2.75rem);
-    --display-sm: clamp(1.3rem, 2vw, 1.65rem);
+    --display-xl: clamp(2.5rem, 5.4vw, 4.5rem);
+    --display-lg: clamp(2rem, 3.8vw, 3.1rem);
+    --display-md: clamp(1.55rem, 2.6vw, 2.1rem);
+    --display-sm: clamp(1.2rem, 1.7vw, 1.4rem);
 
-    --text-xs: 0.75rem;
+    --text-xs: 0.78rem;
     --text-sm: 0.875rem;
     --text-md: 1rem;
-    --text-lg: 1.1875rem;
-    --text-xl: 1.5rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.375rem;
 
-    --mono-label: 0.75rem;
-    --track-label: 0.01em;
-    --track-display: -0.035em;
+    --track-display: -0.022em;
 
-    --gutter: clamp(1rem, 4vw, 4rem);
-    --block: clamp(4rem, 9vh, 7rem);
-    --measure: 60ch;
-    --max: 1280px;
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --block: clamp(3.5rem, 9vh, 6.5rem);
+    --measure: 62ch;
+    --max: 1200px;
+    --nav-h: 3.75rem;
+    --nav-top: clamp(0.6rem, 1.6vh, 1rem);
 
     --r-control: 14px;
-    --r-card: 22px;
-    --r-slab: 22px;
+    --r-card: 20px;
+    --r-panel: 26px;
     --r-node: 14px;
     --r-field: 12px;
     --r-pill: 999px;
 
     --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --t-fast: 160ms;
-    --t: 280ms;
-    --t-slow: 760ms;
+    --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    /* A soft rubber bounce for things let go of. Browsers without linear() keep this plain curve. */
+    --squish: cubic-bezier(0.3, 1.7, 0.5, 1);
+    --t-fast: 150ms;
+    --t: 260ms;
+    --t-slow: 620ms;
 
     --z-bg: 0;
     --z-page: 1;
@@ -46,142 +48,378 @@
     --z-nav: 95;
     --z-modal: 100;
     --z-toast: 150;
-    --z-intro: 200;
 
-    /* Matte charcoal ground. The CV's five tones paint edges, markers and toys. */
-    --accent: #5b6cff;
-    --accent-hi: #7684ff;
-    --accent-lo: #2f3bd1;
-    --night: #1b1b1e;
-    --night-2: #242427;
-    --night-text: #c5c6cb;
-    --stripe: linear-gradient(90deg, var(--c-blue) 0 20%, var(--c-green) 20% 40%, var(--c-orange) 40% 60%, var(--c-pink) 60% 80%, var(--c-yellow) 80%);
-    --wall-h: 4px;
+    --field-h: 2.9rem;
 
-    --c-blue: #5b6cff;
-    --c-green: #20c58b;
-    --c-pink: #a87bff;
-    --c-orange: #ff7a4d;
-    --c-yellow: #ffc63a;
-    --c-red: #ef4452;
-    --c-teal: #17b6c9;
 
-    /* What actions mean. Confirm is always green, cancel and delete always red. */
-    --ok: #16a35a;
-    --ok-2: #22c06e;
-    --ok-lo: #0e7a42;
-    --danger: #e5394a;
-    --danger-2: #ff5a68;
-    --danger-lo: #b22434;
-    --warn: #e89a0c;
-    --info: var(--accent);
+    /* Palette families. Steps run 50 (palest) to 975 (deepest) and look evenly spaced to the eye. */
 
-    --on-bright: #111114;
-    --on-deep: #ffffff;
+    /* Sun-warmed limestone: day grounds, surfaces and the inks of the night theme. */
+    --stone-0: #fffbf6;
+    --stone-50: #faf5ec;
+    --stone-100: #f2ede4;
+    --stone-200: #e5dfd5;
+    --stone-300: #d0cabe;
+    --stone-400: #b1aa9d;
+    --stone-500: #90887b;
+    --stone-600: #726b5e;
+    --stone-700: #595245;
+    --stone-800: #403a2e;
+    --stone-850: #332d22;
+    --stone-900: #272218;
+    --stone-950: #1c180f;
+    --stone-975: #140f07;
+    --stone-990: #0c0803;
 
-    /* Only for the scrim behind dialogs. Surfaces themselves are opaque. */
-    --blur: blur(14px);
-    --blur-soft: blur(6px);
+    /* Forest after dark: night grounds and the inks of the day theme. */
+    --night-0: #f4fff9;
+    --night-50: #ecfaf3;
+    --night-100: #e4f2eb;
+    --night-200: #d5e4dc;
+    --night-300: #becfc7;
+    --night-400: #9db0a7;
+    --night-500: #7b8f85;
+    --night-600: #5d7168;
+    --night-700: #44584f;
+    --night-800: #2e3f37;
+    --night-850: #22322b;
+    --night-900: #172720;
+    --night-950: #0e1c16;
+    --night-975: #06130d;
+    --night-990: #030c07;
+
+    /* Moss green: the main accent. */
+    --moss-50: #f1f9ee;
+    --moss-100: #e6f2e1;
+    --moss-200: #d2e7cc;
+    --moss-300: #b7d5ad;
+    --moss-400: #90b883;
+    --moss-500: #6a985a;
+    --moss-600: #4c7a3b;
+    --moss-700: #355f24;
+    --moss-800: #214513;
+    --moss-850: #18360b;
+    --moss-900: #112a07;
+    --moss-950: #0b1e04;
+    --moss-975: #061403;
+
+    /* Slate lake blue: the second accent, and information. */
+    --lake-50: #eff7fc;
+    --lake-100: #e2f0f8;
+    --lake-200: #cde4f0;
+    --lake-300: #afd0e3;
+    --lake-400: #84b2cb;
+    --lake-500: #5a91ae;
+    --lake-600: #3a7390;
+    --lake-700: #225973;
+    --lake-800: #0f4055;
+    --lake-850: #083245;
+    --lake-900: #042636;
+    --lake-950: #031b27;
+    --lake-975: #02121a;
+
+    /* Lichen gold: warnings and sunlight. */
+    --lichen-50: #faf6e9;
+    --lichen-100: #f5eed9;
+    --lichen-200: #eadfbe;
+    --lichen-300: #daca98;
+    --lichen-400: #c0a963;
+    --lichen-500: #a1872d;
+    --lichen-600: #826905;
+    --lichen-700: #645001;
+    --lichen-800: #483900;
+    --lichen-850: #392c00;
+    --lichen-900: #2c2200;
+    --lichen-950: #201700;
+    --lichen-975: #160f00;
+
+    /* Fresh fern: success. */
+    --fern-50: #edfaef;
+    --fern-100: #dff5e3;
+    --fern-200: #c7eacf;
+    --fern-300: #a5dab2;
+    --fern-400: #75be8a;
+    --fern-500: #449e62;
+    --fern-600: #198044;
+    --fern-700: #006430;
+    --fern-800: #004721;
+    --fern-850: #003918;
+    --fern-900: #002c11;
+    --fern-950: #001f0a;
+    --fern-975: #001505;
+
+    /* Brick red: danger. */
+    --brick-50: #fff3f1;
+    --brick-100: #fee8e5;
+    --brick-200: #fed4cf;
+    --brick-300: #ffb5ac;
+    --brick-400: #f08a7f;
+    --brick-500: #d46056;
+    --brick-600: #b43e37;
+    --brick-700: #932420;
+    --brick-800: #6f0f0f;
+    --brick-850: #5a0708;
+    --brick-900: #470405;
+    --brick-950: #340303;
+    --brick-975: #250302;
+
+    /* Heather: a fifth tone for admin sections only. */
+    --heather-50: #fcf3f7;
+    --heather-100: #f8e9f1;
+    --heather-200: #efd8e4;
+    --heather-300: #e1c0d1;
+    --heather-400: #c89cb4;
+    --heather-500: #a97893;
+    --heather-600: #8b5a76;
+    --heather-700: #6f425c;
+    --heather-800: #512c42;
+    --heather-850: #412234;
+    --heather-900: #331928;
+    --heather-950: #25111c;
+    --heather-975: #190a13;
+
+    /* Marigold: the pop. A sunlit flower by day, a firefly by night. Used sparingly. */
+    /* 550 and 650 are half steps, set by measuring against the sunlit backdrop, which is darker than the stone it tints. */
+    --marigold-50: #fff4e8;
+    --marigold-100: #ffebd3;
+    --marigold-200: #ffd8a9;
+    --marigold-300: #fdbd69;
+    --marigold-400: #e69812;
+    --marigold-500: #ba7a05;
+    --marigold-550: #ae7102;
+    --marigold-600: #945f00;
+    --marigold-650: #8c5a03;
+    --marigold-700: #714802;
+    --marigold-800: #533300;
+    --marigold-850: #412700;
+    --marigold-900: #331e00;
+    --marigold-950: #251400;
+    --marigold-975: #190d02;
+
 }
 
+/* Roles. Components use these names; each theme points them at different steps of the families. */
+/* Light is the forest by day, dark is the same forest at night. */
 :root,
 [data-theme='light'] {
     color-scheme: light;
 
-    --ink: #141416;
-    --ink-2: #44454b;
-    --ink-3: #74757d;
+    --ink: var(--night-975);
+    --ink-2: var(--night-800);
+    --ink-3: var(--night-700);
 
-    --ground: #e8e8ea;
-    --ground-2: #f3f3f4;
+    /* A well sits below the ground, a surface on it, a raised piece on a surface. */
+    --ground: var(--stone-100);
+    --ground-2: var(--stone-50);
+    --well: var(--stone-200);
+    --surface: var(--stone-50);
+    --surface-hi: var(--stone-0);
+    --surface-2: var(--stone-100);
 
-    /* Three heights: a well sits below the ground, a surface on it, a raised piece on a surface. */
-    --well: #dcdce0;
-    --surface: #fafafa;
-    --surface-hi: #ffffff;
-    --surface-2: #f0f0f2;
-    --side: #c2c2c8;
+    --rule: rgb(6 19 13 / 0.1);
+    --rule-strong: rgb(6 19 13 / 0.2);
+    --edge: rgb(6 19 13 / 0.12);
 
-    --rule: rgba(17, 17, 20, 0.08);
-    --rule-strong: rgba(17, 17, 20, 0.16);
-    --edge: rgba(17, 17, 20, 0.1);
-    --accent-text: var(--accent-lo);
-    --accent-wash: color-mix(in srgb, var(--accent) 9%, var(--surface));
-    --on-live: #ffffff;
-    --live: #111114;
+    --accent: var(--moss-600);
+    --accent-hi: var(--moss-500);
+    --accent-lo: var(--moss-700);
+    --accent-text: var(--moss-700);
+    --accent-wash: color-mix(in oklch, var(--moss-400) 16%, var(--surface));
+    --on-accent: var(--stone-0);
 
-    /* Light comes from above: a lit top edge, a shaded bottom edge, then contact, key and ambient shadows. */
-    --bevel: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(17, 17, 20, 0.05);
-    --inset: inset 0 1px 2px rgba(17, 17, 20, 0.12), inset 0 0 0 1px rgba(17, 17, 20, 0.05);
-    --cast: 0 1px 1px rgba(17, 17, 26, 0.05), 0 3px 6px -2px rgba(17, 17, 26, 0.07), 0 14px 28px -12px rgba(17, 17, 26, 0.16), 0 38px 64px -36px rgba(17, 17, 26, 0.24);
-    --cast-hover: 0 1px 1px rgba(17, 17, 26, 0.05), 0 6px 10px -4px rgba(17, 17, 26, 0.09), 0 24px 40px -16px rgba(17, 17, 26, 0.2), 0 56px 88px -44px rgba(17, 17, 26, 0.3);
+    /* The second accent is lake water: cool beside the moss, and far from the marigold. */
+    --second: var(--lake-600);
+    --second-lo: var(--lake-700);
+    --second-text: var(--lake-700);
+    --second-wash: color-mix(in oklch, var(--lake-400) 16%, var(--surface));
+    --on-second: var(--stone-0);
 
-    --card-shadow: var(--bevel), var(--cast);
-    --card-shadow-hover: var(--bevel), var(--cast-hover);
-    --lift: var(--bevel), 0 1px 1px rgba(17, 17, 26, 0.07), 0 5px 12px -6px rgba(17, 17, 26, 0.2);
-    --lift-hover: var(--bevel), 0 2px 3px rgba(17, 17, 26, 0.07), 0 10px 20px -8px rgba(17, 17, 26, 0.26);
-    --lift-press: var(--bevel), 0 1px 1px rgba(17, 17, 26, 0.1);
+    /* The pop: --pop for marks and rims (3:1), --pop-text for words (4.5:1), --pop-hi for small bright details only. */
+    --pop: var(--marigold-550);
+    --pop-hi: var(--marigold-400);
+    --pop-text: var(--marigold-650);
+    --pop-wash: color-mix(in oklch, var(--marigold-400) 18%, var(--surface));
+    --pop-glow: rgb(230 152 18 / 0.3);
+    --pop-fill: var(--marigold-400);
+    --on-pop: var(--night-975);
 
-    --grain: 0.035;
+    --ok: var(--fern-700);
+    --ok-fill: var(--fern-600);
+    --danger: var(--brick-700);
+    --danger-fill: var(--brick-600);
+    --warn: var(--lichen-700);
+    --info: var(--lake-700);
+    --on-status: var(--stone-0);
 
-    --c-blue-ink: #3440c4;
-    --c-green-ink: #067a52;
-    --c-pink-ink: #6236d8;
-    --c-orange-ink: #b9401b;
-    --c-yellow-ink: #7a5600;
+    --focus: var(--marigold-650);
 
-    --tone-info: #3440c4;
-    --tone-success: #0d7a43;
-    --tone-warning: #8a5a00;
-    --tone-error: #c4222f;
+    /* Glass: a tinted pane with a bright top edge, an inner glow and a heavy soft shadow. */
+    --glass-fx: blur(22px) saturate(1.5);
+    --glass-fill: rgb(255 251 246 / 0.6);
+    --glass-fill-strong: rgb(255 251 246 / 0.78);
+    --glass-fill-soft: rgb(255 251 246 / 0.5);
+    --glass-solid: var(--stone-50);
+    --glass-hi: rgb(255 255 255 / 0.95);
+    --glass-rim: rgb(255 255 255 / 0.55);
+    --glass-edge: rgb(6 19 13 / 0.12);
+    --glass-lo: rgb(6 19 13 / 0.1);
+    --glass-sheen: rgb(255 255 255 / 0.7);
+    --glass-depth: rgb(46 63 55 / 0.14);
+    --glass-cast: 0 1px 1px rgb(14 28 22 / 0.06), 0 6px 12px -6px rgb(14 28 22 / 0.12), 0 22px 44px -18px rgb(14 28 22 / 0.22), 0 48px 80px -40px rgb(14 28 22 / 0.28);
+    --glass-cast-low: 0 1px 1px rgb(14 28 22 / 0.06), 0 4px 10px -4px rgb(14 28 22 / 0.14), 0 14px 28px -16px rgb(14 28 22 / 0.2);
+    --glass-well: rgb(6 19 13 / 0.055);
+    --glass-well-shade: inset 0 1px 2px rgb(6 19 13 / 0.16), inset 0 0 0 1px rgb(6 19 13 / 0.08), 0 1px 0 rgb(255 255 255 / 0.7);
+    --scrim: rgb(6 19 13 / 0.42);
+
+    /* Buttons have no outline, so their shape comes from the fill, a soft top light and a shadow underneath. */
+    --button-fill: var(--stone-0);
+    --button-soft: rgb(6 19 13 / 0.07);
+    --button-light: rgb(255 255 255 / 0.5);
+    --button-shade: rgb(6 19 13 / 0.14);
+    --button-cast: rgb(14 28 22 / 0.3);
+    /* The specks in the air behind the page. */
+    --mote: rgb(161 135 45 / 0.7);
+    --mote-warm: rgb(222 160 52 / 0.8);
+
+    /* The page backdrop: a warm morning sky over pale stone. */
+    --sky-top: #f6efe2;
+    --sky-sun: rgb(250 222 170 / 0.75);
+    --sky-leaf: rgb(183 213 173 / 0.55);
+    --sky-low: rgb(218 202 152 / 0.34);
+    --sky-lake: rgb(175 208 227 / 0.4);
+    --contour: rgb(53 95 36 / 0.11);
+    --stars: 0;
+
+    /* Kept for the admin and older pieces: plain raised shadows. */
+    --bevel: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(6 19 13 / 0.06);
+    --inset: inset 0 1px 2px rgb(6 19 13 / 0.12), inset 0 0 0 1px rgb(6 19 13 / 0.06);
+    --cast: var(--glass-cast);
+    --cast-hover: 0 1px 1px rgb(14 28 22 / 0.06), 0 8px 14px -6px rgb(14 28 22 / 0.14), 0 28px 50px -18px rgb(14 28 22 / 0.26), 0 60px 96px -44px rgb(14 28 22 / 0.3);
+    --lift: var(--bevel), 0 1px 1px rgb(14 28 22 / 0.08), 0 5px 12px -6px rgb(14 28 22 / 0.2);
+    --lift-hover: var(--bevel), 0 2px 3px rgb(14 28 22 / 0.08), 0 10px 20px -8px rgb(14 28 22 / 0.26);
+    --lift-press: var(--bevel), 0 1px 1px rgb(14 28 22 / 0.12);
+
+    /* The particle tree by day: sunlit greens and golds on warm bark. */
+    --tree-bark-1: #5b4632;
+    --tree-bark-2: #7a5f44;
+    --tree-bark-3: #a3835c;
+    --tree-leaf-1: var(--moss-800);
+    --tree-leaf-2: var(--moss-700);
+    --tree-leaf-3: var(--moss-600);
+    --tree-leaf-4: var(--moss-500);
+    --tree-leaf-5: #9fbf5a;
+    --tree-leaf-6: var(--lichen-400);
+    --tree-mote: var(--marigold-400);
+    --tree-ground: var(--moss-600);
 }
 
 [data-theme='dark'] {
     color-scheme: dark;
 
-    --ink: #f1f1f3;
-    --ink-2: #c3c4c9;
-    --ink-3: #85868d;
+    --ink: var(--stone-50);
+    --ink-2: var(--stone-300);
+    --ink-3: var(--stone-400);
 
-    --ground: #121214;
-    --ground-2: #18181a;
+    --ground: var(--night-950);
+    --ground-2: var(--night-900);
+    --well: var(--night-975);
+    --surface: var(--night-900);
+    --surface-hi: var(--night-850);
+    --surface-2: var(--night-850);
 
-    --well: #0a0a0b;
-    --surface: #1c1c1f;
-    --surface-hi: #222225;
-    --surface-2: #29292d;
-    --side: #050506;
+    --rule: rgb(250 245 236 / 0.1);
+    --rule-strong: rgb(250 245 236 / 0.2);
+    --edge: rgb(250 245 236 / 0.1);
 
-    --rule: rgba(244, 244, 246, 0.08);
-    --rule-strong: rgba(244, 244, 246, 0.16);
-    --edge: rgba(244, 244, 246, 0.09);
-    --accent-text: #a4adff;
-    --accent-wash: color-mix(in srgb, var(--accent) 16%, var(--surface));
-    --on-live: #111114;
-    --live: #f4f4f6;
+    --accent: var(--moss-400);
+    --accent-hi: var(--moss-300);
+    --accent-lo: var(--moss-500);
+    --accent-text: var(--moss-300);
+    --accent-wash: color-mix(in oklch, var(--moss-400) 16%, var(--surface));
+    --on-accent: var(--night-975);
 
-    --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(0, 0, 0, 0.4);
-    --inset: inset 0 1px 3px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
-    --cast: 0 1px 1px rgba(0, 0, 0, 0.5), 0 4px 8px -2px rgba(0, 0, 0, 0.5), 0 16px 32px -12px rgba(0, 0, 0, 0.7), 0 44px 72px -36px rgba(0, 0, 0, 0.9);
-    --cast-hover: 0 1px 1px rgba(0, 0, 0, 0.5), 0 8px 12px -4px rgba(0, 0, 0, 0.55), 0 26px 44px -16px rgba(0, 0, 0, 0.78), 0 60px 96px -44px rgba(0, 0, 0, 0.95);
+    --second: var(--lake-400);
+    --second-lo: var(--lake-500);
+    --second-text: var(--lake-300);
+    --second-wash: color-mix(in oklch, var(--lake-400) 16%, var(--surface));
+    --on-second: var(--night-975);
 
-    --lift: var(--bevel), 0 1px 1px rgba(0, 0, 0, 0.5), 0 6px 14px -6px rgba(0, 0, 0, 0.75);
-    --lift-hover: var(--bevel), 0 2px 3px rgba(0, 0, 0, 0.5), 0 12px 22px -8px rgba(0, 0, 0, 0.85);
-    --lift-press: var(--bevel), 0 1px 1px rgba(0, 0, 0, 0.6);
+    --pop: var(--marigold-300);
+    --pop-hi: var(--marigold-200);
+    --pop-text: var(--marigold-300);
+    --pop-wash: color-mix(in oklch, var(--marigold-400) 16%, var(--surface));
+    --pop-glow: rgb(253 189 105 / 0.34);
+    --pop-fill: var(--marigold-300);
+    --on-pop: var(--night-975);
 
-    --grain: 0.05;
+    --ok: var(--fern-400);
+    --ok-fill: var(--fern-400);
+    --danger: var(--brick-400);
+    --danger-fill: var(--brick-400);
+    --warn: var(--lichen-400);
+    --info: var(--lake-300);
+    --on-status: var(--night-975);
 
-    --c-blue-ink: #a9b2ff;
-    --c-green-ink: #6ff0c0;
-    --c-pink-ink: #d2bdff;
-    --c-orange-ink: #ffab8d;
-    --c-yellow-ink: #ffdb7a;
+    --focus: var(--marigold-300);
 
-    --ok: #1fb866;
-    --danger: #f04556;
+    /* Night glass is cooler and smokier, lit from above by the moon. */
+    --glass-fx: blur(24px) saturate(1.4);
+    --glass-fill: rgb(28 46 44 / 0.58);
+    --glass-fill-strong: rgb(22 38 36 / 0.78);
+    --glass-fill-soft: rgb(28 46 44 / 0.46);
+    --glass-solid: var(--night-900);
+    --glass-hi: rgb(226 240 248 / 0.22);
+    --glass-rim: rgb(226 240 248 / 0.08);
+    --glass-edge: rgb(0 0 0 / 0.5);
+    --glass-lo: rgb(0 0 0 / 0.4);
+    --glass-sheen: rgb(226 240 248 / 0.08);
+    --glass-depth: rgb(0 0 0 / 0.32);
+    --glass-cast: 0 1px 1px rgb(0 6 4 / 0.5), 0 8px 14px -6px rgb(0 6 4 / 0.5), 0 24px 48px -18px rgb(0 6 4 / 0.7), 0 52px 88px -40px rgb(0 6 4 / 0.85);
+    --glass-cast-low: 0 1px 1px rgb(0 6 4 / 0.5), 0 5px 12px -4px rgb(0 6 4 / 0.55), 0 16px 30px -16px rgb(0 6 4 / 0.7);
+    --glass-well: rgb(0 0 0 / 0.26);
+    --glass-well-shade: inset 0 1px 3px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(0 0 0 / 0.3), 0 1px 0 rgb(226 240 248 / 0.07);
+    --scrim: rgb(0 6 4 / 0.62);
 
-    --tone-info: #a9b2ff;
-    --tone-success: #6ff3a2;
-    --tone-warning: #ffd76e;
-    --tone-error: #ff8a92;
+    --button-fill: var(--night-800);
+    --button-soft: rgb(226 240 248 / 0.09);
+    --button-light: rgb(226 240 248 / 0.2);
+    --button-shade: rgb(0 0 0 / 0.26);
+    --button-cast: rgb(0 6 4 / 0.7);
+    --mote: rgb(226 240 248 / 0.9);
+    --mote-warm: rgb(253 189 105 / 0.95);
+
+    /* The backdrop at night: a moon glow, cool mist low down and a few stars. */
+    --sky-top: #0a1713;
+    --sky-sun: rgb(175 208 227 / 0.2);
+    --sky-leaf: rgb(53 95 36 / 0.3);
+    --sky-low: rgb(81 44 66 / 0.28);
+    --sky-lake: rgb(15 64 85 / 0.5);
+    --contour: rgb(175 208 227 / 0.075);
+    --stars: 1;
+
+    --bevel: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(0 0 0 / 0.35);
+    --inset: inset 0 1px 3px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(0 0 0 / 0.3);
+    --cast: var(--glass-cast);
+    --cast-hover: 0 1px 1px rgb(0 6 4 / 0.5), 0 10px 16px -6px rgb(0 6 4 / 0.55), 0 30px 54px -18px rgb(0 6 4 / 0.75), 0 64px 100px -44px rgb(0 6 4 / 0.9);
+    --lift: var(--bevel), 0 1px 1px rgb(0 6 4 / 0.5), 0 6px 14px -6px rgb(0 6 4 / 0.7);
+    --lift-hover: var(--bevel), 0 2px 3px rgb(0 6 4 / 0.5), 0 12px 22px -8px rgb(0 6 4 / 0.8);
+    --lift-press: var(--bevel), 0 1px 1px rgb(0 6 4 / 0.6);
+
+    /* The tree in moonlight: cool blue-greens, with warm fireflies. */
+    --tree-bark-1: #2b3d3e;
+    --tree-bark-2: #43595b;
+    --tree-bark-3: #6f898c;
+    --tree-leaf-1: #1f4a45;
+    --tree-leaf-2: #2c6660;
+    --tree-leaf-3: #40857c;
+    --tree-leaf-4: #68a69b;
+    --tree-leaf-5: #9cc9c0;
+    --tree-leaf-6: #c9e2ea;
+    --tree-mote: var(--marigold-300);
+    --tree-ground: #2c6660;
+}
+
+/* A real spring where the browser can draw one: it overshoots once and settles. */
+@supports (transition-timing-function: linear(0, 1)) {
+    :root { --squish: linear(0, 0.085, 0.291, 0.547, 0.797, 1.001, 1.142, 1.217, 1.233, 1.207, 1.156, 1.095, 1.038, 0.993, 0.963, 0.948, 0.946, 0.953, 0.966, 0.98, 0.993, 1.003, 1.01, 1.012, 1.012, 1.01, 1); }
 }

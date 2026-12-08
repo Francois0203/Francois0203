@@ -1,95 +1,60 @@
 import { useEffect, useState } from 'react';
 import { subscribeStudioSites } from '../../../../firebase/admin';
-import { useToast } from '../../../../components';
-import { ListSkeleton } from '../../parts/Skeletons';
+import { toast } from '../../../../components/Toast';
+import { ListSkeleton, LoadFailed } from '../../parts/Skeletons';
 import formStyles from '../../AdminForms.module.css';
-import styles from './StudioSection.module.css';
 
 const SOURCE_LABEL = {
   'showcase.json': '.showcase.json',
-  homepage:        'GitHub homepage field',
-  firebaserc:      '.firebaserc (derived)',
-  none:            'nothing found',
+  homepage: 'GitHub homepage field',
+  firebaserc: '.firebaserc (derived)',
+  none: 'nothing found',
 };
 
+// Read-only: these come from each client repo and are written by the sync script.
 const StudioSection = () => {
-  const { toast } = useToast();
   const [sites, setSites] = useState([]);
-  const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    return subscribeStudioSites(
-      (rows) => { setSites(rows); setReady(true); },
-      () => { setReady(true); toast.error('Failed to load studio sites'); },
-    );
-  }, [toast]);
+  useEffect(() => subscribeStudioSites(
+    (rows) => { setSites(rows); setLoaded(true); },
+    (err) => { setFailed(err?.code || true); toast.error('Failed to load client sites'); },
+  ), []);
 
-  const withoutUrl = sites.filter(s => (s.sites?.length ?? 0) === 0);
-  const noPicture = sites.filter(s => (s.sites?.length ?? 0) > 0 && !s.preview);
-
-  if (!ready) return <ListSkeleton />;
+  if (failed) return <LoadFailed why={failed} />;
+  if (!loaded) return <ListSkeleton />;
 
   return (
     <div>
       <p className={formStyles.hint}>
-        Read-only. To change a site, edit its repo&rsquo;s <code>.showcase.json</code>, then run
-        the &ldquo;Sync GitHub Projects to Firestore&rdquo; workflow on GitHub.
+        Read-only. These are the cards on the Projects page. To change a site, edit its repo's <code>.showcase.json</code>, then run the "Sync GitHub Projects to Firestore" workflow on GitHub.
       </p>
 
-      {ready && sites.length > 0 && (
-        <p className={styles.summary}>
-          {sites.length} synced
-          {withoutUrl.length > 0 && `, ${withoutUrl.length} with no live url`}
-          {noPicture.length > 0 && `, ${noPicture.length} without a screenshot yet`}
-        </p>
-      )}
+      {sites.length === 0 && <p className={`glass-well ${formStyles.empty}`}>Nothing synced yet. Run the sync workflow.</p>}
 
-      {ready && sites.length === 0 && (
-        <p className={formStyles.empty}>
-          Nothing synced yet. Run the sync workflow, and check that the
-          <code> GH_PAT</code> secret has <code>read:org</code> access.
-        </p>
-      )}
-
-      {sites.map(s => {
-        const urls = s.sites ?? [];
-        return (
-          <div key={s.id} className={formStyles.listRow}>
-            <div className={formStyles.listRowContent}>
-              <span className={formStyles.rowTitle}>
-                {s.name}
-                {s.featured && ' ★'}
-              </span>
-              <span className={formStyles.meta}>
-                {[
-                  s.client,
-                  `order ${s.order ?? '-'}`,
-                  SOURCE_LABEL[s.source] ?? s.source,
-                  s.isPrivate ? 'private repo' : null,
-                ].filter(Boolean).join(', ')}
-              </span>
-
-              {urls.length === 0 && (
-                <span className={formStyles.meta}>
-                  No live url found. Add a <code>.showcase.json</code>, or set the
-                  repo&rsquo;s Website field on GitHub.
+      <div className={formStyles.list}>
+        {sites.map((s) => {
+          const urls = s.sites ?? [];
+          return (
+            <div key={s.id} className={`glass-card ${formStyles.listRow}`}>
+              <div className={formStyles.listRowContent}>
+                <span className={formStyles.rowTitle}>{s.name}</span>
+                <span className={formStyles.rowMeta}>
+                  {[s.client, s.featured && 'featured', SOURCE_LABEL[s.source] ?? s.source, s.isPrivate && 'private repo'].filter(Boolean).join(', ')}
                 </span>
-              )}
-
-              {urls.map(u => (
-                <span key={u.url} className={formStyles.meta}>
-                  {u.label}: <a href={u.url} target="_blank" rel="noopener noreferrer">{u.url}</a>
-                  <span className={styles.status} data-up={u.reachable === false ? undefined : ''}>{u.reachable === false ? 'not responding' : 'online'}</span>
-                </span>
-              ))}
-
-              {s.manifestError && (
-                <span className={formStyles.meta}>Manifest problem: {s.manifestError}</span>
-              )}
+                {urls.length === 0 && <span className={formStyles.rowMeta}>No live address found. Add a .showcase.json, or set the repo's Website field on GitHub.</span>}
+                {urls.map(u => (
+                  <span key={u.url} className={formStyles.rowMeta}>
+                    {u.label}: <a href={u.url} target="_blank" rel="noopener noreferrer">{u.url}</a> ({u.reachable === false ? 'not responding' : 'online'})
+                  </span>
+                ))}
+                {s.manifestError && <span className={formStyles.rowMeta}>Manifest problem: {s.manifestError}</span>}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };

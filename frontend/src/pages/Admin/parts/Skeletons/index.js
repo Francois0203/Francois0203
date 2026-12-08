@@ -1,1 +1,1 @@
-export { ListSkeleton, FormSkeleton } from './Skeletons';
+export { ListSkeleton, FormSkeleton, LoadFailed, Notice } from './Skeletons';

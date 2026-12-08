@@ -14,22 +14,89 @@ service cloud.firestore {
     }
 
     // Public lists must ask for a limit, so a bot cannot read a whole collection per request.
-    // Keep in sync with PUBLIC_LIST_LIMIT in frontend/src/firebase/index.js.
+    // Keep in sync with PUBLIC_LIST_LIMIT in frontend/src/firebase/app.js.
     function canList() {
       return request.query.limit <= 200 || isAdmin();
     }
 
-    // Public, read-only portfolio content, writable only by an admin.
-    match /portfolio/{doc}      { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
-    match /experience/{doc}     { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
-    match /education/{doc}      { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
-    match /certifications/{doc} { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
-    match /projects/{doc}       { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
-    match /githubProjects/{doc} { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
-    // Client sites, synced from the FM-Web-Studio org by syncStudioSites.mjs.
-    match /studioSites/{doc}    { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
+    // Shape checks for admin saves, so a stolen or faulty session cannot store oversized or wrongly typed records.
+    // A field may be absent. Extra fields are allowed, only their number is capped.
+    function text(d, key, max) { return !(key in d) || (d[key] is string && d[key].size() <= max); }
+    function items(d, key, max) { return !(key in d) || (d[key] is list && d[key].size() <= max); }
+    function flag(d, key) { return !(key in d) || d[key] is bool; }
+    function count(d, key) { return !(key in d) || d[key] is number; }
+    function small(d, max) { return d.keys().size() <= max; }
+
+    // A private fact may stay in a public record as it was or be removed, but never be added or changed there.
+    function kept(key) {
+      return !(key in request.resource.data)
+        || (resource != null && key in resource.data && request.resource.data[key] == resource.data[key]);
+    }
+
+    function validRecord(d) {
+      return small(d, 30) && count(d, 'order') && flag(d, 'showOnCv') && items(d, 'tags', 60)
+        && text(d, 'company', 200) && text(d, 'role', 200) && text(d, 'type', 100) && text(d, 'location', 200)
+        && text(d, 'institution', 200) && text(d, 'degree', 200) && text(d, 'field', 200)
+        && text(d, 'credential', 200) && text(d, 'issuer', 200) && text(d, 'code', 60) && text(d, 'status', 40)
+        && text(d, 'badgeUrl', 600) && text(d, 'verifyUrl', 600)
+        && text(d, 'start', 60) && text(d, 'end', 60) && text(d, 'description', 8000);
+    }
+
+    function validPhoto(d) {
+      return small(d, 30) && count(d, 'order') && count(d, 'w') && count(d, 'h')
+        && text(d, 'src', 1000) && text(d, 'thumb', 1000) && text(d, 'srcPath', 300) && text(d, 'thumbPath', 300)
+        && text(d, 'tint', 9) && text(d, 'caption', 500) && text(d, 'where', 300) && text(d, 'when', 100) && text(d, 'note', 2000);
+    }
+
+    // The photo limit is high because an older profile photo is stored inside the record itself.
+    function validPortfolio(id, d) {
+      return small(d, 80)
+        && (id != 'personal' || (text(d, 'name', 120) && text(d, 'title', 200) && text(d, 'tagline', 300)
+              && text(d, 'description', 2000) && text(d, 'summary', 8000) && text(d, 'photoUrl', 300000) && text(d, 'photoPath', 300)
+              && items(d, 'languages', 30) && kept('dateOfBirth') && kept('gender') && kept('driversLicense') && kept('faith')))
+        && (id != 'contact' || (text(d, 'email', 254) && text(d, 'location', 200) && kept('phone')))
+        && (id != 'social' || items(d, 'platforms', 40))
+        && (id != 'skills' || items(d, 'categories', 60))
+        && (id != 'interests' || items(d, 'items', 200))
+        && (id != 'githubConfig' || items(d, 'repos', 200))
+        && (id != 'donation' || (flag(d, 'enabled') && text(d, 'title', 200) && text(d, 'message', 2000) && text(d, 'buttonText', 100) && text(d, 'link', 600)));
+    }
+
+    // The site's main records. Visitors may open only the ones the pages show; a new record name must be added to both lists.
+    match /portfolio/{doc} {
+      allow get: if doc in ['personal', 'contact', 'social', 'donation', 'skills', 'interests', 'copy'] || isAdmin();
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && doc in ['personal', 'contact', 'social', 'donation', 'skills', 'interests', 'copy', 'githubConfig']
+        && validPortfolio(doc, request.resource.data);
+    }
+
+    // The admin's own facts (date of birth, phone and the like). Never readable by visitors.
+    match /private/{doc} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() && doc in ['personal', 'contact'] && small(request.resource.data, 20)
+        && text(request.resource.data, 'dateOfBirth', 60) && text(request.resource.data, 'gender', 60)
+        && text(request.resource.data, 'driversLicense', 60) && text(request.resource.data, 'faith', 100)
+        && text(request.resource.data, 'phone', 40);
+    }
+
+    // Public, read-only records, writable only by an admin.
+    match /experience/{doc}     { allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create, update: if isAdmin() && validRecord(request.resource.data); }
+    match /education/{doc}      { allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create, update: if isAdmin() && validRecord(request.resource.data); }
+    match /certifications/{doc} { allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create, update: if isAdmin() && validRecord(request.resource.data); }
     // Photo gallery; the image files live in Storage under photos/.
-    match /photos/{doc}         { allow get: if true; allow list: if canList(); allow write: if isAdmin(); }
+    match /photos/{doc}         { allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create, update: if isAdmin() && validPhoto(request.resource.data); }
+
+    // Written by the sync scripts, which skip these rules. The admin page may only reorder or remove an entry.
+    match /githubProjects/{doc} {
+      allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create: if false;
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['order']) && request.resource.data.order is number;
+    }
+    // Client sites, synced from the FM-Web-Studio org by syncStudioSites.mjs.
+    match /studioSites/{doc} {
+      allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create: if false;
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['order']) && request.resource.data.order is number;
+    }
 
     // Letters arrive only through the sendMessage function, which checks for spam first.
     // The admin may read and delete them. Rate limit records are server only.

@@ -1,147 +1,143 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import Monogram from '../Monogram';
-import ThemeSwitch from '../ThemeSwitch';
-import MotionSwitch from '../MotionSwitch';
-import CvButton from '../CvButton';
-import Chip from '../Chip';
-import useAuth from '../../hooks/useAuth';
-import usePortfolioData from '../../hooks/usePortfolioData';
+import Logo from '../Logo';
+import ThemeToggle from '../ThemeToggle';
+import SoundToggle from '../SoundToggle';
+import { Bone } from '../Skeleton';
+import usePortfolio from '../../hooks/usePortfolio';
 import { useCopy } from '../../content/copy/store';
+import { lockScroll } from '../../scroll/smooth';
+import { sound } from '../../audio';
 import styles from './Nav.module.css';
 
-const Nav = ({ links = [] }) => {
-  const [stuck, setStuck] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [spot, setSpot] = useState(null);
+export const NAV_LINKS = [
+  { to: '/', key: 'navHome', end: true },
+  { to: '/experience', key: 'navExperience' },
+  { to: '/projects', key: 'navProjects' },
+  { to: '/about', key: 'navAbout' },
+  { to: '/contact', key: 'navContact' },
+];
+
+// The floating glass bar. A glass pill sits under the current page and slides when the page changes.
+const Nav = () => {
   const { pathname } = useLocation();
+  const t = useCopy('shell');
   const words = useCopy('a11y');
-  const site = useCopy('site');
-  const { data } = usePortfolioData();
-  const { isAdmin } = useAuth();
-  const name = data?.personal?.name || site.name;
-  const railRef = useRef(null);
-  const pages = links.filter(l => l.to !== '/');
+  const { data } = usePortfolio();
+  const name = data?.personal?.name;
+  const [open, setOpen] = useState(false);
+  const header = useRef(null);
+  const rail = useRef(null);
+  const here = NAV_LINKS.find(l => (l.end ? pathname === l.to : pathname.startsWith(l.to)));
 
-  useEffect(() => {
-    // Re-render only when the bar crosses the line, not on every scroll event.
-    let was = null;
-    const onScroll = () => {
-      const now = window.scrollY > 24;
-      if (now !== was) { was = now; setStuck(now); }
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+  // The pill is placed from the current link's own box, once per page change, and CSS eases it there.
+  const place = useCallback(() => {
+    const el = rail.current;
+    if (!el) return;
+    const current = el.querySelector('[aria-current="page"]');
+    if (!current) { el.style.setProperty('--pill-on', '0'); return; }
+    el.style.setProperty('--pill-on', '1');
+    el.style.setProperty('--pill-x', `${current.offsetLeft}px`);
+    el.style.setProperty('--pill-w', `${current.offsetWidth}px`);
   }, []);
 
-  // The raised key slides under whichever link is hovered, else the current page.
-  const place = useCallback((el) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    // The text colour follows the pill, so it never matches the pill underneath it.
-    rail.querySelectorAll('[data-pill]').forEach(n => { if (n !== el) n.removeAttribute('data-pill'); });
-    el?.setAttribute('data-pill', '');
-    if (!el) { rail.style.setProperty('--io', '0'); return; }
-    rail.style.setProperty('--io', '1');
-    rail.style.setProperty('--ix', `${el.offsetLeft}px`);
-    rail.style.setProperty('--iw', `${el.offsetWidth}px`);
-  }, []);
-
-  const current = () => railRef.current?.querySelector('[aria-current="page"]') ?? null;
-
-  useLayoutEffect(() => { place(spot ?? current()); });
+  useLayoutEffect(() => { place(); }, [place, pathname, t]);
 
   useEffect(() => {
-    const onResize = () => place(current());
-    window.addEventListener('resize', onResize);
-    document.fonts?.ready.then(onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [place, pathname]);
+    const el = rail.current;
+    // The first placement must not slide in from the corner.
+    const ready = requestAnimationFrame(() => { if (el) el.dataset.ready = ''; });
+    const sized = new ResizeObserver(place);
+    if (el) sized.observe(el);
+    document.fonts?.ready.then(place);
+    return () => { cancelAnimationFrame(ready); sized.disconnect(); };
+  }, [place]);
 
+  useEffect(() => { setOpen(false); }, [pathname]);
+
+  // Every page change, from any link, gets one breath of air.
+  const was = useRef(pathname);
+  useEffect(() => {
+    if (was.current === pathname) return;
+    was.current = pathname;
+    sound.play('whoosh');
+  }, [pathname]);
+
+  const pop = () => sound.play('press');
+
+  // The open phone menu holds the page still, keeps Tab inside the bar and the sheet, and closes on Escape.
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+    const unlock = lockScroll();
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setOpen(false); header.current?.querySelector('[aria-controls="site-menu"]')?.focus(); return; }
+      if (e.key !== 'Tab') return;
+      const all = [...header.current.querySelectorAll('a[href], button:not([disabled])')].filter(n => n.offsetParent !== null);
+      const first = all[0];
+      const last = all[all.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
+    document.addEventListener('keydown', onKey);
+    const narrow = window.matchMedia('(min-width: 54rem)');
+    const onWide = () => { if (narrow.matches) setOpen(false); };
+    narrow.addEventListener('change', onWide);
+    return () => { unlock(); document.removeEventListener('keydown', onKey); narrow.removeEventListener('change', onWide); };
   }, [open]);
 
-  const close = () => setOpen(false);
-
   return (
-    <>
-      <header className={styles.wrap} data-stuck={stuck ? '' : undefined} data-print-hide>
-        <div className={`panel stripe ${styles.bar}`}>
-          <NavLink to="/" end className={styles.mark} onClick={close} aria-label={words.homeLink}>
-            <Monogram size={30} />
-            <span className={styles.markName}>{name}</span>
-          </NavLink>
+    <header ref={header} className={styles.wrap} data-open={open ? '' : undefined} data-print-hide>
+      {open && <div className={styles.scrim} onClick={() => setOpen(false)} aria-hidden="true" />}
+      <div className={`glass-nav ${styles.bar}`}>
+        <Link to="/" className={styles.brand} aria-label={name ? `${name}, ${words.homeLink}` : words.homeLink}>
+          <Logo size={26} />
+          {name ? <span className={styles.name}>{name}</span> : <Bone w="7.5rem" h="0.9rem" />}
+        </Link>
 
-          <nav className={styles.routes} aria-label={words.siteNav} ref={railRef} onPointerLeave={() => setSpot(null)}>
-            <span className={styles.indicator} aria-hidden="true" />
-            {pages.map(({ label, to }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={styles.route}
-                onPointerEnter={(e) => setSpot(e.currentTarget)}
-                onFocus={(e) => setSpot(e.currentTarget)}
-                onBlur={() => setSpot(null)}
-              >
-                {label}
-              </NavLink>
+        <nav className={styles.nav} aria-label={words.siteNav}>
+          <ul ref={rail} className={styles.rail}>
+            <li className={styles.pill} aria-hidden="true" />
+            {NAV_LINKS.map(l => (
+              <li key={l.to}>
+                <NavLink to={l.to} end={l.end} className={styles.link} onPointerDown={pop}>{t[l.key]}</NavLink>
+              </li>
             ))}
-          </nav>
-
-          <div className={styles.controls}>
-            {/* Only a signed-in admin ever sees this shortcut. */}
-            {isAdmin && (
-              <Chip as={Link} to="/admin" dot="ink" className={styles.admin}>{site.adminLink}</Chip>
-            )}
-            <CvButton className={styles.cv} />
-            <ThemeSwitch />
-            <MotionSwitch />
-
-            <button
-              type="button"
-              className={styles.menu}
-              onClick={() => setOpen(v => !v)}
-              aria-expanded={open}
-              aria-label={open ? words.closeMenu : words.openMenu}
-            >
-              <span className={styles.bars} data-open={open ? '' : undefined} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className={styles.sheet} data-open={open ? '' : undefined} hidden={!open} data-print-hide>
-        <nav aria-label={words.siteNav} className={styles.sheetNav}>
-          {links.map(({ label, to, blurb, tone }, i) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              onClick={close}
-              className={`panel ${styles.big}`}
-              data-tone={tone}
-              style={{ '--i': i }}
-            >
-              <span className={styles.bigDot} aria-hidden="true" />
-              <span className={styles.bigText}>
-                {label}
-                <span className={styles.bigBlurb}>{blurb}</span>
-              </span>
-            </NavLink>
-          ))}
+          </ul>
         </nav>
+
+        {/* On a phone the bar names the current page, since the links are folded away. */}
+        <span className={styles.here} aria-hidden="true">{here ? t[here.key] : ''}</span>
+
+        <div className={styles.tools}>
+          <SoundToggle size="sm" />
+          <ThemeToggle size="sm" />
+          <button
+            type="button"
+            className={styles.menu}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={open ? words.closeMenu : words.openMenu}
+            onClick={() => { sound.play(open ? 'off' : 'on'); setOpen(o => !o); }}
+          >
+            <span className={styles.bars} aria-hidden="true"><i /><i /></span>
+          </button>
+        </div>
       </div>
-    </>
+
+      <div id="site-menu" className={`glass-panel ${styles.sheet}`} hidden={!open} data-lenis-prevent>
+        <p className={styles.sheetTitle}>{t.menuTitle}</p>
+        <ul className={styles.sheetList}>
+          {NAV_LINKS.map((l, i) => (
+            <li key={l.to} style={{ '--i': i }}>
+              <NavLink to={l.to} end={l.end} className={styles.sheetLink} onPointerDown={pop}>
+                {t[l.key]}
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" /></svg>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </header>
   );
 };
 

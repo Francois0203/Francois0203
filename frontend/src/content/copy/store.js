@@ -17,8 +17,6 @@ export const setCopyOverrides = (next = {}) => {
   listeners.forEach(fn => fn());
 };
 
-export const copyOf = (group) => resolveGroup(FIELDS[group] ?? [], overrides?.[group]);
-
 const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 const snapshot = () => overrides;
 

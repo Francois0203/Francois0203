@@ -74,8 +74,8 @@ const setTheme = (next) => {
   if (next !== current) apply(next);
 };
 
-// origin is the point the new theme spreads from, usually the switch that was pressed.
-const toggleTheme = (origin) => {
+// origin is the point the new theme spreads from, usually the switch that was pressed. plain skips the spread.
+const toggleTheme = (origin, { plain = false } = {}) => {
   const next = current === 'dark' ? 'light' : 'dark';
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readInfo(), [THEME_FIELD]: next, [CHOSEN_FIELD]: true }));
@@ -85,7 +85,7 @@ const toggleTheme = (origin) => {
   const root = document.documentElement;
   const swap = () => flushSync(() => apply(next));
   const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || root.dataset.noAnimations === 'true';
-  if (!document.startViewTransition || calm || switching) { swap(); return; }
+  if (plain || !document.startViewTransition || calm || switching) { swap(); return; }
   spread(swap, origin);
 };
 

@@ -13,12 +13,23 @@ service firebase.storage {
            ];
     }
 
-    // Gallery photos: anyone may view, only the admin may add or remove them.
+    // Gallery photos: anyone may open a file by its link, only the admin may list, add or remove them.
     match /photos/{file} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isAdmin();
       allow create, update: if isAdmin()
         && request.resource.size < 8 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|webp|png)');
+      allow delete: if isAdmin();
+    }
+
+    // The profile photo: anyone may open the file, only the admin may list, add or remove.
+    match /profile/{file} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(webp|jpeg|png)');
       allow delete: if isAdmin();
     }
 

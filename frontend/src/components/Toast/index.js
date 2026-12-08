@@ -1,1 +1,1 @@
-export { default, ToastProvider, useToast, toast } from './Toast';
+export { default, toast } from './Toast';

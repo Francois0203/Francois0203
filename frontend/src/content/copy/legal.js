@@ -13,6 +13,7 @@ const FORMAT = 'Use ## for a heading, - for a bullet, [text](link) for a link an
 export const LEGAL_FIELDS = [
   { key: 'updated', label: 'Date last changed (change it whenever the meaning changes)', type: 'text', default: LEGAL_UPDATED },
   { key: 'updatedLabel', label: 'Word before the date', type: 'text', default: 'updated' },
+  { key: 'contents', label: 'Name of the list of sections', type: 'text', default: 'On this page' },
   { key: 'seeAlso', label: 'Words before the link to the other page', type: 'text', default: 'See also the' },
 
   { key: 'privacyTitle', label: 'Privacy - title', type: 'text', default: privacy.title },
