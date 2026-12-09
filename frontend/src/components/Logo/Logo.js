@@ -1,7 +1,7 @@
 import { VIEW_BOX, SHAPES } from './mark';
 import styles from './Logo.module.css';
 
-// The mark: a tree whose branches end in nodes, the way a deploy graph does. It takes its colours from the theme.
+// The mark, "Strata": three bars stacked on a trunk and a base, layers that add up to a tree. It takes its colours from the theme.
 // `size` is its height and width in pixels; give `title` only where the logo stands alone as a label.
 const Logo = ({ size = 28, title, className = '' }) => (
   <svg

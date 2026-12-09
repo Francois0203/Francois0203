@@ -281,14 +281,16 @@
     --mote: rgb(161 135 45 / 0.7);
     --mote-warm: rgb(222 160 52 / 0.8);
 
-    /* The page backdrop: a warm morning sky over pale stone. */
+    /* The page backdrop: a warm morning sky over pale stone, with shafts of sun and a little cloud. */
     --sky-top: #f6efe2;
     --sky-sun: rgb(250 222 170 / 0.75);
     --sky-leaf: rgb(183 213 173 / 0.55);
     --sky-low: rgb(218 202 152 / 0.34);
     --sky-lake: rgb(175 208 227 / 0.4);
+    --sky-floor: rgb(183 213 173 / 0.26);
+    --sky-cloud: rgb(255 255 255 / 0.55);
+    --sky-ray: rgb(252 230 184 / 0.5);
     --contour: rgb(53 95 36 / 0.11);
-    --stars: 0;
 
     /* Kept for the admin and older pieces: plain raised shadows. */
     --bevel: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(6 19 13 / 0.06);
@@ -299,18 +301,30 @@
     --lift-hover: var(--bevel), 0 2px 3px rgb(14 28 22 / 0.08), 0 10px 20px -8px rgb(14 28 22 / 0.26);
     --lift-press: var(--bevel), 0 1px 1px rgb(14 28 22 / 0.12);
 
-    /* The particle tree by day: sunlit greens and golds on warm bark. */
-    --tree-bark-1: #5b4632;
-    --tree-bark-2: #7a5f44;
-    --tree-bark-3: #a3835c;
-    --tree-leaf-1: var(--moss-800);
-    --tree-leaf-2: var(--moss-700);
-    --tree-leaf-3: var(--moss-600);
-    --tree-leaf-4: var(--moss-500);
-    --tree-leaf-5: #9fbf5a;
-    --tree-leaf-6: var(--lichen-400);
+    /* The bonsai by day: dark warm bark with a strip of weathered bare wood, greens from deep shade to sunlit tips,
+       pink blossom and a deep lake-blue glazed pot. The colours are strong because the pale sky shows between the dots. */
+    --tree-bark-1: #24150b;
+    --tree-bark-2: #452a14;
+    --tree-bark-3: #6b431f;
+    --tree-bark-4: #96652f;
+    --tree-bone: #cdb88c;
+    --tree-pot-1: #0d2535;
+    --tree-pot-2: #163d57;
+    --tree-pot-3: #235f80;
+    --tree-pot-4: #6fb0cf;
+    --tree-soil: #2b1c11;
+    --tree-leaf-1: #0b2a14;
+    --tree-leaf-2: #124019;
+    --tree-leaf-3: #1d5a1c;
+    --tree-leaf-4: #327a1e;
+    --tree-leaf-5: #4f9a22;
+    --tree-leaf-6: #76b82a;
+    --tree-tip: #b4d22e;
+    --tree-petal: #ee8aa6;
+    --tree-gold: var(--marigold-400);
+    --tree-moss: #1f4f17;
+    --tree-grass: #4f9324;
     --tree-mote: var(--marigold-400);
-    --tree-ground: var(--moss-600);
 }
 
 [data-theme='dark'] {
@@ -388,14 +402,24 @@
     --mote: rgb(226 240 248 / 0.9);
     --mote-warm: rgb(253 189 105 / 0.95);
 
-    /* The backdrop at night: a moon glow, cool mist low down and a few stars. */
-    --sky-top: #0a1713;
-    --sky-sun: rgb(175 208 227 / 0.2);
-    --sky-leaf: rgb(53 95 36 / 0.3);
+    /* The backdrop at night: a deep sky with a moon glow, a still aurora and lake mist low down. */
+    --sky-top: #07161a;
+    --sky-sun: rgb(175 208 227 / 0.24);
+    --sky-leaf: rgb(53 95 36 / 0.34);
     --sky-low: rgb(81 44 66 / 0.28);
-    --sky-lake: rgb(15 64 85 / 0.5);
-    --contour: rgb(175 208 227 / 0.075);
-    --stars: 1;
+    --sky-lake: rgb(15 64 85 / 0.58);
+    --sky-floor: rgb(33 69 19 / 0.34);
+    --sky-cloud: transparent;
+    --sky-ray: transparent;
+    --contour: rgb(175 208 227 / 0.13);
+    --aurora-moss: rgb(106 152 90 / 0.2);
+    --aurora-lake: rgb(90 145 174 / 0.2);
+    --aurora-lichen: rgb(192 169 99 / 0.1);
+    --aurora-wash: rgb(90 145 174 / 0.1);
+    --moon: #dfeaf0;
+    --moon-hi: #f7fbfd;
+    --moon-lo: #b4c6d0;
+    --moon-halo: rgb(226 240 248 / 0.22);
 
     --bevel: inset 0 1px 0 rgb(255 255 255 / 0.07), inset 0 -1px 0 rgb(0 0 0 / 0.35);
     --inset: inset 0 1px 3px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(0 0 0 / 0.3);
@@ -405,18 +429,29 @@
     --lift-hover: var(--bevel), 0 2px 3px rgb(0 6 4 / 0.5), 0 12px 22px -8px rgb(0 6 4 / 0.8);
     --lift-press: var(--bevel), 0 1px 1px rgb(0 6 4 / 0.6);
 
-    /* The tree in moonlight: cool blue-greens, with warm fireflies. */
-    --tree-bark-1: #2b3d3e;
-    --tree-bark-2: #43595b;
-    --tree-bark-3: #6f898c;
-    --tree-leaf-1: #1f4a45;
-    --tree-leaf-2: #2c6660;
-    --tree-leaf-3: #40857c;
-    --tree-leaf-4: #68a69b;
-    --tree-leaf-5: #9cc9c0;
-    --tree-leaf-6: #c9e2ea;
+    /* The bonsai in moonlight: grey bark, deep greens, a slate pot with a pale edge, and warm lanterns. */
+    --tree-bark-1: #272a27;
+    --tree-bark-2: #40443e;
+    --tree-bark-3: #656a60;
+    --tree-bark-4: #a5aa9c;
+    --tree-bone: #cfd6cc;
+    --tree-pot-1: #2c4258;
+    --tree-pot-2: #40607c;
+    --tree-pot-3: #6288a6;
+    --tree-pot-4: #b4cbdd;
+    --tree-soil: #2a2a25;
+    --tree-leaf-1: #102c1c;
+    --tree-leaf-2: #184028;
+    --tree-leaf-3: #225636;
+    --tree-leaf-4: #317045;
+    --tree-leaf-5: #4b8d58;
+    --tree-leaf-6: #82b97f;
+    --tree-tip: #dcefa8;
+    --tree-petal: #f4e2ea;
+    --tree-gold: var(--marigold-300);
+    --tree-moss: #1c482e;
+    --tree-grass: #508f5c;
     --tree-mote: var(--marigold-300);
-    --tree-ground: #2c6660;
 }
 
 /* A real spring where the browser can draw one: it overshoots once and settles. */

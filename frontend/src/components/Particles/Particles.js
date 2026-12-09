@@ -20,7 +20,8 @@ const Particles = ({ scene, label, className = '', ref }) => {
     // Words are drawn from the site's font, so the scene waits until the font is in.
     document.fonts.ready.then(() => {
       if (!live) return;
-      field.current = createField(canvas.current, scene, { still });
+      // A scene may bring its own field, as the tree does.
+      field.current = (scene.field ?? createField)(canvas.current, scene, { still });
       field.current.progress(last.current);
     });
     return () => { live = false; field.current?.destroy(); field.current = null; };

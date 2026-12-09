@@ -8,7 +8,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { watchProgress } from '../../scroll/progress';
 import Particles from '../Particles';
-import { sound } from '../../audio';
 import styles from './DiagramWindow.module.css';
 
 const NARROW = 460;
@@ -17,16 +16,10 @@ const DiagramWindow = ({ title, label, scene, from = 0.92, to = 0.28, className 
   const node = useRef(null);
   const stage = useRef(null);
   const field = useRef(null);
-  const rung = useRef(0);
   const [narrow, setNarrow] = useState(false);
   const built = useMemo(() => scene(narrow), [scene, narrow]);
 
-  // The first time the picture plays to its end it rings once. A picture that starts finished stays quiet.
-  const draw = (p) => {
-    field.current?.progress(p);
-    if (p < 0.9 && !rung.current) rung.current = 1;
-    else if (p >= 0.995 && rung.current === 1) { rung.current = 2; sound.play('chime'); }
-  };
+  const draw = (p) => field.current?.progress(p);
 
   useEffect(() => watchProgress(node.current, { from, to, draw }), [from, to]);
 

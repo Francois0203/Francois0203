@@ -6,6 +6,7 @@ import useSecretAdminEntry from '../../hooks/useSecretAdminEntry';
 import { useCopy } from '../../content/copy/store';
 import { supportOf } from '../../content/records';
 import { Heart } from '../SupportButton';
+import SocialIcon from '../SocialIcon';
 import styles from './Footer.module.css';
 
 const Out = () => (
@@ -17,7 +18,6 @@ const Footer = () => {
   const t = useCopy('shell');
   const site = useCopy('site');
   const words = useCopy('a11y');
-  const about = useCopy('about');
   const { data } = usePortfolio();
   const support = supportOf(data?.donation);
   const tap = useSecretAdminEntry();
@@ -33,7 +33,7 @@ const Footer = () => {
           <p className={styles.line}>{t.footerLead}</p>
           {support && (
             <a className={styles.support} href={support.link} target="_blank" rel="noopener noreferrer">
-              <Heart className={styles.heart} />{support.title}<span className="sr-only"> ({about.supportNewTab})</span><Out />
+              <Heart className={styles.heart} />{support.title}<span className="sr-only"> ({words.newTab})</span><Out />
             </a>
           )}
         </div>
@@ -48,7 +48,7 @@ const Footer = () => {
             <h2 className={styles.heading}>{t.footerProfiles}</h2>
             <ul>
               {profiles.map(p => (
-                <li key={p.url}><a href={p.url} target="_blank" rel="noopener noreferrer">{p.platform || p.key}<Out /></a></li>
+                <li key={p.url}><a className={styles.profile} href={p.url} target="_blank" rel="noopener noreferrer"><SocialIcon name={p.key} url={p.url} className={styles.mark} />{p.platform || p.key}<span className="sr-only"> ({words.newTab})</span><Out /></a></li>
               ))}
             </ul>
           </div>

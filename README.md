@@ -1,294 +1,215 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.svg">
-    <img alt="Fran&ccedil;ois Meiring, Platform Engineer" src="./.github/assets/banner-light.svg">
+    <img alt="François Meiring, Platform Engineer" src="./.github/assets/banner-light.svg">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://francois-portfolio.web.app/"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-355f24?style=for-the-badge&logo=firefox&logoColor=ffffff"></a>
-  <a href="https://www.linkedin.com/in/francois-meiring"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-225973?style=for-the-badge&logo=linkedin&logoColor=ffffff"></a>
-  <a href="mailto:francoismeiring0203@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-853807?style=for-the-badge&logo=gmail&logoColor=ffffff"></a>
-  <a href="https://orcid.org/0009-0004-7605-0618"><img alt="ORCID" src="https://img.shields.io/badge/ORCID-2e3f37?style=for-the-badge&logo=orcid&logoColor=ffffff"></a>
-  <a href="https://www.hackerrank.com/profile/francoismeiring"><img alt="HackerRank" src="https://img.shields.io/badge/HackerRank-225973?style=for-the-badge&logo=hackerrank&logoColor=ffffff"></a>
-  <a href="https://www.codewars.com/users/CriminalShrimp"><img alt="Codewars" src="https://img.shields.io/badge/Codewars-853807?style=for-the-badge&logo=codewars&logoColor=ffffff"></a>
+  <b>I build and run the cloud infrastructure that software ships on.</b>
+  <br>
+  Platform Engineer at Shareforce &nbsp;&middot;&nbsp; AWS, Terraform, CI/CD, Kubernetes &nbsp;&middot;&nbsp; Centurion, South Africa
 </p>
 
 <p align="center">
-  <img alt="Open to platform, cloud and DevOps engineering roles" src="https://img.shields.io/badge/Open%20to-Platform%20%C2%B7%20Cloud%20%C2%B7%20DevOps-355f24?style=flat-square&labelColor=0e1c16">
-  <img alt="Based in Centurion, South Africa" src="https://img.shields.io/badge/Based%20in-Centurion%2C%20South%20Africa-225973?style=flat-square&labelColor=0e1c16">
-  <img alt="Languages: Afrikaans and English" src="https://img.shields.io/badge/Languages-Afrikaans%20%C2%B7%20English-853807?style=flat-square&labelColor=0e1c16">
+  <a href="https://francois-portfolio.web.app"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-355f24?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iOSIvPjxwYXRoIGQ9Ik0zIDEyaDE4TTEyIDNjMi42IDIuNSAzLjkgNS41IDMuOSA5cy0xLjMgNi41LTMuOSA5Yy0yLjYtMi41LTMuOS01LjUtMy45LTlTOS40IDUuNSAxMiAzWiIvPjwvc3ZnPg%3D%3D"></a>
+  <a href="https://www.linkedin.com/in/francois-meiring"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-225973?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTIwLjQ0NyAyMC40NTJoLTMuNTU0di01LjU2OWMwLTEuMzI4LS4wMjctMy4wMzctMS44NTItMy4wMzctMS44NTMgMC0yLjEzNiAxLjQ0NS0yLjEzNiAyLjkzOXY1LjY2N0g5LjM1MVY5aDMuNDE0djEuNTYxaC4wNDZjLjQ3Ny0uOSAxLjYzNy0xLjg1IDMuMzctMS44NSAzLjYwMSAwIDQuMjY3IDIuMzcgNC4yNjcgNS40NTV2Ni4yODZ6TTUuMzM3IDcuNDMzYy0xLjE0NCAwLTIuMDYzLS45MjYtMi4wNjMtMi4wNjUgMC0xLjEzOC45Mi0yLjA2MyAyLjA2My0yLjA2MyAxLjE0IDAgMi4wNjQuOTI1IDIuMDY0IDIuMDYzIDAgMS4xMzktLjkyNSAyLjA2NS0yLjA2NCAyLjA2NXptMS43ODIgMTMuMDE5SDMuNTU1VjloMy41NjR2MTEuNDUyek0yMi4yMjUgMEgxLjc3MUMuNzkyIDAgMCAuNzc0IDAgMS43Mjl2MjAuNTQyQzAgMjMuMjI3Ljc5MiAyNCAxLjc3MSAyNGgyMC40NTFDMjMuMiAyNCAyNCAyMy4yMjcgMjQgMjIuMjcxVjEuNzI5QzI0IC43NzQgMjMuMiAwIDIyLjIyMiAwaC4wMDN6Ii8%2BPC9zdmc%2B"></a>
+  <a href="mailto:francoismeiring0203@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-2e3f37?style=for-the-badge&amp;logo=gmail&amp;logoColor=white"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/Francois0203/Francois0203@output/snake-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/Francois0203/Francois0203@output/snake-light.svg">
-    <img alt="A year of contributions, animated" src="https://cdn.jsdelivr.net/gh/Francois0203/Francois0203@output/snake-light.svg">
-  </picture>
-</p>
+## What I work on
 
----
+### Shareforce, Platform Engineer <sub>May 2026 to present</sub>
 
-## Hi, I am Fran&ccedil;ois
+I am moving an equity management platform (Django, PostgreSQL, Redis) off Heroku and DigitalOcean and onto AWS. I kept picking up the CI/CD, the dependency upgrades and the deployments, and that became the job.
 
-I am a platform engineer. I build and run the cloud infrastructure that software ships on.
-
-**In plain words:** I look after the machinery behind websites and apps, so they stay up and new versions go out safely.
-
-**What I work on**
-
-- **AWS migration.** Moving a Django platform from Heroku and DigitalOcean to AWS, at Shareforce.
-- **Multi-account design.** Laying out the AWS accounts that the platform lands in.
-- **Terraform.** Infrastructure written as code.
-- **CI/CD.** The pipelines that software ships through.
-- **Kubernetes.** Ran Docker and Kubernetes in production at Aquatico Scientific.
-- **MSc research.** A [telescope correlator](https://github.com/Francois0203/Telescope-Correlator), part of a master's degree on distributed astronomical data processing.
-
-<table>
-<tr>
-<td width="33%" valign="top">
-
-**Now**
-
-Platform Engineer at **Shareforce**
-<br><sub>Moving a Django platform from Heroku and DigitalOcean to AWS</sub>
-
-</td>
-<td width="33%" valign="top">
-
-**Before**
-
-One of two developers who rebuilt **Aquatico Scientific's** operational software
-<br><sub>Docker and Kubernetes in production</sub>
-
-</td>
-<td width="34%" valign="top">
-
-**Next**
-
-AWS Certified Cloud Practitioner <sub>exam booked</sub>
-<br>MSc. Computer Science <sub>North-West University</sub>
-
-</td>
-</tr>
-</table>
-
-Away from the keyboard you will find me at the gym, on the squash court, on a hiking trail, or working through a guitar piece. I also build websites for small businesses.
-
----
-
-## Experience
-
-| Period | Role | Organisation |
-|:--|:--|:--|
-| `May 2026 - Present` | **Platform Engineer** | **Shareforce (Pty) Ltd** &nbsp;<sub>Melrose Arch, Johannesburg</sub> |
-| `Jan 2025 - Apr 2026` | **Full Stack Software Developer** | **Aquatico Scientific** &nbsp;<sub>Centurion, South Africa</sub> |
-| `Aug 2020 - Sep 2020` | Waiter | Bean Tree, Krugersdorp |
-| `Mar 2020 - Jul 2020` | Shop Assistant | Western Rackets |
-
-<details>
-<summary><b>Shareforce (Pty) Ltd</b>, Platform Engineer &nbsp; <sub>May 2026 to Present</sub></summary>
-
-<br>
-
-Working on the core equity management platform within a structured team of senior, intermediate, and junior developers.
-
-- **AWS migration.** Moving the platform from Heroku and DigitalOcean to AWS.
-- **Account design.** A multi-account AWS structure for the platform to land in.
-- **Infrastructure as code.** Terraform for the AWS infrastructure.
+- **Account layout.** The multi-account AWS structure the platform lands in.
+- **Infrastructure as code.** Terraform for the AWS infrastructure. It is the work I am proudest of.
 - **Delivery.** The CI/CD pipelines the platform ships through.
-- **Platform software.** Before the platform work: a system refactor, defect resolution against production, predictive modelling for cap tables, and TM1 and accounting reports.
+- **Access.** An in-house tool for handing out temporary access.
 
-**Stack.** Django and PostgreSQL, with Redis for caching, on Heroku and AWS, with Terraform.
+### Aquatico Scientific, Full Stack Software Developer <sub>Jan 2025 to Apr 2026</sub>
 
-Working alongside more senior developers, on a platform older than my career, has done more for how I structure and test my work than anything I have built alone.
+Two of us replaced all of the company's operational software in sixteen months. I designed the architecture: one repository of microservices, on Docker and Kubernetes in production.
 
-</details>
+```mermaid
+flowchart LR
+  subgraph products["Three products, each with its own frontend and backend"]
+    direction TB
+    ems["Employee management"]
+    lab["Laboratory management"]
+    proj["Project management"]
+  end
 
-<details>
-<summary><b>Aquatico Scientific</b>, Full Stack Software Developer &nbsp; <sub>Jan 2025 to Apr 2026</sub></summary>
+  subgraph shared["Shared services"]
+    direction TB
+    auth["Auth"]
+    email["Email"]
+    labels["Label printing"]
+    quotes["Quoting"]
+  end
 
-<br>
+  ui["React component library<br/>published to npm"] -.-> products
+  products -->|authenticated calls| shared
+  products -->|authenticated calls| api["Shared API"]
+  api --> pg[("PostgreSQL")]
+```
 
-Replaced the whole of the company's operational software over sixteen months, as one of two developers on the project. Three systems, all built new:
+Only the shared API talks to the database, and every call between services is authenticated. Around it: Node.js services, Redis for caching, MinIO for object storage, and CI/CD on GitHub.
 
-- **Employee Management System**
-- **Laboratory Management System**
-- **Project Management System**
+### MSc Computer Science, North-West University <sub>2026 to present</sub>
 
-**Architecture.** One shared repository of microservices rather than three separate products, with **email**, **label printing** and **quoting** each broken out as its own service. A **React component library published as an npm package** kept every screen across the estate visually one system.
+Part-time research on distributed astronomical data processing. The engineering side is a telescope correlator.
 
-**Stack.** React on the frontend and Node.js on the backend, with PostgreSQL as the primary database and Redis for caching. Object storage through MinIO; source control and CI/CD on GitHub. Containerised with Docker and orchestrated on Kubernetes in production.
+## This repo
 
-Building at that scale with no senior engineer above us taught me the cost of decisions I was not yet experienced enough to recognise as decisions.
+This repository is my profile and the source of [francois-portfolio.web.app](https://francois-portfolio.web.app). The site is small. I run it like a production system anyway, and the interesting part is what sits behind the pages.
 
-</details>
+### Architecture
 
----
+```mermaid
+flowchart LR
+  visitor(["Visitor"])
+  owner(["Admin"])
 
-## Education
+  subgraph actions["GitHub Actions"]
+    deploy["deploy-frontend.yml"]
+    refresh["refresh.yml<br/>reads the GitHub API"]
+  end
 
-| Period | Qualification | Institution |
+  subgraph edge["Firebase Hosting on a CDN"]
+    site["Static React build<br/>CSP, Trusted Types, HSTS"]
+  end
+
+  subgraph backend["Firebase backend"]
+    send["sendMessage function<br/>App Check, rate limits"]
+    db[("Firestore<br/>rules: deny by default")]
+    files[("Storage<br/>rules: images only")]
+    notify["onContactMessage<br/>emails my inbox"]
+  end
+
+  visitor --> site
+  owner -->|Google sign-in, email allowlist| site
+  site -->|contact form| send
+  send -->|only writer of messages| db
+  site -->|public reads, admin writes| db
+  site -->|images, admin uploads| files
+  db --> notify
+
+  deploy -.->|static build| site
+  deploy -.->|rules and functions| backend
+  refresh -.->|project list| db
+```
+
+The browser never calls the GitHub API. A workflow copies my repositories into Firestore, and the site reads them from there.
+
+### Delivery
+
+```mermaid
+flowchart LR
+  push(["Push to main"]) --> key{"App Check key set?"}
+  key -->|no| stop(["Stop the run"])
+  key -->|yes| build["Vite build<br/>fails if an inline script<br/>no longer matches its CSP hash"]
+  build --> rules{"17 rules tests pass?"}
+  rules -->|no| stop
+  rules -->|yes| changed{"functions/ changed?"}
+  changed -->|yes| fns["Deploy Cloud Functions"]
+  changed -->|no| host
+  fns --> host["Deploy Hosting,<br/>Firestore rules, Storage rules"]
+  push --> sync["Sync repositories<br/>into Firestore"]
+```
+
+Two workflows live in [`.github/workflows`](./.github/workflows). `deploy-frontend.yml` ships every push to `main` with a deploy service account. `refresh.yml` syncs the project list on every push, once a month, and on demand.
+
+### Security
+
+| Layer | What is in place | Where |
 |:--|:--|:--|
-| `2026 - Present` | **MSc. Computer Science** | North-West University, Potchefstroom |
-| `2024` | **BSc. Hons. Computer Science** | North-West University, Potchefstroom |
-| `2021 - 2023` | **BSc. Computer Science &amp; Statistics** | North-West University, Potchefstroom |
-| `2020` | National Senior Certificate (Matric) | Ho&euml;rskool Noordheuwel |
+| **Headers** | HSTS with preload, `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy, and a `Permissions-Policy` that switches off the camera, microphone, location and the rest. | [`firebase.json`](./firebase.json) |
+| **Content Security Policy** | `default-src 'none'`. Scripts come from the site itself, plus one inline script allowed by its hash, plus reCAPTCHA. Public pages get a second, tighter policy, because only the admin page needs Google sign-in. | [`firebase.json`](./firebase.json), [`vite.config.js`](./frontend/vite.config.js) |
+| **Trusted Types** | `require-trusted-types-for 'script'`. One policy allows script addresses from this site and Google's sign-in and reCAPTCHA. Inline script text is refused everywhere. | [`trustedTypes.js`](./frontend/src/trustedTypes.js) |
+| **Database rules** | Deny by default. Visitors can read only the records the pages show, and a list must ask for 200 documents or fewer. Writes need a verified Google account on the allowlist, and each write is checked for shape and size. Private facts sit in their own collection that visitors cannot read. | [`firestore.rules`](./firestore.rules) |
+| **Storage rules** | Images only, with a size limit. Only the admin can upload, list or delete. | [`storage.rules`](./storage.rules) |
+| **Rules tests** | 17 tests run both rule files against the local emulators: visitors, other signed-in accounts, look-alike addresses, and the admin. The deploy stops if any fail. | [`tests/rules`](./tests/rules), [`deploy-frontend.yml`](./.github/workflows/deploy-frontend.yml) |
+| **Contact form** | A Cloud Function is the only way to write a message. It requires an App Check token, has a CORS allowlist anchored to this site's address, and drops bots with a hidden field and a minimum fill time. Limits apply per sender, per email address and per day for everyone, counted in one transaction. The limit records hold only hashes of the IP and email. | [`functions/index.js`](./functions/index.js) |
+| **Secrets** | None in the repository or the bundle. The mail password is a Cloud Functions secret, and the deploy key and tokens are GitHub Actions secrets. The browser gets only Firebase's public web config. | [`deploy-frontend.yml`](./.github/workflows/deploy-frontend.yml) |
 
-<details>
-<summary>Detail on each qualification</summary>
+The admin check in the browser only decides what to show. The rules do the enforcing.
 
-<br>
+### Run it locally
 
-- **MSc. Computer Science.** Research-focused master's degree on astronomical data processing and the distributed computing systems it runs on.
-- **BSc. Hons. Computer Science.** Honours degree specialising in advanced software engineering and computational research methodologies.
-- **BSc. Computer Science &amp; Statistics.** Dual-major undergraduate degree combining computational theory with statistical analysis and data science fundamentals.
-- **National Senior Certificate.** Physics, Afrikaans Home Language, English First Additional Language, Mathematics, Information Technology, Computer Applications Technology.
+The site needs a Firebase project's web config in `frontend/.env.local` (the `FIREBASE_*` and `ADMIN_EMAILS` names listed in the deploy workflow).
 
-</details>
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # writes frontend/dist and checks the CSP hash
+npm run preview    # serves the build on http://localhost:3000
+```
 
----
+The rules tests need the Firebase CLI and Java. They start the Firestore and Storage emulators themselves and touch nothing live.
 
-## Certifications
+```bash
+npm install -g firebase-tools
+cd tests/rules
+npm install
+npm test
+```
 
-**AWS path.** As each exam is passed, its row gets the verified Credly badge.
+## Toolbox
 
-| Credential | Exam | Level | Status |
-|:--|:--|:--|:--|
-| **AWS Certified Cloud Practitioner** | `CLF-C02` | Foundational | Exam booked |
-| **AWS Certified Solutions Architect - Associate** | `SAA-C03` | Associate | Planned |
-| **AWS Certified CloudOps Engineer - Associate** | `SOA-C03` | Associate | Planned |
-| **AWS Certified Developer - Associate** | `DVA-C02` | Associate | Planned |
-| **AWS Certified DevOps Engineer - Professional** | `DOP-C02` | Professional | Planned |
+**Cloud and platform**
 
-<details>
-<summary>Other certifications</summary>
-
-<br>
-
-- **NAUI Open Water Scuba Diver**, National Association of Underwater Instructors, `Jun 2026`, does not expire.
-- **Fire Marshal**, AETA Training Solutions, `Aug 2026`, valid to `Aug 2028`. Basic firefighting.
-
-</details>
-
----
-
-## Technical Skills
-
-<table>
-<tr>
-<td valign="top" width="33%">
-
-**Cloud &amp; Platform**
-
-<img alt="AWS" src="https://img.shields.io/badge/AWS-355f24?style=flat-square&logo=amazonwebservices&logoColor=ffffff">
-<img alt="Terraform" src="https://img.shields.io/badge/Terraform-355f24?style=flat-square&logo=terraform&logoColor=ffffff">
-<img alt="Docker" src="https://img.shields.io/badge/Docker-355f24?style=flat-square&logo=docker&logoColor=ffffff">
-<img alt="Kubernetes" src="https://img.shields.io/badge/Kubernetes-355f24?style=flat-square&logo=kubernetes&logoColor=ffffff">
-<img alt="Linux" src="https://img.shields.io/badge/Linux-355f24?style=flat-square&logo=linux&logoColor=ffffff">
-<img alt="Nginx" src="https://img.shields.io/badge/Nginx-355f24?style=flat-square&logo=nginx&logoColor=ffffff">
-<img alt="Heroku" src="https://img.shields.io/badge/Heroku-355f24?style=flat-square&logo=heroku&logoColor=ffffff">
-<img alt="Firebase" src="https://img.shields.io/badge/Firebase-355f24?style=flat-square&logo=firebase&logoColor=ffffff">
-<img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-355f24?style=flat-square&logo=postgresql&logoColor=ffffff">
-<img alt="Redis" src="https://img.shields.io/badge/Redis-355f24?style=flat-square&logo=redis&logoColor=ffffff">
-<img alt="MinIO" src="https://img.shields.io/badge/MinIO-355f24?style=flat-square&logo=minio&logoColor=ffffff">
-
-</td>
-<td valign="top" width="34%">
-
-**Delivery &amp; Building**
-
-<img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-225973?style=flat-square&logo=githubactions&logoColor=ffffff">
-<img alt="CI/CD" src="https://img.shields.io/badge/CI%2FCD-225973?style=flat-square">
-<img alt="Git" src="https://img.shields.io/badge/Git-225973?style=flat-square&logo=git&logoColor=ffffff">
-<img alt="npm" src="https://img.shields.io/badge/npm-225973?style=flat-square&logo=npm&logoColor=ffffff">
-<img alt="Python" src="https://img.shields.io/badge/Python-225973?style=flat-square&logo=python&logoColor=ffffff">
-<img alt="Django" src="https://img.shields.io/badge/Django-225973?style=flat-square&logo=django&logoColor=ffffff">
-<img alt="Node.js" src="https://img.shields.io/badge/Node.js-225973?style=flat-square&logo=nodedotjs&logoColor=ffffff">
-<img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-225973?style=flat-square&logo=javascript&logoColor=ffffff">
-<img alt="React" src="https://img.shields.io/badge/React-225973?style=flat-square&logo=react&logoColor=ffffff">
-
-</td>
-<td valign="top" width="33%">
-
-**Professional**
-
-<img alt="Microservices" src="https://img.shields.io/badge/Microservices-853807?style=flat-square">
-<img alt="System Architecture" src="https://img.shields.io/badge/System%20Architecture-853807?style=flat-square">
-<img alt="Team Collaboration" src="https://img.shields.io/badge/Team%20Collaboration-853807?style=flat-square">
-
-</td>
-</tr>
-</table>
-
----
-
-## Contribution Activity
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/Francois0203/Francois0203@output/activity-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/Francois0203/Francois0203@output/activity-light.svg">
-    <img alt="Contributions per week over the past year" src="https://cdn.jsdelivr.net/gh/Francois0203/Francois0203@output/activity-light.svg">
-  </picture>
+<p>
+  <img alt="AWS" src="https://img.shields.io/badge/AWS-355f24?style=flat-square">
+  <img alt="Terraform" src="https://img.shields.io/badge/Terraform-355f24?style=flat-square">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-355f24?style=flat-square">
+  <img alt="Kubernetes" src="https://img.shields.io/badge/Kubernetes-355f24?style=flat-square">
+  <img alt="Linux" src="https://img.shields.io/badge/Linux-355f24?style=flat-square">
+  <img alt="Nginx" src="https://img.shields.io/badge/Nginx-355f24?style=flat-square">
+  <img alt="Heroku" src="https://img.shields.io/badge/Heroku-355f24?style=flat-square">
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-355f24?style=flat-square">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-355f24?style=flat-square">
+  <img alt="Redis" src="https://img.shields.io/badge/Redis-355f24?style=flat-square">
+  <img alt="MinIO" src="https://img.shields.io/badge/MinIO-355f24?style=flat-square">
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/Francois0203/Francois0203@output/stats-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/Francois0203/Francois0203@output/stats-light.svg">
-    <img alt="Contribution totals, streaks, repositories and followers" src="https://cdn.jsdelivr.net/gh/Francois0203/Francois0203@output/stats-light.svg">
-  </picture>
+**Delivery and code**
+
+<p>
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-225973?style=flat-square">
+  <img alt="CI/CD" src="https://img.shields.io/badge/CI%2FCD-225973?style=flat-square">
+  <img alt="Git" src="https://img.shields.io/badge/Git-225973?style=flat-square">
+  <img alt="Python" src="https://img.shields.io/badge/Python-225973?style=flat-square">
+  <img alt="Django" src="https://img.shields.io/badge/Django-225973?style=flat-square">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-225973?style=flat-square">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-225973?style=flat-square">
+  <img alt="React" src="https://img.shields.io/badge/React-225973?style=flat-square">
 </p>
 
----
+## Certifications and study
 
-## This Website
+The AWS path, in order. Each one gets its verified Credly badge when the exam is passed.
 
-**[francois-portfolio.web.app](https://francois-portfolio.web.app/)** is built from this repository.
+| Exam | Credential | Status |
+|:--|:--|:--|
+| `CLF-C02` | AWS Certified Cloud Practitioner | Exam booked |
+| `SAA-C03` | AWS Certified Solutions Architect, Associate | Planned |
+| `SOA-C03` | AWS Certified CloudOps Engineer, Associate | Planned |
+| `DVA-C02` | AWS Certified Developer, Associate | Planned |
+| `DOP-C02` | AWS Certified DevOps Engineer, Professional | Planned |
 
-| Page | What is on it |
-|:--|:--|
-| **Home** | Who I am and what I do, beside a tree drawn in particles. |
-| **Experience** | Roles, qualifications and certifications. |
-| **Projects** | Personal projects and client sites. |
-| **About** | Background, skills and interests, with a **Download CV** button that builds an A4 PDF in the browser. |
-| **Contact** | A form that reaches my inbox. |
-
-**How it is built**
-
-- **Frontend.** Vite and React 19 with CSS modules. One token file holds every colour, size and timing, for a day theme and a night theme.
-- **Pictures.** The diagrams are drawn in code as particles on a WebGL canvas, so no image files are needed. Every fact in them is also on the page as text.
-- **Content.** The content lives in Firestore and is edited through a private admin page with Google sign-in.
-- **Security.** A strict Content Security Policy, locked-down Firestore rules, and a rate-limited contact form.
-- **Automation.** GitHub Actions deploy the site on every push to `main`, sync my repositories into Firestore, and draw the graphics on this page.
-
-<sub>The snake and the two activity charts are drawn by `.github/workflows/refresh.yml` and served from the `output` branch over jsDelivr. The banner is drawn by `scripts/brand/build.mjs`.</sub>
-
----
-
-## Selected Work
-
-| Project | What it is |
-|:--|:--|
-| **[Telescope-Correlator](https://github.com/Francois0203/Telescope-Correlator)** | Signal correlation for telescope array data. The engineering side of my MSc research into distributed astronomical data processing. |
-| **[Nutrition-AI](https://github.com/Francois0203/Nutrition-AI)** | Applied machine learning over nutritional data. |
-| **[Francois0203](https://github.com/Francois0203/Francois0203)** | This profile and the portfolio site described above. |
-
-More lives under **[my repositories](https://github.com/Francois0203?tab=repositories)**.
-
----
+| Years | Degree | Where |
+|:--|:--|:--|
+| `2026 to present` | MSc Computer Science | North-West University |
+| `2024` | BSc Hons Computer Science | North-West University |
+| `2021 to 2023` | BSc Computer Science and Statistics | North-West University |
 
 ## Get in touch
 
-Open to **platform, cloud and DevOps engineering** roles.
+I am open to platform, cloud and DevOps engineering roles. Write to [francoismeiring0203@gmail.com](mailto:francoismeiring0203@gmail.com) or find me on [LinkedIn](https://www.linkedin.com/in/francois-meiring).
 
-<p align="center">
-  <a href="mailto:francoismeiring0203@gmail.com"><img alt="Email me" src="https://img.shields.io/badge/Email%20me-355f24?style=for-the-badge&logo=gmail&logoColor=ffffff"></a>
-  <a href="https://www.linkedin.com/in/francois-meiring"><img alt="Connect on LinkedIn" src="https://img.shields.io/badge/Connect%20on%20LinkedIn-225973?style=for-the-badge&logo=linkedin&logoColor=ffffff"></a>
-</p>
+Away from the keyboard I am at the gym, on a squash court, on a hiking trail or working through a guitar piece. I also build websites for small businesses.
 
-<p align="center">
-  <sub>Platform &nbsp;&middot;&nbsp; Cloud &nbsp;&middot;&nbsp; DevOps</sub>
-</p>
+<sub>Also on <a href="https://orcid.org/0009-0004-7605-0618">ORCID</a>, <a href="https://www.hackerrank.com/profile/francoismeiring">HackerRank</a> and <a href="https://www.codewars.com/users/CriminalShrimp">Codewars</a>. The banner is drawn by <a href="./scripts/brand/build.mjs"><code>scripts/brand/build.mjs</code></a>.</sub>

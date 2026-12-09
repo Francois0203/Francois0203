@@ -32,9 +32,10 @@ be on file. Upgrade at: Firebase Console → ⚙️ → Usage and billing → Mo
    # paste the app password when prompted
    ```
 
-3. **Set the non-secret config.** Copy the template and edit it:
+3. **Set the non-secret config.** Create `functions/.env` (it is not in git):
    ```bash
-   cp .env.example .env
+   SMTP_USER=you@gmail.com
+   NOTIFY_TO=you@gmail.com
    ```
    Set `SMTP_USER` to the Gmail address that will send the mail. `NOTIFY_TO`
    defaults to `francoismeiring0203@gmail.com`. (Not using Gmail? Change
@@ -77,7 +78,7 @@ Limits that cap the cost of abuse, already in code:
 - `sendMessage` needs App Check, refuses bodies over 32 KB, and has the
   per-sender, per-address and 40-a-day limits above.
 - Public database lists must ask for at most 200 documents (`firestore.rules`,
-  `PUBLIC_LIST_LIMIT` in `frontend/src/firebase/index.js`).
+  `PUBLIC_LIST_LIMIT` in `frontend/src/firebase/app.js`).
 
 Console steps, once:
 

@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef } from 'react';
 import usePortfolio from '../../hooks/usePortfolio';
-import useRustle from '../../hooks/useRustle';
 import { useCopy } from '../../content/copy/store';
 import { githubAvatar } from '../../content/avatar';
 import { area, isCurrent, newestFirst, skillGroups } from '../../content/records';
@@ -28,7 +27,6 @@ const Arrow = () => (
 const Home = () => {
   const { data, loading, failed, retry } = usePortfolio();
   const t = useCopy('home');
-  useRustle(styles.tree);
   const personal = data?.personal ?? {};
   // Availability lives on the contact record; only an open status earns the chip.
   const avail = data?.contact?.availability;

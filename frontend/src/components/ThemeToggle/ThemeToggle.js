@@ -13,7 +13,7 @@ const ThemeToggle = ({ size = 'md', className = '' }) => {
 
   const press = (e) => {
     const box = e.currentTarget.getBoundingClientRect();
-    // Each way has its own short tune: climbing into day, sinking into night.
+    // One switch click both ways, then two notes: up into day, down into night.
     sound.play(dark ? 'day' : 'night');
     toggleTheme({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
   };

@@ -3,7 +3,7 @@
 //
 // A scene is { palette: [css token names], build(w, h, budget), progress?(p, set), motes?: token name, breeze?: number,
 // labels?: [{ text, x, y, align, from, over, floor }], aspect?: css ratio }. The last two are read by DiagramWindow.
-// build returns pack(...) output: { n, states, look, sway } in canvas pixels, plus an optional crown { x, y, r } for motes.
+// build returns pack(...) output: { n, states, look, sway } in canvas pixels, plus a crown { x, y, r } if the scene has motes.
 // progress gets set.phase(group, 0..states-1) and set.lit(group, 0..1), and is called with scroll progress 0 to 1.
 // set.lit takes a speed as a third value, for light that eases over time.
 // set.flow(group, laps per second) makes a group travel through its states in order, again and again, like a stream.
@@ -11,27 +11,18 @@
 // build may also return unit: a scale for the dots. The budget tells build the screen's pixel ratio as dpr.
 import { join, kick, pointer } from './loop';
 import { makePainter, GROUPS, COLOURS } from './painter';
+import { fitCanvas, readTokens } from './canvas';
+import { makeMotes, placeMotes, MOTE_PARTS } from './motes';
 
 const SPRING = 58;
 const DAMP = 8.5;
 const REACH = 96;
 const PUSH = 5200;
 const MOTES = 16;
-// A mote is one bright dot with a few faint ones close around it, so its glow is still made of small points.
-const MOTE_PARTS = 6;
+const MOTE_TUNE = { blink: 0.55, reach: 3, haze: 0.3, bright: 1.3, faint: 0.8 };
 // The width of one dot in CSS pixels. Every scene sizes its dots as a share of this.
 const DOT = 1.8;
 const MOTE_GROUP = GROUPS - 1;
-
-const rgbOf = (text) => {
-  const value = text.trim();
-  if (value.startsWith('#')) {
-    const full = value.length === 4 ? [...value.slice(1)].map(c => c + c).join('') : value.slice(1);
-    return [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16));
-  }
-  const parts = value.match(/[\d.]+/g) ?? [0, 0, 0];
-  return parts.slice(0, 3).map(Number);
-};
 
 export const createField = (canvas, scene, { still = false } = {}) => {
   const painter = makePainter(canvas);
@@ -40,10 +31,7 @@ export const createField = (canvas, scene, { still = false } = {}) => {
   const tokens = [...scene.palette, ...(scene.motes ? [scene.motes] : [])].slice(0, COLOURS);
   const moteColour = scene.palette.length;
 
-  const readPalette = () => {
-    const css = getComputedStyle(document.documentElement);
-    return { slots: tokens.map(name => rgbOf(css.getPropertyValue(name))), night: document.documentElement.dataset.theme === 'dark' };
-  };
+  const readPalette = () => readTokens(tokens);
 
   let n = 0, total = 0, states = [], look = null, sway = null, crown = null;
   let x, y, vx, vy, phase, pos;
@@ -53,10 +41,7 @@ export const createField = (canvas, scene, { still = false } = {}) => {
   const flow = new Float32Array(GROUPS);
   const glow = new Float32Array(GROUPS).fill(1);
   const pace = new Float32Array(GROUPS);
-  const motes = scene.motes ? Array.from({ length: MOTES }, (_, i) => ({
-    x: 0, y: 0, vx: 0, vy: 0, ux: Math.random() * 2 - 1, uy: Math.random(), seed: Math.random() * 100, firefly: i % 2 === 0,
-    halo: Array.from({ length: MOTE_PARTS - 1 }, (_, k) => ({ a: (k / (MOTE_PARTS - 1)) * Math.PI * 2 + Math.random(), d: 0.45 + Math.random() * 0.55 })),
-  })) : [];
+  const motes = scene.motes ? makeMotes(MOTES) : [];
 
   let w = 0, h = 0, dpr = 1, unit = 1;
   let from = readPalette(), to = from, mixAt = -1;
@@ -102,19 +87,12 @@ export const createField = (canvas, scene, { still = false } = {}) => {
     painter?.load(look, total);
   };
 
-  const moteHome = (m, axis) => (crown ? (axis ? crown.y + (m.uy - 0.55) * crown.r * 1.5 : crown.x + m.ux * crown.r * 1.15) : (axis ? h / 2 : w / 2));
+  const moteHome = (m, axis) => (axis ? crown.y + (m.uy - 0.55) * crown.r * 1.5 : crown.x + m.ux * crown.r * 1.15);
 
   const resize = (entries) => {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const real = window.devicePixelRatio || 1;
-    dpr = Math.min(real, 2);
-    // Where the browser tells the true size in screen pixels, the canvas matches it exactly, so no dot is smeared by scaling.
-    // A browser that reports a size that does not fit its own pixel ratio is not believed.
-    const told = real <= 2 ? entries?.[0]?.devicePixelContentBoxSize?.[0] : null;
-    const exact = told && Math.abs(told.inlineSize - rect.width * dpr) < 1.5 && Math.abs(told.blockSize - rect.height * dpr) < 1.5 ? told : null;
-    canvas.width = exact ? exact.inlineSize : Math.round(rect.width * dpr);
-    canvas.height = exact ? exact.blockSize : Math.round(rect.height * dpr);
+    const fitted = fitCanvas(canvas, entries);
+    if (!fitted) return;
+    dpr = fitted;
     w = canvas.width / dpr; h = canvas.height / dpr;
     rebuild();
     if (born >= 0 || still) draw(clock);
@@ -130,25 +108,8 @@ export const createField = (canvas, scene, { still = false } = {}) => {
       for (let c = 0; c < 3; c++) colors[s * 3 + c] = (from.slots[s][c] + (to.slots[s][c] - from.slots[s][c]) * m) / 255;
     }
 
-    // Pollen drifts by day and fireflies blink by night. The halo dots turn slowly around the bright one.
     const dark = (from.night ? 1 : 0) + ((to.night ? 1 : 0) - (from.night ? 1 : 0)) * m;
-    let k = n;
-    for (const mote of motes) {
-      const show = mote.firefly ? dark : 1 - dark;
-      const blink = mote.firefly ? (still ? 0.8 : Math.max(0, Math.sin(now * 1.1 + mote.seed)) ** 2) : 0.55;
-      const reach = (mote.firefly ? 4.6 : 3) * unit;
-      pos[k * 2] = mote.x; pos[k * 2 + 1] = mote.y;
-      look[k * 4] = mote.firefly ? 1.3 : 1.1;
-      look[k * 4 + 2] = blink * show * 0.95;
-      k++;
-      for (const part of mote.halo) {
-        const a = part.a + (still ? 0 : now * 0.5);
-        pos[k * 2] = mote.x + Math.cos(a) * part.d * reach; pos[k * 2 + 1] = mote.y + Math.sin(a) * part.d * reach;
-        look[k * 4] = 0.8;
-        look[k * 4 + 2] = blink * show * (mote.firefly ? 0.42 : 0.3) * (1.25 - part.d);
-        k++;
-      }
-    }
+    placeMotes(motes, pos, look, n, { now, dark, calm: still, scale: unit, tune: MOTE_TUNE });
 
     // A dot is never under two real pixels wide, or plain screens would draw it as a faint smudge.
     if (painter) { painter.paint(pos, colors, lit, w, h, Math.max(DOT * unit * dpr, 2), arrive, motes.length ? n : -1); return; }
@@ -231,6 +192,7 @@ export const createField = (canvas, scene, { still = false } = {}) => {
 
     if (!still) {
       for (const m of motes) {
+        // Not shared with the tree, whose pollen sinks to the ground and starts again. Here there is no ground.
         // A slow wander, a pull back toward the crown, and a soft step away from the pointer.
         m.vx += (Math.sin(now * 0.31 + m.seed) * 9 + (m.firefly ? 0 : 5)) * dt;
         m.vy += (Math.cos(now * 0.27 + m.seed * 1.7) * 7 - (m.firefly ? 0 : 3)) * dt;

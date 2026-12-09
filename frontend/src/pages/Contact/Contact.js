@@ -8,6 +8,7 @@ import { area } from '../../content/records';
 import PageIntro from '../../components/PageIntro';
 import Button from '../../components/Button';
 import Chip from '../../components/Chip';
+import SocialIcon from '../../components/SocialIcon';
 import Field, { Input, Textarea } from '../../components/Field';
 import Skeleton, { Bone } from '../../components/Skeleton';
 import Particles from '../../components/Particles';
@@ -213,7 +214,7 @@ const Contact = () => {
                     <Button variant="glass" className={styles.copy} onClick={copy} done="copy" iconEnd={<CopyIcon />}>
                       <span className="sr-only">{t.copyEmail}: </span><span className={styles.address}>{email}</span>
                     </Button>
-                    <a className={styles.link} href={`mailto:${email}`}>{t.mailApp}</a>
+                    <a className={styles.link} href={`mailto:${email}`}><SocialIcon name="email" className={styles.mark} />{t.mailApp}</a>
                   </dd>
                 </div>
               )}
@@ -229,7 +230,7 @@ const Contact = () => {
                   <dd>
                     <ul className={styles.profiles}>
                       {profiles.map(p => (
-                        <li key={p.url}><a className={`glass-chip ${styles.profile}`} href={p.url} target="_blank" rel="noopener noreferrer">{p.platform || p.key}<Out /></a></li>
+                        <li key={p.url}><a className={`glass-chip ${styles.profile}`} href={p.url} target="_blank" rel="noopener noreferrer"><SocialIcon name={p.key} url={p.url} className={styles.mark} />{p.platform || p.key}<Out /></a></li>
                       ))}
                     </ul>
                   </dd>

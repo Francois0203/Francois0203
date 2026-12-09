@@ -4,6 +4,7 @@ export const A11Y_FIELDS = [
   { key: 'done', label: 'Button when it worked', type: 'text', default: 'Done' },
   { key: 'failed', label: 'Button when it failed', type: 'text', default: 'That did not work' },
   { key: 'close', label: 'Close a dialog', type: 'text', default: 'Close' },
+  { key: 'newTab', label: 'Outside link note', type: 'text', default: 'opens in a new tab' },
   { key: 'openMenu', label: 'Open the menu', type: 'text', default: 'Open menu' },
   { key: 'closeMenu', label: 'Close the menu', type: 'text', default: 'Close menu' },
   { key: 'homeLink', label: 'Logo link', type: 'text', default: 'Home' },

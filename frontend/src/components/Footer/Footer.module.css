@@ -30,6 +30,11 @@
 .col a:hover { color: var(--pop-text); transform: translate3d(3px, 0, 0); }
 .col a svg { width: 0.85rem; height: 0.85rem; color: var(--ink-3); }
 
+/* The brand mark leads each profile link. It follows the link's colour and gives a small nod on hover. */
+.profile { gap: 0.55rem 0.3rem; }
+.col .profile .mark { width: 1.05rem; height: 1.05rem; margin-right: 0.25rem; color: inherit; }
+@media (hover: hover) { .profile:hover .mark { transform: scale(1.12) rotate(-4deg); } }
+
 .rights {
     grid-column: 1 / -1;
     margin: 0;
