@@ -31,12 +31,12 @@ beforeEach(async () => {
     await setDoc(doc(db, 'portfolio/personal'), { name: 'Test Person', dateOfBirth: '1 January 2000' });
     await setDoc(doc(db, 'portfolio/contact'), { email: 'person@example.com' });
     await setDoc(doc(db, 'portfolio/githubConfig'), { repos: [] });
-    await setDoc(doc(db, 'portfolio/story'), { title: 'Old story' });
+    await setDoc(doc(db, 'portfolio/unlisted'), { title: 'Not a known record' });
     await setDoc(doc(db, 'private/personal'), { faith: 'Private' });
     await setDoc(doc(db, 'experience/one'), { role: 'Engineer', order: 0 });
     await setDoc(doc(db, 'githubProjects/repo'), { name: 'repo', readme: 'Hello', order: 0 });
     await setDoc(doc(db, 'studioSites/site'), { name: 'site', order: 0 });
-    await setDoc(doc(db, 'storyChapters/one'), { title: 'Chapter' });
+    await setDoc(doc(db, 'unknown/one'), { title: 'Any other collection' });
     await setDoc(doc(db, 'contacts/letter'), { name: 'Sender', email: 'sender@example.com', message: 'Hi' });
     await setDoc(doc(db, 'rateLimits/s-abc'), { times: [1] });
     await uploadBytes(ref(ctx.storage(), 'photos/seed.webp'), new Uint8Array(10), { contentType: 'image/webp' });
@@ -52,12 +52,12 @@ describe('visitors', () => {
     await assertSucceeds(getDoc(doc(db, 'githubProjects/repo')));
   });
 
-  test('cannot open private, config, story, letters or rate limit records', async () => {
+  test('cannot open private, config, unknown, letters or rate limit records', async () => {
     const db = visitor().firestore();
     await assertFails(getDoc(doc(db, 'private/personal')));
     await assertFails(getDoc(doc(db, 'portfolio/githubConfig')));
-    await assertFails(getDoc(doc(db, 'portfolio/story')));
-    await assertFails(getDoc(doc(db, 'storyChapters/one')));
+    await assertFails(getDoc(doc(db, 'portfolio/unlisted')));
+    await assertFails(getDoc(doc(db, 'unknown/one')));
     await assertFails(getDoc(doc(db, 'contacts/letter')));
     await assertFails(getDoc(doc(db, 'rateLimits/s-abc')));
     await assertFails(getDocs(query(collection(db, 'portfolio'), limit(10))));

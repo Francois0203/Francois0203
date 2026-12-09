@@ -5,6 +5,7 @@ import { PLATFORMS } from '../../../../content/platforms';
 import { toast } from '../../../../components/Toast';
 import KebabMenu from '../../../../components/KebabMenu';
 import Button from '../../../../components/Button';
+import SocialIcon from '../../../../components/SocialIcon';
 import useAsyncAction from '../../../../hooks/useAsyncAction';
 import useDraft from '../../hooks/useDraft';
 import { SortableList, DragHandle, withIds, stripIds, moveItems } from '../../parts/Sortable';
@@ -64,6 +65,7 @@ const SocialsSection = () => {
           <>
             <div className={formStyles.cardHeader}>
               <DragHandle {...handle} label={`Move ${p.platform || p.key}`} />
+              <SocialIcon name={p.key} url={p.url} />
               <strong className={formStyles.cardTitle}>{p.platform || p.key}</strong>
               <KebabMenu
                 ariaLabel={`More actions for ${p.platform || p.key}`}

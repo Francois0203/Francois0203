@@ -16,12 +16,6 @@ export const ring = (cx, cy, r, n, rand, thick = 0.08) => Array.from({ length: n
   return [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
 });
 
-export const disc = (cx, cy, r, n, rand) => Array.from({ length: n }, () => {
-  const a = rand() * Math.PI * 2;
-  const d = r * Math.sqrt(rand());
-  return [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
-});
-
 // A loose cloud of points around a middle, for a shape that has not formed yet.
 export const scatter = (cx, cy, rx, ry, n, rand) => Array.from({ length: n }, () => {
   const a = rand() * Math.PI * 2;

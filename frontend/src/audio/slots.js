@@ -1,51 +1,48 @@
-// Which recording each sound plays. To swap one, change its line. The names are the mp3 files in assets/sfx.
-// files take turns, so a repeated action never sounds the same twice. gain is how loud. wobble is a small random pitch drift.
-// rate plays it higher (above 1) or lower. notes plays it as a short phrase: [seconds later, pitch].
+// Which recording each sound plays. Two families only, so the whole site sounds like one object.
+// Clicks: one mechanical key, three takes of its press and three of its release. They stand for touch.
+// Notes: one marimba bar, recorded at C, played at other speeds to reach the other notes. They stand for meaning.
+// Rising means good, on or day. Falling means bad, off or night. More notes means it matters more.
 const urls = import.meta.glob('../assets/sfx/*.mp3', { eager: true, query: '?url', import: 'default' });
 
 export const urlOf = (file) => urls[`../assets/sfx/${file}.mp3`];
 
+const PRESS = ['press-1', 'press-2', 'press-3'];
+const RELEASE = ['release-1', 'release-2', 'release-3'];
+const NOTE = ['note'];
+
+// The notes in use, in semitones from the recorded C. All sit in C major pentatonic, so any two sound right together.
+const G4 = -5, A4 = -3, C5 = 0, G5 = 7;
+
+// files take turns. gain is how loud. rate plays a click deeper (below 1) or lighter. wobble is a small random drift, for clicks only.
+// notes is a phrase: [seconds later, note, how loud next to the others]. under names a click played beneath the phrase.
+// lowpass dulls the phrase, in Hz.
 export const SLOTS = {
-  // Button press: light wooden tap.
-  press: { files: ['wood-light-1', 'wood-light-3', 'wood-light-5'], gain: 0.48, wobble: 0.04 },
-  // Big button press: deeper wooden knock.
-  thock: { files: ['wood-mid-1', 'wood-mid-2', 'wood-mid-4'], gain: 0.59, wobble: 0.03 },
-  // Button release: the wooden tap, higher and lighter.
-  release: { files: ['wood-light-2', 'wood-light-4'], gain: 0.28, rate: 1.4, wobble: 0.04 },
-  // Hover: tiny soft tick.
-  hover: { files: ['rollover-2'], gain: 0.11, wobble: 0.05 },
-  // Success: two glass taps, rising.
-  success: { files: ['glass-mid-1'], gain: 0.42, notes: [[0, 1], [0.11, 1.5]] },
-  // Failure: two wooden knocks, stepping down.
-  error: { files: ['wood-mid-3'], gain: 0.45, notes: [[0, 1], [0.14, 0.75]] },
-  // Field needs fixing: one low wooden knock.
-  invalid: { files: ['wood-mid-5'], gain: 0.31, rate: 0.8, wobble: 0.02 },
-  // Copy: two ceramic chips clicking together.
-  copy: { files: ['chips-stack-2', 'chips-stack-5'], gain: 0.39, notes: [[0, 1], [0.08, 1.15]], wobble: 0.02 },
-  // Toggle on: small switch, flicked up.
-  on: { files: ['switch-10'], gain: 0.42, rate: 1.12, wobble: 0.03 },
-  // Toggle off: small switch, flicked down.
-  off: { files: ['switch-10'], gain: 0.42, rate: 0.9, wobble: 0.03 },
-  // Option slide: small plastic tick.
-  slide: { files: ['click-4', 'click-5'], gain: 0.34, wobble: 0.04 },
-  // Theme to day: three glass taps, climbing.
-  day: { files: ['glass-mid-2'], gain: 0.39, notes: [[0, 1], [0.09, 1.26], [0.18, 1.5]] },
-  // Theme to night: two bell notes, sinking.
-  night: { files: ['bell-2'], gain: 0.39, notes: [[0, 2], [0.16, 1.5]] },
-  // Page change: short paper swish.
-  whoosh: { files: ['card-slide-7', 'card-slide-8', 'card-slide-6'], gain: 0.42, wobble: 0.05 },
-  // Window open: a card picked up.
-  open: { files: ['card-place-2'], gain: 0.36, wobble: 0.02 },
-  // Window close: a card laid down.
-  close: { files: ['card-place-1'], gain: 0.36, rate: 0.9, wobble: 0.02 },
-  // Next photo: quick page flip.
-  next: { files: ['book-flip-3'], gain: 0.36, wobble: 0.03 },
-  // Previous photo: slower page flip.
-  prev: { files: ['book-flip-2'], gain: 0.36, wobble: 0.03 },
-  // Support thank you: three warm bell notes, climbing.
-  thanks: { files: ['bell-1'], gain: 0.42, notes: [[0, 2], [0.12, 2.52], [0.24, 3]] },
-  // Diagram finished: one clear glass ping.
-  chime: { files: ['glass-heavy-1'], gain: 0.28, rate: 1.5 },
-  // Leaves: grass brushed.
-  rustle: { files: ['grass-2', 'grass-3'], gain: 0.2, wobble: 0.08 },
+  // Button down: the key going down.
+  press: { files: PRESS, gain: 0.34, wobble: 0.02 },
+  // The one big button on a page: the same key, deeper and a little louder.
+  thock: { files: PRESS, gain: 0.4, rate: 0.86, wobble: 0.02 },
+  // Button up: the same key coming back, softer.
+  release: { files: RELEASE, gain: 0.2, wobble: 0.02 },
+  // Switches, ticks, chips, the menu and the sound button: the key, a little higher for on and lower for off.
+  on: { files: PRESS, gain: 0.32, rate: 1.1, wobble: 0.02 },
+  off: { files: PRESS, gain: 0.32, rate: 0.9, wobble: 0.02 },
+  // Picking another option in a row: the light half of the key.
+  slide: { files: RELEASE, gain: 0.26, wobble: 0.02 },
+  // The click beneath the theme switch. The same one both ways, so it feels like one switch.
+  flick: { files: PRESS, gain: 0.36, wobble: 0.02 },
+
+  // Done: up to the home note.
+  success: { files: NOTE, gain: 0.3, notes: [[0, G4], [0.1, C5, 1.15]] },
+  // Copied: the home note once. A small done.
+  copy: { files: NOTE, gain: 0.26 },
+  // Failed: down from the home note, and it stays down.
+  error: { files: NOTE, gain: 0.3, notes: [[0, C5], [0.11, A4]] },
+  // A field needs fixing: the low note of a failure, once and softer.
+  invalid: { files: NOTE, gain: 0.27, notes: [[0, A4]] },
+  // To day: the switch, then one note jumping up an octave.
+  day: { files: NOTE, gain: 0.3, under: 'flick', notes: [[0.06, G4], [0.18, G5, 1.2]] },
+  // To night: the same switch and the same two notes going down, softer and duller.
+  night: { files: NOTE, gain: 0.26, under: 'flick', lowpass: 1200, notes: [[0.06, G5], [0.2, G4, 0.9]] },
+  // Support: the big button, then three notes climbing home. The longest sound on the site.
+  thanks: { files: NOTE, gain: 0.3, under: 'thock', notes: [[0.07, G4, 0.9], [0.19, A4, 0.95], [0.31, C5, 1.15]] },
 };

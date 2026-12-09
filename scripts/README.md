@@ -147,3 +147,6 @@ node build.mjs
 
 It needs Chrome on the machine. The name, title and tools drawn into the pictures sit in `FACTS` at the top of
 `build.mjs`; change them there and run it again.
+
+`brand/stars.mjs` draws the night star field behind every page (`frontend/src/assets/backdrop/stars.svg`). It needs
+no install: run `node stars.mjs`. The seed, star counts and Milky Way settings sit at the top of the file.

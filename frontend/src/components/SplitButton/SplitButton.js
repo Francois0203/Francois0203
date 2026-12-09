@@ -42,7 +42,7 @@ const SplitButton = ({ children, onClick, items = [], menuLabel, variant = 'prim
       {open && (
         <div id={id} className={`glass-panel ${styles.menu}`} role="menu" aria-label={menuLabel} onKeyDown={keys}>
           {items.map(item => (
-            <button key={item.label} type="button" role="menuitem" className={styles.item} onClick={() => { sound.play('release'); close(true); item.onSelect?.(); }}>
+            <button key={item.label} type="button" role="menuitem" className={styles.item} onClick={() => { sound.play('slide'); close(true); item.onSelect?.(); }}>
               {item.icon && <span className={styles.itemIcon} aria-hidden="true">{item.icon}</span>}
               {item.label}
             </button>

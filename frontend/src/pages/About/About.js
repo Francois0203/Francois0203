@@ -5,7 +5,6 @@ import { useCopy } from '../../content/copy/store';
 import { githubAvatar } from '../../content/avatar';
 import { area, namesOf, periodOf, skillGroups, supportOf } from '../../content/records';
 import { paragraphs, sentences } from '../../content/text';
-import { sound } from '../../audio';
 import Button from '../../components/Button';
 import CvButton from '../../components/CvButton';
 import SupportButton from '../../components/SupportButton';
@@ -47,7 +46,6 @@ const Photos = ({ photos, t }) => {
   const [open, setOpen] = useState(null);
   const photo = open === null ? null : photos[open];
   const step = useCallback((by) => {
-    sound.play(by > 0 ? 'next' : 'prev');
     setOpen(at => (at === null ? at : (at + by + photos.length) % photos.length));
   }, [photos.length]);
 
@@ -85,9 +83,9 @@ const Photos = ({ photos, t }) => {
               <span>{[photo.where, photo.when].filter(Boolean).join(', ')}{photo.note ? `. ${photo.note}` : ''}</span>
               {photos.length > 1 && (
                 <span className={styles.viewerNav}>
-                  <Button variant="glass" size="sm" round mute icon={<Arrow back />} aria-label={t.photoPrev} onClick={() => step(-1)} />
+                  <Button variant="glass" size="sm" round icon={<Arrow back />} aria-label={t.photoPrev} onClick={() => step(-1)} />
                   <span aria-live="polite">{open + 1} {t.photoOf} {photos.length}</span>
-                  <Button variant="glass" size="sm" round mute icon={<Arrow />} aria-label={t.photoNext} onClick={() => step(1)} />
+                  <Button variant="glass" size="sm" round icon={<Arrow />} aria-label={t.photoNext} onClick={() => step(1)} />
                 </span>
               )}
             </figcaption>
@@ -102,6 +100,7 @@ const About = () => {
   const { data, loading, failed, retry } = usePortfolio();
   const pages = useCopy('pages');
   const t = useCopy('about');
+  const sr = useCopy('a11y');
   const bio = useCopy('bio');
 
   const view = useMemo(() => {
@@ -210,7 +209,7 @@ const About = () => {
                   {view.support.text && <p className={styles.supportText}>{view.support.text}</p>}
                   <p className={styles.fine}>{t.supportFine} <Link to="/terms">{t.supportTerms}</Link>.</p>
                 </div>
-                <SupportButton href={view.support.link} note={t.supportNewTab} className={styles.supportButton}>{view.support.button}</SupportButton>
+                <SupportButton href={view.support.link} note={sr.newTab} className={styles.supportButton}>{view.support.button}</SupportButton>
               </div>
             </section>
           )}

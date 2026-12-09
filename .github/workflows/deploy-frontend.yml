@@ -78,6 +78,20 @@ jobs:
       - name: Install Firebase CLI
         run: npm install -g firebase-tools
 
+      # The rules guard every record, so they must pass their tests before anything goes live.
+      # The emulators the tests run against need Java.
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Test the database and storage rules
+        run: |
+          cd tests/rules
+          npm ci
+          npm test
+
       # SERVICE_ACCOUNT is the JSON key of the deploy robot account (see README, Deploys).
       - name: Authenticate to Firebase
         env:

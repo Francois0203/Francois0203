@@ -14,10 +14,45 @@
     inset: 0;
     background:
         radial-gradient(52vmax 44vmax at 88% -6%, var(--sky-sun), transparent 68%),
+        radial-gradient(38vmax 11vmax at 34% 13%, var(--sky-cloud), transparent 70%),
+        radial-gradient(30vmax 8vmax at 58% 24%, var(--sky-cloud), transparent 72%),
         radial-gradient(46vmax 40vmax at -8% 28%, var(--sky-leaf), transparent 70%),
         radial-gradient(50vmax 38vmax at 100% 78%, var(--sky-lake), transparent 70%),
-        radial-gradient(44vmax 34vmax at 18% 108%, var(--sky-low), transparent 70%);
+        radial-gradient(44vmax 34vmax at 18% 108%, var(--sky-low), transparent 70%),
+        radial-gradient(70vmax 26vmax at 62% 112%, var(--sky-floor), transparent 70%);
 }
+
+/* Day only: soft shafts of light fanning out from the sun. Painted once, never moved. */
+.rays {
+    position: absolute;
+    inset: 0;
+    --ray-soft: color-mix(in srgb, var(--sky-ray) 50%, transparent);
+    /* Uneven widths and strengths, so it reads as light through leaves and not as a printed sunburst. */
+    background: conic-gradient(from 100deg at 88% -6%,
+        transparent 18deg, var(--sky-ray) 27deg, transparent 36deg,
+        transparent 50deg, var(--ray-soft) 56deg, transparent 62deg,
+        transparent 76deg, var(--sky-ray) 88deg, transparent 99deg,
+        transparent 110deg, var(--ray-soft) 116deg, transparent 122deg,
+        transparent 133deg, var(--sky-ray) 142deg, transparent 152deg,
+        transparent 360deg);
+    -webkit-mask: radial-gradient(95vmax 85vmax at 88% -6%, #000 8%, rgb(0 0 0 / 0.5) 38%, transparent 72%);
+    mask: radial-gradient(95vmax 85vmax at 88% -6%, #000 8%, rgb(0 0 0 / 0.5) 38%, transparent 72%);
+}
+[data-theme='dark'] .rays { display: none; }
+
+/* Night only: a still aurora glow, as soft clouds of the site's greens and lake blue. A tint, not a streak. */
+.aurora {
+    display: none;
+    position: absolute;
+    inset: -12%;
+    rotate: -8deg;
+    background:
+        radial-gradient(40vmax 15vmax at 24% 22%, var(--aurora-moss), transparent 70%),
+        radial-gradient(34vmax 12vmax at 45% 27%, var(--aurora-lake), transparent 70%),
+        radial-gradient(22vmax 8vmax at 14% 32%, var(--aurora-lichen), transparent 72%),
+        radial-gradient(26vmax 9vmax at 60% 21%, var(--aurora-wash), transparent 72%);
+}
+[data-theme='dark'] .aurora { display: block; }
 
 .contours {
     position: absolute;
@@ -27,41 +62,43 @@
     mask: url('../../assets/backdrop/contours.svg') center / cover no-repeat;
 }
 
-/* A handful of stars, each painted once. Only the night theme shows this layer. */
+/* The star field is one drawing, loaded only at night. It keeps its own scale, so a phone sees the same sky, not a squeezed one. */
 .stars {
+    display: none;
     position: absolute;
     inset: 0;
-    opacity: var(--stars);
-    background-image:
-        radial-gradient(1.1px 1.1px at 12% 14%, rgb(226 240 248 / 0.9) 50%, transparent 51%),
-        radial-gradient(1px 1px at 27% 31%, rgb(226 240 248 / 0.55) 50%, transparent 51%),
-        radial-gradient(1.4px 1.4px at 41% 9%, rgb(226 240 248 / 0.8) 50%, transparent 51%),
-        radial-gradient(1px 1px at 58% 22%, rgb(226 240 248 / 0.5) 50%, transparent 51%),
-        radial-gradient(1.2px 1.2px at 69% 6%, rgb(255 244 214 / 0.8) 50%, transparent 51%),
-        radial-gradient(1px 1px at 81% 34%, rgb(226 240 248 / 0.6) 50%, transparent 51%),
-        radial-gradient(1.3px 1.3px at 93% 44%, rgb(226 240 248 / 0.7) 50%, transparent 51%),
-        radial-gradient(1px 1px at 6% 47%, rgb(226 240 248 / 0.45) 50%, transparent 51%),
-        radial-gradient(1.2px 1.2px at 34% 55%, rgb(226 240 248 / 0.4) 50%, transparent 51%),
-        radial-gradient(1px 1px at 52% 41%, rgb(255 244 214 / 0.55) 50%, transparent 51%),
-        radial-gradient(1px 1px at 74% 58%, rgb(226 240 248 / 0.35) 50%, transparent 51%),
-        radial-gradient(1.1px 1.1px at 19% 68%, rgb(226 240 248 / 0.3) 50%, transparent 51%),
-        radial-gradient(1px 1px at 88% 17%, rgb(226 240 248 / 0.75) 50%, transparent 51%),
-        radial-gradient(1px 1px at 47% 27%, rgb(226 240 248 / 0.5) 50%, transparent 51%);
+    background: url('../../assets/backdrop/stars.svg') center top / max(100%, 100rem) auto no-repeat;
 }
+[data-theme='dark'] .stars { display: block; }
+/* On a phone the words sit straight on the sky, so the stars step back a little. */
+@media (max-width: 40rem) { .stars { opacity: 0.7; } }
 
 /* The moon sits in the side margin, so page content never covers half of it. */
-.stars::before {
-    content: '';
+.moon {
+    display: none;
     position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at calc(100% - 4.75rem) 9.5rem, rgb(232 242 247 / 0.82) 0 1.05rem, rgb(226 240 248 / 0.16) 1.12rem, rgb(226 240 248 / 0.05) 3.4rem, transparent 8rem);
+    top: 9.5rem;
+    right: 4.75rem;
+    width: 2.1rem;
+    height: 2.1rem;
+    margin: -1.05rem -1.05rem 0 0;
+    border-radius: 50%;
+    /* Lit from the upper left, with a soft shaded limb. */
+    background: radial-gradient(circle at 38% 36%, var(--moon-hi), var(--moon) 58%, var(--moon-lo) 100%);
 }
 
-/* Narrow screens have no free margin, so they keep the stars only. */
-@media (max-width: 84rem) {
-    .stars::before {
-        display: none;
-    }
+/* The glow around it is a painted gradient, so there is no blur to pay for. */
+.moon::before {
+    content: '';
+    position: absolute;
+    inset: -13rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, transparent 1.05rem, var(--moon-halo) 1.1rem, color-mix(in srgb, var(--moon-halo) 42%, transparent) 2.6rem, color-mix(in srgb, var(--moon-halo) 16%, transparent) 6rem, transparent 13rem);
+}
+
+/* Narrow screens have no free margin, so they keep the moonlit sky without the disc. */
+@media (min-width: 84.01rem) {
+    [data-theme='dark'] .moon { display: block; }
 }
 
 /* The air: a few specks, each its own tiny layer. Only transform and opacity ever change, so they cost almost nothing. */
@@ -139,9 +176,62 @@
 }
 @keyframes twinkle { from { opacity: calc(var(--o) * 0.25); } to { opacity: var(--o); } }
 
+/* More fireflies, low down where the grass would be. They only come out at night. */
+.fly {
+    display: none;
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: calc(var(--s) * 3);
+    height: calc(var(--s) * 3);
+    margin: calc(var(--s) * -1.5);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--mote-warm) 0 16%, color-mix(in srgb, var(--mote-warm) 30%, transparent) 34%, transparent 68%);
+    opacity: 0;
+    --dx: calc(var(--s) * 8);
+    --dy: calc(var(--s) * -6);
+    --sway: 18px;
+}
+[data-theme='dark'] .fly {
+    display: block;
+    will-change: transform, opacity;
+    animation:
+        drift var(--d) linear var(--delay) infinite,
+        sway calc(var(--d) / 4) ease-in-out var(--delay) infinite alternate,
+        blink var(--d) ease-in-out var(--delay) infinite;
+}
+.fly:nth-of-type(15) { --x: 9%; --y: 91%; --s: 5px; --d: 33s; --delay: -7.1s; --o: 0.75; }
+.fly:nth-of-type(16) { --x: 24%; --y: 95%; --s: 4px; --d: 28s; --delay: -16.4s; --o: 0.65; }
+.fly:nth-of-type(17) { --x: 37%; --y: 86%; --s: 6px; --d: 41s; --delay: -3.9s; --o: 0.7; }
+.fly:nth-of-type(18) { --x: 58%; --y: 93%; --s: 4px; --d: 30s; --delay: -22.7s; --o: 0.7; }
+.fly:nth-of-type(19) { --x: 76%; --y: 96%; --s: 5px; --d: 36s; --delay: -11.5s; --o: 0.75; }
+.fly:nth-of-type(20) { --x: 92%; --y: 88%; --s: 4px; --d: 27s; --delay: -18.2s; --o: 0.6; }
+
+/* A few of the brighter stars breathe. Each is its own tiny layer, kept clear of the glass bar at the top. */
+.twinkle {
+    display: none;
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--mote) 0 13%, color-mix(in srgb, var(--mote) 26%, transparent) 30%, transparent 66%);
+    opacity: var(--o);
+}
+[data-theme='dark'] .twinkle { display: block; will-change: opacity; animation: twinkle var(--d) ease-in-out var(--delay) infinite alternate; }
+.twinkle:nth-of-type(21) { --x: 8%; --y: 17%; --d: 4.6s; --delay: -1.2s; --o: 0.95; }
+.twinkle:nth-of-type(22) { --x: 31%; --y: 12%; --d: 6.2s; --delay: -3.4s; --o: 0.8; }
+.twinkle:nth-of-type(23) { --x: 52%; --y: 19%; --d: 5.1s; --delay: -0.6s; --o: 0.9; }
+.twinkle:nth-of-type(24) { --x: 71%; --y: 13%; --d: 7.3s; --delay: -5.0s; --o: 0.85; }
+.twinkle:nth-of-type(25) { --x: 44%; --y: 44%; --d: 5.7s; --delay: -2.3s; --o: 0.7; }
+
 /* nth-child(n) only lifts this above the night rules, which set the whole animation again. */
 [data-paused] .mote:nth-child(n),
-[data-paused] .streak { animation-play-state: paused; }
+[data-paused] .fly,
+[data-paused] .twinkle,
+[data-paused] .streak:nth-child(n) { animation-play-state: paused; }
 
 /* Now and then, at night only, one faint shooting star. It is seen for about a second in every forty. */
 .streak {
@@ -165,14 +255,22 @@
 }
 
 /* A phone and a weak machine get fewer. */
-@media (max-width: 40rem) { .mote:nth-child(n + 9) { display: none; } }
-[data-tier='low'] .mote:nth-child(n + 7) { display: none; }
+@media (max-width: 40rem) {
+    .mote:nth-child(n + 9), [data-theme='dark'] .fly:nth-of-type(n + 18), [data-theme='dark'] .twinkle:nth-of-type(n + 23) { display: none; }
+}
+[data-tier='low'] .mote:nth-child(n + 7),
+[data-tier='low'][data-theme='dark'] .fly:nth-of-type(n + 17),
+[data-tier='low'][data-theme='dark'] .twinkle { display: none; }
 
 /* Motion off: the specks stay where they are, as part of the still picture. */
 @media (prefers-reduced-motion: reduce) {
     .mote, [data-theme='dark'] .mote:nth-child(n) { animation: none; opacity: calc(var(--o) * 0.7); will-change: auto; }
     [data-theme='dark'] .streak { display: none; }
+    [data-theme='dark'] .fly { animation: none; opacity: calc(var(--o) * 0.7); will-change: auto; }
+    [data-theme='dark'] .twinkle { animation: none; will-change: auto; }
 }
 [data-no-animations='true'] .mote,
 [data-no-animations='true'][data-theme='dark'] .mote:nth-child(n) { animation: none; opacity: calc(var(--o) * 0.7); will-change: auto; }
+[data-no-animations='true'][data-theme='dark'] .fly { animation: none; opacity: calc(var(--o) * 0.7); will-change: auto; }
+[data-no-animations='true'][data-theme='dark'] .twinkle { animation: none; will-change: auto; }
 [data-no-animations='true'][data-theme='dark'] .streak, [data-tier='low'] .streak { display: none; }

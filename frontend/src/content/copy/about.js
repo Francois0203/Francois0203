@@ -20,7 +20,6 @@ export const ABOUT_FIELDS = [
 
   { key: 'supportFine', label: 'Support card - small print before the terms link', type: 'text', default: 'A voluntary gift through a separate payment provider. It buys nothing and cannot be refunded. See the' },
   { key: 'supportTerms', label: 'Support card - words of the terms link', type: 'text', default: 'terms' },
-  { key: 'supportNewTab', label: 'Support link - note for screen readers', type: 'text', default: 'opens in a new tab' },
 
   { key: 'photosHeading', label: 'Photos - heading', type: 'text', default: 'Photos' },
   { key: 'photoOpen', label: 'Photos - words before a caption on the button that opens it', type: 'text', default: 'Open photo:' },

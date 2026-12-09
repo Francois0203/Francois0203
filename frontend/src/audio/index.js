@@ -15,15 +15,15 @@ let out = null;
 const listeners = new Set();
 
 // The least time between two plays of the same sound, in ms, so quick presses never rattle.
-const GAP = { press: 60, release: 60, thock: 90, hover: 140, whoosh: 260, open: 160, close: 160, next: 90, prev: 90, chime: 1500, day: 400, night: 400, error: 350, invalid: 350, success: 350, copy: 350, rustle: 1300, thanks: 700 };
+const GAP = { press: 60, release: 60, thock: 90, day: 400, night: 400, error: 350, invalid: 350, success: 350, copy: 350, thanks: 900 };
 const GAP_DEFAULT = 45;
 // Sounds that stand in for each other share one timer.
-const FAMILY = { invalid: 'error', prev: 'next', night: 'day', close: 'open', thock: 'press', copy: 'success' };
+const FAMILY = { invalid: 'error', night: 'day', thock: 'press', copy: 'success' };
 // No more than this many sounds may start within one short window, whatever they are, so one action never plays a chord.
 const BURST = { most: 2, within: 150 };
-// The let-go and the hover only fill silence: they give way when the press has already set off something that says more.
-const FILLER = new Set(['release', 'hover']);
-const TOUCH = new Set(['press', 'thock', 'release', 'hover']);
+// The let-go only fills silence: it gives way when the press has already set off something that says more.
+const FILLER = new Set(['release']);
+const TOUCH = new Set(['press', 'thock', 'release']);
 let lastSaid = -1e6;
 const lastAt = {};
 let recent = [];
@@ -118,23 +118,43 @@ const turn = (name, files) => {
   return file;
 };
 
-const voice = async (name) => {
-  const slot = SLOTS[name];
-  const asked = performance.now();
-  const sample = await samples.get(turn(name, slot.files));
-  if (!sample || performance.now() - asked > LATE) return;
-  // A small drift in pitch keeps a repeated sound from feeling like a machine.
+// One filter per dullness, made once and kept.
+const dulls = new Map();
+const dullAt = (hz) => {
+  if (!dulls.has(hz)) {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass'; filter.frequency.value = hz;
+    filter.connect(out);
+    dulls.set(hz, filter);
+  }
+  return dulls.get(hz);
+};
+
+// One slot's sound, starting at the given moment.
+const sing = (slot, sample, at) => {
+  // A small drift in pitch keeps a repeated click from feeling like a machine. Notes never drift: they must stay in tune.
   const rate = (slot.rate ?? 1) * (1 + (Math.random() * 2 - 1) * (slot.wobble ?? 0));
-  const now = ctx.currentTime;
-  for (const [later, pitch] of slot.notes ?? [[0, 1]]) {
+  const end = slot.lowpass ? dullAt(slot.lowpass) : out;
+  for (const [later, note, share = 1] of slot.notes ?? [[0, 0]]) {
     const source = ctx.createBufferSource();
     source.buffer = sample.buffer;
-    source.playbackRate.value = rate * pitch;
+    // A note is a number of semitones from the recording.
+    source.playbackRate.value = rate * 2 ** (note / 12);
     const level = ctx.createGain();
-    level.gain.value = slot.gain;
-    source.connect(level); level.connect(out);
-    source.start(now + later, sample.lead);
+    level.gain.value = slot.gain * share;
+    source.connect(level); level.connect(end);
+    source.start(at + later, sample.lead);
   }
+};
+
+const voice = async (name) => {
+  // A phrase may sit on a click. Both count as one sound and start from the same moment.
+  const names = SLOTS[name].under ? [SLOTS[name].under, name] : [name];
+  const asked = performance.now();
+  const loaded = await Promise.all(names.map(n => samples.get(turn(n, SLOTS[n].files))));
+  if (loaded.some(sample => !sample) || performance.now() - asked > LATE) return;
+  const now = ctx.currentTime;
+  names.forEach((n, i) => sing(SLOTS[n], loaded[i], now));
 };
 
 const play = (name) => {

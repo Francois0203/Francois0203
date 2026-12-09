@@ -55,14 +55,6 @@ const Nav = () => {
 
   useEffect(() => { setOpen(false); }, [pathname]);
 
-  // Every page change, from any link, gets one breath of air.
-  const was = useRef(pathname);
-  useEffect(() => {
-    if (was.current === pathname) return;
-    was.current = pathname;
-    sound.play('whoosh');
-  }, [pathname]);
-
   const pop = () => sound.play('press');
 
   // The open phone menu holds the page still, keeps Tab inside the bar and the sheet, and closes on Escape.

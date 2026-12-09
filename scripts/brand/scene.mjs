@@ -1,50 +1,100 @@
-// One picture in the site's look: the backdrop, the particle tree and a glass card with outlined text.
+// One picture in the site's look: the backdrop, the particle bonsai and a glass card with outlined text.
 // The share cards and the README banners are both this scene at different sizes.
 import { readFileSync } from 'node:fs';
 import { ROOT, tone, hex, outline } from './kit.mjs';
 import { glyph, GLYPH_BOX } from './mark.mjs';
 
 // The site's own tree code, loaded as text because the frontend's .js files are not marked as modules.
-const { growTree } = await import('data:text/javascript,' + encodeURIComponent(readFileSync(`${ROOT}frontend/src/particles/grow.js`, 'utf8')));
+const { growTree, boxOf, STRIDE, GROUP, TILT } = await import('data:text/javascript,' + encodeURIComponent(readFileSync(`${ROOT}frontend/src/particles/grow.js`, 'utf8')));
 const CONTOURS = /<path d="([^"]+)"/.exec(readFileSync(`${ROOT}frontend/src/assets/backdrop/contours.svg`, 'utf8'))[1];
-const TREE_SLOTS = ['tree-bark-1', 'tree-bark-2', 'tree-bark-3', 'tree-leaf-1', 'tree-leaf-2', 'tree-leaf-3', 'tree-leaf-4', 'tree-leaf-5', 'tree-leaf-6', 'tree-ground'];
+// The same order as PALETTE in frontend/src/particles/scenes/tree.js.
+const TREE_SLOTS = [
+  'tree-bark-1', 'tree-bark-2', 'tree-bark-3', 'tree-bark-4', 'tree-bone',
+  'tree-leaf-1', 'tree-leaf-2', 'tree-leaf-3', 'tree-leaf-4', 'tree-leaf-5', 'tree-leaf-6',
+  'tree-tip', 'tree-petal', 'tree-gold', 'tree-moss', 'tree-grass',
+  'tree-pot-1', 'tree-pot-2', 'tree-pot-3', 'tree-pot-4', 'tree-soil',
+];
+// Far to near, the tree is drawn in this many layers, so near leaves sit over the wood behind them.
+const BANDS = 8;
 
 const n = (v) => String(Math.round(v * 10) / 10);
 const paint = (c, attr = 'fill') => `${attr}="${c.hex}"${c.alpha < 1 ? ` ${attr}-opacity="${c.alpha}"` : ''}`;
 
 export const markColours = (theme) => theme === 'dark'
-  ? { wood: hex('stone-100'), leaf: hex('moss-400'), gold: hex('lichen-400') }
-  : { wood: hex('night-900'), leaf: hex('moss-600'), gold: hex('lichen-500') };
+  ? { wood: hex('stone-100'), leaf: hex('moss-400') }
+  : { wood: hex('night-900'), leaf: hex('moss-600') };
 
+// The home page's bonsai, seen from the front the way treePainter.js shows it at rest.
 // Each dot is a zero-length line with round ends, so thousands of them stay a small file.
-const tree = ({ theme, count, x, base, height, dot, motes: moteCount, hide }) => {
-  const grown = growTree({ count });
-  const scale = height / grown.top;
-  const unit = Math.max(0.8, Math.min(1.5, scale / 330)) * dot;
-  const groups = new Map();
-  for (const p of [...grown.points].sort((a, b) => a.slot - b.slot)) {
-    const size = Math.max(1, Math.round(p.size * unit * 2) / 2);
-    const alpha = p.alpha < 0.6 ? 0.5 : p.alpha < 0.8 ? 0.72 : 0.94;
-    const px = x + p.x * scale, py = base - p.y * scale;
-    // Leaves showing through the glass read as smudges, so none are drawn behind it.
-    if (px < hide.x + hide.w + 4 && py > hide.y - 4 && py < hide.y + hide.h + 4) continue;
-    const key = `${p.slot}|${size}|${alpha}`;
-    groups.set(key, (groups.get(key) ?? '') + `M${n(px)},${n(py)}h.01`);
+// x is the middle of the tree, base its lowest point, gap the pixels between neighbouring dots.
+const tree = async ({ theme, x, base, scale, gap, motes: moteCount, hide }) => {
+  const dark = theme === 'dark';
+  const box = boxOf('tree');
+  const grown = await growTree({ kind: 'tree', pitch: gap / scale });
+  const spacing = grown.pitch * scale;
+  const dot = Math.max(1.2, spacing * (dark ? 0.7 : 0.8));
+  const ox = x - ((box.x0 + box.x1) / 2) * scale, oy = base + box.y0 * scale;
+  const pivot = { x: ox + box.px * scale, y: oy - box.py * scale };
+  const sin = Math.sin(TILT), cos = Math.cos(TILT), eye = scale * 5.5;
+  // Some points belong to the day only, some to the night only.
+  const shown = (g) => (g === GROUP.day ? !dark : g === GROUP.night || g >= GROUP.halo ? dark : true);
+
+  const dots = [];
+  for (let i = 0; i < grown.n; i++) {
+    const at = i * STRIDE, group = grown.points[at + 6];
+    if (!shown(group)) continue;
+    const qx = ox + grown.points[at] * scale - pivot.x, qy = oy - grown.points[at + 1] * scale - pivot.y, qz = grown.points[at + 2] * scale;
+    const depth = qz * cos - qy * sin;
+    const near = eye / (eye - depth);
+    const back = Math.max(0, Math.min(1, -depth / (scale * 0.5)));
+    const raw = grown.points[at + 3];
+    // The night lights breathe on the site. A still picture holds them just under full.
+    const alpha = grown.points[at + 5] * (group >= GROUP.glow && dark ? 0.86 : 1) * (1 - 0.3 * back);
+    dots.push({ x: pivot.x + qx * near, y: pivot.y + (qy * cos + qz * sin) * near, depth, near, alpha, solid: raw >= 0 && alpha >= 0.3, size: Math.abs(raw) * dot * near * (1 - 0.16 * back), slot: grown.points[at + 4] });
   }
+
+  // What each solid dot hides, gaps included, so far leaves do not show between near ones.
+  const cover = spacing * 1.08;
+  const x0 = Math.floor(Math.min(...dots.map(d => d.x)) - cover * 2), y0 = Math.floor(Math.min(...dots.map(d => d.y)) - cover * 2);
+  const cols = Math.ceil(Math.max(...dots.map(d => d.x)) + cover * 2) - x0, rows = Math.ceil(Math.max(...dots.map(d => d.y)) + cover * 2) - y0;
+  const nearest = new Float32Array(cols * rows).fill(-Infinity);
+  for (const d of dots) {
+    if (!d.solid) continue;
+    const r = (cover * d.near) / 2;
+    for (let cy = Math.floor(d.y - r); cy <= Math.ceil(d.y + r); cy++) {
+      for (let cx = Math.floor(d.x - r); cx <= Math.ceil(d.x + r); cx++) {
+        if (Math.hypot(cx + 0.5 - d.x, cy + 0.5 - d.y) > r + 0.5) continue;
+        const cell = (cy - y0) * cols + (cx - x0);
+        if (d.depth > nearest[cell]) nearest[cell] = d.depth;
+      }
+    }
+  }
+  const seen = dots.filter(d => d.depth >= nearest[(Math.floor(d.y) - y0) * cols + (Math.floor(d.x) - x0)] - cover * 3)
+    // Leaves showing through the glass read as smudges, so none are drawn behind it.
+    .filter(d => !(d.x < hide.x + hide.w + 4 && d.y > hide.y - 4 && d.y < hide.y + hide.h + 4))
+    .sort((a, b) => a.depth - b.depth);
+
+  const groups = new Map();
+  seen.forEach((d, i) => {
+    const size = Math.max(1, Math.round(d.size * 2) / 2);
+    const alpha = d.alpha < 0.45 ? 0.35 : d.alpha < 0.75 ? 0.6 : 0.95;
+    const key = `${Math.floor((i / seen.length) * BANDS)}|${d.slot}|${size}|${alpha}`;
+    groups.set(key, (groups.get(key) ?? '') + `M${n(d.x)},${n(d.y)}h.01`);
+  });
   let out = '';
   for (const [key, d] of groups) {
-    const [slot, size, alpha] = key.split('|');
+    const [, slot, size, alpha] = key.split('|');
     out += `<path d="${d}" stroke="${hex(TREE_SLOTS[slot], theme)}" stroke-width="${size}" stroke-opacity="${alpha}"/>`;
   }
   // A few drifting lights around the crown: pollen by day, fireflies at night.
   const mote = hex('tree-mote', theme);
-  const cx = x + grown.crown.x * scale, cy = base - grown.crown.y * scale, r = grown.crown.r * scale;
+  const cx = ox + box.cx * scale, cy = oy - box.cy * scale, r = box.cr * scale * 0.8;
   let motes = '';
   for (let i = 0; i < moteCount; i++) {
     const a = i * 2.399963, far = r * (0.55 + 0.6 * ((i * 7) % 16) / 16);
     const mx = cx + Math.cos(a) * far * 1.1, my = cy + Math.sin(a) * far * 0.8, size = 1.6 + (i % 3) * 0.7;
-    if (theme === 'dark') motes += `<circle cx="${n(mx)}" cy="${n(my)}" r="${size * 4}" fill="url(#glow)"/>`;
-    motes += `<circle cx="${n(mx)}" cy="${n(my)}" r="${size}" fill="${mote}" fill-opacity="${theme === 'dark' ? 0.95 : 0.7}"/>`;
+    if (dark) motes += `<circle cx="${n(mx)}" cy="${n(my)}" r="${size * 4}" fill="url(#glow)"/>`;
+    motes += `<circle cx="${n(mx)}" cy="${n(my)}" r="${size}" fill="${mote}" fill-opacity="${dark ? 0.95 : 0.7}"/>`;
   }
   return `<g fill="none" stroke-linecap="round">${out}</g>${motes}`;
 };
@@ -56,7 +106,7 @@ const backdrop = ({ w, h, theme }) => {
     ['sky-sun', 0.88, -0.06, 52, 44, 0.68],
     ['sky-leaf', -0.08, 0.28, 46, 40, 0.7],
     ['sky-lake', 1, 0.78, 50, 38, 0.7],
-    ['sky-clay', 0.18, 1.08, 44, 34, 0.7],
+    ['sky-low', 0.18, 1.08, 44, 34, 0.7],
   ];
   const defs = fields.map(([name], i) => {
     const c = tone(name, theme);
@@ -108,7 +158,7 @@ const logo = ({ x, y, size, theme }) =>
   `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${GLYPH_BOX}">${glyph(markColours(theme)).map(s => `<path d="${s.d}" fill="${s.fill}"/>`).join('')}</svg>`;
 
 // layout 'card' is a 1200x630 share card; 'banner' is the 1200x340 README strip with rounded corners.
-export const scene = ({ layout, theme, title, heading, line, chips = [], url, label }) => {
+export const scene = async ({ layout, theme, title, heading, line, chips = [], url, label }) => {
   const banner = layout === 'banner';
   const w = 1200, h = banner ? 340 : 630;
   const bg = backdrop({ w, h, theme });
@@ -136,8 +186,8 @@ export const scene = ({ layout, theme, title, heading, line, chips = [], url, la
   }
 
   const grown = banner
-    ? tree({ theme, count: 6000, x: 945, base: h - 14, height: 312, dot: 1.5, motes: 9, hide: box })
-    : tree({ theme, count: 14000, x: 950, base: h - 34, height: 530, dot: 1.45, motes: 14, hide: box });
+    ? await tree({ theme, x: 944, base: h - 16, scale: 222, gap: 2.5, motes: 9, hide: box })
+    : await tree({ theme, x: 966, base: h - 100, scale: 268, gap: 2, motes: 14, hide: box });
   const moon = theme === 'dark' ? `<circle cx="${banner ? 742 : 800}" cy="${banner ? 58 : 52}" r="110" fill="url(#moon)"/><circle cx="${banner ? 742 : 800}" cy="${banner ? 58 : 52}" r="${banner ? 13 : 15}" fill="#e8f2f7" fill-opacity="0.82"/>` : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}">

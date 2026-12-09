@@ -20,7 +20,7 @@ export const pipelineScene = (stages, narrow = false, done = '') => {
   const span = spots + 0.4;
 
   return {
-    palette: ['--accent', '--tree-leaf-4', '--ink-3', '--ok', '--second'],
+    palette: ['--accent', '--accent-hi', '--ink-3', '--ok', '--second'],
     breeze: 0.3,
     aspect: narrow ? '4 / 6.2' : '16 / 6.4',
     labels: [...steps.map(s => s.name), done].map((text, i) => ({

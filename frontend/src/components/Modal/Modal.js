@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useCopy } from '../../content/copy/store';
 import { lockScroll } from '../../scroll/smooth';
-import { sound } from '../../audio';
 import styles from './Modal.module.css';
 
 // A glass dialog. Escape, the scrim and the close button all close it.
@@ -44,13 +43,6 @@ const Modal = ({ open, onClose, title, size = 'md', tone, children, className = 
       returnTo.current?.focus?.();
     };
   }, [open, close]);
-
-  // Apart from the effect above, which also re-runs when the parent re-renders.
-  useEffect(() => {
-    if (!open) return undefined;
-    sound.play('open');
-    return () => sound.play('close');
-  }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
 

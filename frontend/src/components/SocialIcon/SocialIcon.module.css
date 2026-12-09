@@ -1,0 +1,9 @@
+/* One size for every mark, set in em so it follows the words beside it. */
+.icon {
+    display: inline-block;
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    color: inherit;
+    transition: transform var(--t) var(--spring);
+}

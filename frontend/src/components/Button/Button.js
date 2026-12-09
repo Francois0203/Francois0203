@@ -27,7 +27,7 @@ const Mark = ({ status, ring }) => (
 
 const Button = ({
   variant = 'glass', size = 'md', round = false, icon, iconEnd, status, ring = false, holdFor = 1500, done = 'success',
-  magnetic, pressed, mute = false, pop = false, to, href, disabled = false, onClick, onPointerDown, onPointerEnter, className = '', children, ...rest
+  magnetic, pressed, mute = false, pop = false, to, href, disabled = false, onClick, onPointerDown, className = '', children, ...rest
 }) => {
   const words = useCopy('a11y');
   const [inner, setInner] = useState('idle');
@@ -67,12 +67,6 @@ const Button = ({
     onPointerDown?.(e);
   };
 
-  // Only the big buttons answer the pointer arriving, and only just.
-  const enter = (e) => {
-    if (big && !busy && !disabled && !mute && e.pointerType === 'mouse') sound.play('hover');
-    onPointerEnter?.(e);
-  };
-
   const click = (e) => {
     if (busy || disabled) { e.preventDefault(); return; }
     if (!mute && pressed !== undefined) sound.play(pressed ? 'off' : 'on');
@@ -81,8 +75,8 @@ const Button = ({
     if (pops) {
       // A press from the keyboard has no finger-down, so it gets the pop here.
       if (e.detail === 0) sound.play(size === 'cta' ? 'thock' : 'press');
-      // One action, one answer: when a result or a new page is about to sound, the let-go stays silent.
-      // It waits a moment, so a window or a switch this press opened can speak instead.
+      // One action, one answer: when a result is about to sound, the let-go stays silent. A link is leaving, so it gets the press only.
+      // It waits a moment, so a switch this press flipped can speak instead.
       else if (!waits && status === undefined && !to) setTimeout(() => sound.play('release'), 30);
     }
     if (status === undefined && waits) run(result);
@@ -118,7 +112,6 @@ const Button = ({
     'data-status': busy ? now : undefined,
     'data-pressed': pressed ? '' : undefined,
     onPointerDown: down,
-    onPointerEnter: enter,
     onPointerMove: move,
     onPointerLeave: leave,
     onClick: click,
