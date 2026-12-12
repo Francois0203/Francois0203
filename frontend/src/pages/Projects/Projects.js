@@ -8,8 +8,7 @@ import Segmented from '../../components/Segmented';
 import Modal from '../../components/Modal';
 import Skeleton, { Bone } from '../../components/Skeleton';
 import DiagramWindow from '../../components/DiagramWindow';
-import { terraformScene } from '../../particles/scenes/terraform';
-import { podsScene } from '../../particles/scenes/pods';
+import { deployScene } from '../../particles/scenes/deploy';
 import useList from './useList';
 import SiteCard, { SiteCardSkeleton } from './SiteCard';
 import RepoCard, { RepoCardSkeleton } from './RepoCard';
@@ -17,7 +16,6 @@ import styles from './Projects.module.css';
 
 // The markdown reader is a big piece, so it only loads when a README is opened.
 const Readme = lazy(() => import('./Readme'));
-const REPLICAS = 3;
 
 const fill = (text, count) => text.replace('{count}', count);
 
@@ -49,11 +47,8 @@ const Projects = () => {
 
   // The scenes are built from names only, so they rebuild when the names change and not on every render.
   const siteKey = liveSites.map(s => s.name || s.repo || '').filter(Boolean).join('|');
-  const repoKey = repoList.map(r => r.name || '').filter(Boolean).join('|');
-  const plan = useCallback((narrow) => terraformScene(siteKey ? siteKey.split('|') : [], narrow), [siteKey]);
-  const scale = useCallback((narrow) => podsScene(repoKey ? repoKey.split('|') : [], REPLICAS, narrow), [repoKey]);
+  const plan = useCallback((narrow) => deployScene(siteKey ? siteKey.split('|') : [], narrow), [siteKey]);
   const drawnSites = Math.min(liveSites.length, 8);
-  const drawnRepos = Math.min(repoList.length, 5);
 
   const options = [
     { value: 'all', label: t.filterAll },
@@ -97,17 +92,10 @@ const Projects = () => {
       )}
 
       {filter !== 'sites' && (
-        <section id="engineering" className={`page-column ${styles.section}`} aria-labelledby="engineering-title">
-          <div className={`${styles.lead} ${styles.flip}`}>
-            {repos.loading && <Bone className={styles.windowBone} h="auto" r="var(--r-card)" />}
-            {drawnRepos > 0 && (
-              <DiagramWindow title={t.scaleWindow} label={t.scaleAlt} scene={scale} className={styles.window}>
-                <p className={styles.note}>{t.scaleNote}</p>
-                <p className={styles.term}><span className={styles.applied}>{fill(t.scaleLine, drawnRepos * REPLICAS)}</span></p>
-              </DiagramWindow>
-            )}
+        <section id="own-projects" className={`page-column ${styles.section}`} aria-labelledby="own-projects-title">
+          <div className={`${styles.lead} ${styles.solo}`}>
             <div className={styles.words}>
-              <h2 id="engineering-title" className={styles.heading}>{t.reposHeading}</h2>
+              <h2 id="own-projects-title" className={styles.heading}>{t.reposHeading}</h2>
               <p>{t.reposText}</p>
             </div>
           </div>

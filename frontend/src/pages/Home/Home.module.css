@@ -5,9 +5,10 @@
     gap: clamp(1rem, 3vw, 3rem);
     min-height: calc(100svh - var(--nav-top) - var(--nav-h));
     padding-block: clamp(1.5rem, 5vh, 3.5rem);
+    position: relative;
 }
 
-.words { display: grid; justify-items: start; align-content: center; }
+.words { position: relative; z-index: 1; display: grid; justify-items: start; align-content: center; }
 
 /* The same height loaded or loading, so the buttons never jump. */
 .lead { display: grid; justify-items: start; align-content: start; width: 100%; min-height: 20.5rem; }
@@ -26,11 +27,14 @@
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
 
-/* The tree stands a little outside its column, so it reads as part of the page, not a picture in a box. */
-.tree {
-    align-self: stretch;
-    min-height: min(74svh, 42rem);
-    margin: -1rem calc(var(--gutter) * -0.5) -1rem 0;
+/* The map runs out to the window's edge so it reads as land, not a boxed picture; it fades out before the words. */
+.map {
+    position: absolute;
+    inset-block: 0;
+    left: 38%;
+    right: calc(50% - 50vw);
+    --map-fade: 0.2 0.12 0.06 0.16;
+    --map-fade-from: 0.17;
 }
 
 .flow {
@@ -57,7 +61,8 @@
 @media (max-width: 56rem) {
     .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .lead { min-height: 18rem; }
-    .tree { min-height: 24rem; margin: 0 calc(var(--gutter) * -0.5); }
+    /* Under the words it runs edge to edge, with nothing beside it to keep clear. */
+    .map { position: relative; left: auto; right: auto; inset-block: auto; height: clamp(20rem, 92vw, 30rem); margin: -1rem calc(var(--gutter) * -1) 0; --map-fade: 0.1 0.2 0.1 0.2; --map-fade-from: 0; }
     .flow, .flip { grid-template-columns: minmax(0, 1fr); }
     .flip .flowWords { order: -1; }
 }

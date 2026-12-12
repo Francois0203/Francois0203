@@ -31,6 +31,11 @@ jobs:
           cd frontend
           npm install
 
+      - name: Lint
+        run: |
+          cd frontend
+          npm run lint
+
       # The sendMessage function refuses calls without App Check, so a build without the key
       # would ship a contact form that always fails.
       - name: Check the App Check key is set

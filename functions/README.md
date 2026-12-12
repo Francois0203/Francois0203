@@ -11,6 +11,12 @@ Two functions:
   themselves after a day. Change the numbers in `LIMITS` in `index.js`.
 - `onContactMessage`: fires when a letter is saved and emails it to you.
   Replying to the email replies to the visitor.
+- `capBilling`: a hard stop on spending. The project budget in Cloud Billing
+  publishes to the `billing-cap` topic, and once real spend passes the budget
+  this switches billing off. Pages and the database keep running on the free
+  tier, but functions and Storage photos stop, so turn billing back on by
+  hand in the console soon. Its account holds Project Billing
+  Manager on the project for this, and nothing else changes billing.
 
 ## One-time setup
 

@@ -30,7 +30,7 @@ export const ABOUT_FIELDS = [
 
   { key: 'cvHeading', label: 'CV - heading', type: 'text', default: 'Take the CV with you' },
   { key: 'cvText', label: 'CV - text', type: 'text', default: 'It is built from the same record as this site, so it is always up to date.' },
-  { key: 'treeLabel', label: 'CV - description of the small tree for screen readers', type: 'text', default: 'A small tree made of points of light.' },
+  { key: 'compassLabel', label: 'CV - description of the compass for screen readers', type: 'text', default: 'A glass compass over a contour map. Its needle turns to follow the pointer.' },
 
   { key: 'loading', label: 'Loading - words for screen readers', type: 'text', default: 'Loading the About page' },
 ];

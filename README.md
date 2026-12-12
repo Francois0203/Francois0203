@@ -8,7 +8,7 @@
 <p align="center">
   <b>I build and run the cloud infrastructure that software ships on.</b>
   <br>
-  Platform Engineer at Shareforce &nbsp;&middot;&nbsp; AWS, Terraform, CI/CD, Kubernetes &nbsp;&middot;&nbsp; Centurion, South Africa
+  Platform Engineer at Shareforce &nbsp;&middot;&nbsp; AWS, Terraform, ECS, CI/CD &nbsp;&middot;&nbsp; Centurion, South Africa
 </p>
 
 <p align="center">
@@ -25,8 +25,11 @@ I am moving an equity management platform (Django, PostgreSQL, Redis) off Heroku
 
 - **Account layout.** The multi-account AWS structure the platform lands in.
 - **Infrastructure as code.** Terraform for the AWS infrastructure. It is the work I am proudest of.
-- **Delivery.** The CI/CD pipelines the platform ships through.
-- **Access.** An in-house tool for handing out temporary access.
+- **Delivery.** Pipelines that plan every change, wait for a person to approve it, then apply exactly that plan.
+- **Runtime.** Services run as containers on ECS, with managed Postgres and Redis.
+- **Guardrails.** Security rules, threat detection and backups that every account gets on day one.
+- **Access.** An in-house tool that hands out temporary, approved access and takes it back by itself.
+- **Cost.** A budget for every account, and idle resources cleaned up.
 
 ### Aquatico Scientific, Full Stack Software Developer <sub>Jan 2025 to Apr 2026</sub>
 
@@ -132,6 +135,7 @@ Two workflows live in [`.github/workflows`](./.github/workflows). `deploy-fronte
 | **Storage rules** | Images only, with a size limit. Only the admin can upload, list or delete. | [`storage.rules`](./storage.rules) |
 | **Rules tests** | 17 tests run both rule files against the local emulators: visitors, other signed-in accounts, look-alike addresses, and the admin. The deploy stops if any fail. | [`tests/rules`](./tests/rules), [`deploy-frontend.yml`](./.github/workflows/deploy-frontend.yml) |
 | **Contact form** | A Cloud Function is the only way to write a message. It requires an App Check token, has a CORS allowlist anchored to this site's address, and drops bots with a hidden field and a minimum fill time. Limits apply per sender, per email address and per day for everyone, counted in one transaction. The limit records hold only hashes of the IP and email. | [`functions/index.js`](./functions/index.js) |
+| **Spending cap** | App Check is enforced on Firestore and Storage, the browser key works only from this site, every function has an instance cap, and a budget feeds a function that switches billing off once real spend passes it. | [`functions/billingCap.js`](./functions/billingCap.js) |
 | **Secrets** | None in the repository or the bundle. The mail password is a Cloud Functions secret, and the deploy key and tokens are GitHub Actions secrets. The browser gets only Firebase's public web config. | [`deploy-frontend.yml`](./.github/workflows/deploy-frontend.yml) |
 
 The admin check in the browser only decides what to show. The rules do the enforcing.
@@ -164,11 +168,14 @@ npm test
 <p>
   <img alt="AWS" src="https://img.shields.io/badge/AWS-355f24?style=flat-square">
   <img alt="Terraform" src="https://img.shields.io/badge/Terraform-355f24?style=flat-square">
+  <img alt="ECS" src="https://img.shields.io/badge/ECS-355f24?style=flat-square">
+  <img alt="Lambda" src="https://img.shields.io/badge/Lambda-355f24?style=flat-square">
   <img alt="Docker" src="https://img.shields.io/badge/Docker-355f24?style=flat-square">
   <img alt="Kubernetes" src="https://img.shields.io/badge/Kubernetes-355f24?style=flat-square">
   <img alt="Linux" src="https://img.shields.io/badge/Linux-355f24?style=flat-square">
   <img alt="Nginx" src="https://img.shields.io/badge/Nginx-355f24?style=flat-square">
   <img alt="Heroku" src="https://img.shields.io/badge/Heroku-355f24?style=flat-square">
+  <img alt="Google Cloud" src="https://img.shields.io/badge/Google%20Cloud-355f24?style=flat-square">
   <img alt="Firebase" src="https://img.shields.io/badge/Firebase-355f24?style=flat-square">
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-355f24?style=flat-square">
   <img alt="Redis" src="https://img.shields.io/badge/Redis-355f24?style=flat-square">
@@ -194,7 +201,7 @@ The AWS path, in order. Each one gets its verified Credly badge when the exam is
 
 | Exam | Credential | Status |
 |:--|:--|:--|
-| `CLF-C02` | AWS Certified Cloud Practitioner | Exam booked |
+| `CLF-C02` | AWS Certified Cloud Practitioner | Earned |
 | `SAA-C03` | AWS Certified Solutions Architect, Associate | Planned |
 | `SOA-C03` | AWS Certified CloudOps Engineer, Associate | Planned |
 | `DVA-C02` | AWS Certified Developer, Associate | Planned |

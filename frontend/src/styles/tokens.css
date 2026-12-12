@@ -301,30 +301,22 @@
     --lift-hover: var(--bevel), 0 2px 3px rgb(14 28 22 / 0.08), 0 10px 20px -8px rgb(14 28 22 / 0.26);
     --lift-press: var(--bevel), 0 1px 1px rgb(14 28 22 / 0.12);
 
-    /* The bonsai by day: dark warm bark with a strip of weathered bare wood, greens from deep shade to sunlit tips,
-       pink blossom and a deep lake-blue glazed pot. The colours are strong because the pale sky shows between the dots. */
-    --tree-bark-1: #24150b;
-    --tree-bark-2: #452a14;
-    --tree-bark-3: #6b431f;
-    --tree-bark-4: #96652f;
-    --tree-bone: #cdb88c;
-    --tree-pot-1: #0d2535;
-    --tree-pot-2: #163d57;
-    --tree-pot-3: #235f80;
-    --tree-pot-4: #6fb0cf;
-    --tree-soil: #2b1c11;
-    --tree-leaf-1: #0b2a14;
-    --tree-leaf-2: #124019;
-    --tree-leaf-3: #1d5a1c;
-    --tree-leaf-4: #327a1e;
-    --tree-leaf-5: #4f9a22;
-    --tree-leaf-6: #76b82a;
-    --tree-tip: #b4d22e;
-    --tree-petal: #ee8aa6;
-    --tree-gold: var(--marigold-400);
-    --tree-moss: #1f4f17;
-    --tree-grass: #4f9324;
-    --tree-mote: var(--marigold-400);
+    /* Drifting specks on the loading screen. */
+    --loading-mote: var(--marigold-400);
+
+    /* The contour map by day: deep inks so fine lines hold on a pale page, and a warm, sunlit hillshade. */
+    --map-water-deep: var(--lake-700);
+    --map-water: var(--lake-600);
+    --map-low: var(--moss-700);
+    --map-mid: var(--moss-600);
+    --map-high: var(--stone-600);
+    --map-index: var(--stone-850);
+    --map-shore: var(--lake-600);
+    --map-wash: var(--lake-200);
+    --map-shade: var(--marigold-800);
+    --map-route: var(--stone-600);
+    --map-light: var(--marigold-400);
+    --map-ground: var(--stone-50);
 }
 
 [data-theme='dark'] {
@@ -429,29 +421,22 @@
     --lift-hover: var(--bevel), 0 2px 3px rgb(0 6 4 / 0.5), 0 12px 22px -8px rgb(0 6 4 / 0.8);
     --lift-press: var(--bevel), 0 1px 1px rgb(0 6 4 / 0.6);
 
-    /* The bonsai in moonlight: grey bark, deep greens, a slate pot with a pale edge, and warm lanterns. */
-    --tree-bark-1: #272a27;
-    --tree-bark-2: #40443e;
-    --tree-bark-3: #656a60;
-    --tree-bark-4: #a5aa9c;
-    --tree-bone: #cfd6cc;
-    --tree-pot-1: #2c4258;
-    --tree-pot-2: #40607c;
-    --tree-pot-3: #6288a6;
-    --tree-pot-4: #b4cbdd;
-    --tree-soil: #2a2a25;
-    --tree-leaf-1: #102c1c;
-    --tree-leaf-2: #184028;
-    --tree-leaf-3: #225636;
-    --tree-leaf-4: #317045;
-    --tree-leaf-5: #4b8d58;
-    --tree-leaf-6: #82b97f;
-    --tree-tip: #dcefa8;
-    --tree-petal: #f4e2ea;
-    --tree-gold: var(--marigold-300);
-    --tree-moss: #1c482e;
-    --tree-grass: #508f5c;
-    --tree-mote: var(--marigold-300);
+    /* Drifting specks on the loading screen. */
+    --loading-mote: var(--marigold-300);
+
+    /* The contour map at night: lines glow softly over dark ground, snow pale on the peaks. */
+    --map-water-deep: var(--lake-500);
+    --map-water: var(--lake-400);
+    --map-low: var(--moss-500);
+    --map-mid: var(--moss-400);
+    --map-high: var(--stone-300);
+    --map-index: var(--stone-50);
+    --map-shore: var(--lake-400);
+    --map-wash: var(--lake-600);
+    --map-shade: var(--night-990);
+    --map-route: var(--moss-400);
+    --map-light: var(--marigold-300);
+    --map-ground: var(--night-975);
 }
 
 /* A real spring where the browser can draw one: it overshoots once and settles. */

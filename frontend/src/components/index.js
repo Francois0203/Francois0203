@@ -23,4 +23,5 @@ export { default as ThemeToggle } from './ThemeToggle';
 export { default as SoundToggle } from './SoundToggle';
 export { default as DiagramWindow } from './DiagramWindow';
 export { default as Particles } from './Particles';
-export { default as ParticleTree } from './ParticleTree';
+export { default as Compass } from './Compass';
+export { default as ContourMap } from './ContourMap';

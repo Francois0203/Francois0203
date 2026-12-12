@@ -223,3 +223,6 @@ exports.sendMessage = onCall(
     return { ok: true };
   },
 );
+
+// Switches billing off when the monthly budget is passed. See billingCap.js.
+exports.capBilling = require('./billingCap').capBilling;
