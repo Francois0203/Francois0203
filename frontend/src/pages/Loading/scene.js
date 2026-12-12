@@ -53,7 +53,7 @@ export const loadingScene = ({ still = false } = {}) => {
   return {
     state,
     palette: ['--ink', '--accent', '--pop', '--ink-3'],
-    motes: '--tree-mote',
+    motes: '--loading-mote',
     breeze: 0.22,
     build(w, h, { low }) {
       seed = 7;

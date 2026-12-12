@@ -1,13 +1,13 @@
-// Terraform plan, then apply: one resource block per name. Each block gathers from dust into a dashed outline with a
-// plus on its corner (planned), then the outline closes up, its icon fills in and the plus turns into a tick (created).
+// Build, then deploy: one block per client site. Each block gathers from dust into a dashed outline with a
+// plus on its corner (built), then the outline closes up, its icon fills in and the plus turns into a tick (live).
 import { pack, scatter, seeded, smooth, SIZE } from '../shapes';
 import { ICONS, dotsFor, gapFor, glyph, stroke } from '../icons';
 import { dashed, frame, row } from './draw';
 
-// The kinds of thing a site is made of, dealt out in turn so neighbours differ.
-const KINDS = ['globe', 'server', 'bucket', 'lock', 'database'];
+// The Firebase parts the sites are made of (hosting, database, functions, rules), dealt out so neighbours differ.
+const KINDS = ['globe', 'database', 'bolt', 'lock', 'cloud'];
 
-export const terraformScene = (names, narrow = false) => {
+export const deployScene = (names, narrow = false) => {
   const shown = names.slice(0, narrow ? 6 : 8);
   const count = shown.length;
   const cols = narrow ? 1 : (count <= 4 ? Math.max(1, count) : Math.ceil(count / 2));

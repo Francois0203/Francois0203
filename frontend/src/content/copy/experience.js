@@ -23,7 +23,7 @@ export const EXPERIENCE_FIELDS = [
   { key: 'orgTag', label: 'Accounts picture - shown beside the first role with this tag', type: 'text', default: 'AWS' },
   { key: 'orgWindow', label: 'Accounts picture - window title', type: 'text', default: 'A multi-account structure' },
   { key: 'orgRoot', label: 'Accounts picture - name of the root', type: 'text', default: 'Organisation' },
-  { key: 'orgAccounts', label: 'Accounts picture - accounts, split by commas (a group is "Name: one / two / three")', type: 'textarea', default: 'Management, Security, Shared services, Workloads: Dev / Staging / Prod' },
+  { key: 'orgAccounts', label: 'Accounts picture - accounts, split by commas (a group is "Name: one / two / three")', type: 'textarea', default: 'Management, Security, Platform, Workloads: Dev / UAT / Prod' },
   { key: 'orgNote', label: 'Accounts picture - line under it', type: 'text', default: 'An illustration of the kind of account structure I design, not a list of real accounts.' },
   { key: 'orgAlt', label: 'Accounts picture - description for screen readers', type: 'text', default: 'A tree drawn in particles: one organisation at the root, branching into accounts and groups of accounts that light up in turn. They are listed below it.' },
 

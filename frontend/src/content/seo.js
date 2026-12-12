@@ -11,7 +11,7 @@ export const PAGE_META = [
     path: '/',
     file: 'index.html',
     title: 'Francois Meiring | Platform Engineer',
-    description: 'Platform, cloud and DevOps engineer: AWS, Terraform, Kubernetes and CI/CD, with the work and the record behind it.',
+    description: 'Platform engineer: AWS, Terraform, ECS and CI/CD pipelines, plus web apps on Google Cloud and Firebase.',
   },
   {
     path: '/experience',
@@ -24,7 +24,7 @@ export const PAGE_META = [
     path: '/projects',
     file: 'projects.html',
     title: 'Projects | Francois Meiring',
-    description: 'Platform and software projects, with the tools and the decisions behind them.',
+    description: 'Client websites on Firebase and my own software projects.',
     image: '/og/projects.jpg',
   },
   {

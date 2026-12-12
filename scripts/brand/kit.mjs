@@ -1,5 +1,6 @@
 // Shared helpers: the site's colours, text turned into outlines, and a headless Chrome to rasterise with.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -68,10 +69,24 @@ export const withBrowser = async (work) => {
   try { return await work(browser); } finally { await browser.close(); }
 };
 
-// Draws one SVG at an exact pixel size. PNG keeps see-through corners; JPEG is for share cards.
+// What each picture was last drawn from. Chrome's encoder adds noise to the bytes, so redrawing an unchanged picture would show up in git.
+const INPUTS = `${ROOT}scripts/brand/inputs.json`;
+const drawn = existsSync(INPUTS) ? JSON.parse(readFileSync(INPUTS, 'utf8')) : {};
+const slash = (p) => p.replace(/\\/g, '/');
+// Only files inside the repo are remembered; preview sheets elsewhere are always drawn.
+const keyOf = (path) => (slash(path).startsWith(slash(ROOT)) ? slash(path).slice(slash(ROOT).length) : null);
+
+// Draws one SVG at an exact pixel size, skipping it when nothing that feeds it has changed. PNG keeps see-through corners; JPEG is for share cards.
 export const shoot = async (browser, svg, { width, height, path, type = 'png', quality }) => {
+  const hash = createHash('sha256').update(JSON.stringify([svg, width, height, type, quality])).digest('hex').slice(0, 16);
+  const key = keyOf(path);
+  if (key && drawn[key] === hash && existsSync(path)) return;
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   await page.setContent(`<body style="margin:0;background:transparent">${svg}</body>`);
   await page.screenshot({ path, type, quality, omitBackground: type === 'png' });
   await page.close();
+  if (!key) return;
+  drawn[key] = hash;
+  writeFileSync(INPUTS, `${JSON.stringify(Object.fromEntries(Object.keys(drawn).sort().map(k => [k, drawn[k]])), null, 2)}
+`);
 };

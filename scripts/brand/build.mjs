@@ -9,12 +9,12 @@ import { scene, markColours } from './scene.mjs';
 const FACTS = {
   name: 'Francois Meiring',
   title: 'Platform Engineer',
-  tools: ['AWS', 'Terraform', 'Kubernetes', 'CI/CD'],
+  tools: ['AWS', 'Terraform', 'ECS', 'CI/CD'],
   host: 'francois-portfolio.web.app',
 };
 const PAGES = [
   { file: 'experience', heading: 'Experience', line: 'Roles, qualifications and certifications' },
-  { file: 'projects', heading: 'Projects', line: 'Platform and software projects' },
+  { file: 'projects', heading: 'Projects', line: 'Client sites and own projects' },
   { file: 'about', heading: 'About', line: 'Background, skills and interests' },
 ];
 
@@ -53,7 +53,6 @@ const ICONS = [
   ['logo.png', 512, { ...small, inset: 0.17, radius: 0.22 }],
 ];
 
-// Growing the tree takes a moment, so each picture comes back as a promise.
 const card = (page) => scene({
   layout: 'card', theme: 'light', label: `${FACTS.name}, ${FACTS.title}`,
   ...(page
@@ -65,13 +64,13 @@ const banner = (theme) => scene({
   heading: FACTS.name, title: FACTS.title, line: 'Cloud, infrastructure as code and delivery pipelines', chips: FACTS.tools,
 });
 
-const banners = { light: await banner('light'), dark: await banner('dark') };
+const banners = { light: banner('light'), dark: banner('dark') };
 for (const theme of ['light', 'dark']) writeFileSync(`${ROOT}.github/assets/banner-${theme}.svg`, banners[theme]);
 
 await withBrowser(async (browser) => {
   for (const [file, size, look] of ICONS) await shoot(browser, tile(size, look), { width: size, height: size, path: `${PUBLIC}${file}` });
   for (const page of [null, ...PAGES]) {
-    await shoot(browser, await card(page), { width: 1200, height: 630, path: `${PUBLIC}og/${page?.file ?? 'home'}.jpg`, type: 'jpeg', quality: 88 });
+    await shoot(browser, card(page), { width: 1200, height: 630, path: `${PUBLIC}og/${page?.file ?? 'home'}.jpg`, type: 'jpeg', quality: 88 });
   }
 
   if (!shots) return;

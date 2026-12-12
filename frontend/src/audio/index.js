@@ -41,9 +41,11 @@ const allowed = (name) => {
   return true;
 };
 
-// The files are fetched once, as plain bytes, and turned into sound once the audio context exists.
+// The files are fetched once and decoded straight away, before any press, so the first click is never the one that waits.
 const bytes = new Map();
 const samples = new Map();
+// Decoded sounds, read without waiting, so a press plays in the same moment it happens.
+const decoded = new Map();
 
 const fetchAll = () => {
   for (const slot of Object.values(SLOTS)) {
@@ -61,14 +63,25 @@ const leadOf = (buffer) => {
   return Math.max(0, i / buffer.sampleRate - 0.001);
 };
 
+// An offline context decodes without needing a tap, and without the browser warning a live one would raise.
+let decoder = null;
+const decoderOf = () => {
+  if (decoder) return decoder;
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  decoder = ctx ?? (Offline ? new Offline(1, 1, 48000) : null);
+  return decoder;
+};
+
 const decodeAll = () => {
   fetchAll();
+  const into = decoderOf();
+  if (!into) return;
   for (const [file, loading] of bytes) {
     if (samples.has(file)) continue;
     samples.set(file, loading.then(data => data && new Promise((done) => {
       // The older callback form, which every Safari understands.
-      ctx.decodeAudioData(data, buffer => done({ buffer, lead: leadOf(buffer) }), () => done(null));
-    })));
+      into.decodeAudioData(data, buffer => done({ buffer, lead: leadOf(buffer) }), () => done(null));
+    })).then((sample) => { if (sample) decoded.set(file, sample); return sample; }));
   }
 };
 
@@ -83,30 +96,59 @@ if (typeof window !== 'undefined') {
   const SIGNS = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'];
   const warm = () => {
     SIGNS.forEach(type => window.removeEventListener(type, warm, true));
-    if (on) fetchAll();
+    if (on) decodeAll();
   };
   SIGNS.forEach(type => window.addEventListener(type, warm, { capture: true, passive: true }));
+}
+
+const build = () => {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return false;
+  // On iPhones, mix with the visitor's music instead of stopping it, and follow the silent switch like other tap sounds.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* older Safari */ }
+  ctx = new Ctx({ latencyHint: 'interactive' });
+  out = ctx.createGain();
+  out.gain.value = MASTER;
+  // A gentle limiter, so quick presses never stack into a loud one.
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -18; limiter.ratio.value = 6; limiter.attack.value = 0.003; limiter.release.value = 0.2;
+  out.connect(limiter); limiter.connect(ctx.destination);
+  dulls.clear();
+  return true;
+};
+
+// Phones pause audio when the screen locks, a call comes in or the tab goes to the back. Any later tap wakes it again.
+const wake = () => {
+  if (!on || typeof window === 'undefined') return;
+  if (!ctx || ctx.state === 'closed') { if (!build()) return; }
+  if (ctx.state !== 'running') {
+    ctx.resume().catch(() => {});
+    // iPhones only open the speaker once something has played inside a tap, so play a moment of silence.
+    const hush = ctx.createBufferSource();
+    hush.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    hush.connect(ctx.destination);
+    hush.start(0);
+  }
+  decodeAll();
+};
+
+if (typeof window !== 'undefined') {
+  // touchend and click are the moments an iPhone counts as a real tap; pointerdown is enough elsewhere.
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(type => window.addEventListener(type, () => {
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    if (!ctx || ctx.state !== 'running') wake();
+  }, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
+  });
 }
 
 // Browsers only allow sound after a tap or a key, so nothing can play on page load.
 const ready = () => {
   if (!on || typeof window === 'undefined') return false;
   if (navigator.userActivation ? !navigator.userActivation.hasBeenActive : !touched) return false;
-  if (!ctx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return false;
-    ctx = new Ctx();
-    out = ctx.createGain();
-    out.gain.value = MASTER;
-    // A gentle limiter, so quick presses never stack into a loud one.
-    const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -18; limiter.ratio.value = 6; limiter.attack.value = 0.003; limiter.release.value = 0.2;
-    out.connect(limiter); limiter.connect(ctx.destination);
-  }
-  // Also covers a sound turned back on after a visit that began muted.
-  decodeAll();
-  if (ctx.state !== 'running') ctx.resume().catch(() => {});
-  return true;
+  if (!ctx || ctx.state !== 'running') wake();
+  return Boolean(ctx);
 };
 
 // The file a slot plays next: never the one it played last.
@@ -150,9 +192,14 @@ const sing = (slot, sample, at) => {
 const voice = async (name) => {
   // A phrase may sit on a click. Both count as one sound and start from the same moment.
   const names = SLOTS[name].under ? [SLOTS[name].under, name] : [name];
+  const files = names.map(n => turn(n, SLOTS[n].files));
   const asked = performance.now();
-  const loaded = await Promise.all(names.map(n => samples.get(turn(n, SLOTS[n].files))));
-  if (loaded.some(sample => !sample) || performance.now() - asked > LATE) return;
+  // Usually everything is decoded and awake, so it plays now, with no waiting at all.
+  let loaded = files.map(file => decoded.get(file));
+  if (loaded.some(sample => !sample)) loaded = await Promise.all(files.map(file => samples.get(file)));
+  // A context still waking up (the first tap, or after the phone slept) is waited for, but only briefly.
+  if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, LATE))]).catch(() => {});
+  if (loaded.some(sample => !sample) || ctx.state !== 'running' || performance.now() - asked > LATE) return;
   const now = ctx.currentTime;
   names.forEach((n, i) => sing(SLOTS[n], loaded[i], now));
 };

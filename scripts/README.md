@@ -146,7 +146,16 @@ node build.mjs
 ```
 
 It needs Chrome on the machine. The name, title and tools drawn into the pictures sit in `FACTS` at the top of
-`build.mjs`; change them there and run it again.
+`build.mjs`; change them there and run it again. Pass a folder (`node build.mjs <folder>`) to also get preview PNGs
+of the mark and both banners in it.
+
+`brand/inputs.json` remembers what each icon and card was last drawn from, so a run only redraws pictures whose
+inputs changed. Chrome's encoder varies the bytes slightly each time, so redrawing everything would show unchanged
+pictures as changed in git. Delete the file to force a full redraw.
+
+The share cards and banners show the home page's contour map as vector art (`brand/scene.mjs`). It reads the land,
+camera and colours from the site itself (`frontend/src/particles/contourLand.js`, `contourField.js`,
+`contourPainter.js` and the `--map-*` tokens), so after changing the hero, run the build again to match.
 
 `brand/stars.mjs` draws the night star field behind every page (`frontend/src/assets/backdrop/stars.svg`). It needs
 no install: run `node stars.mjs`. The seed, star counts and Milky Way settings sit at the top of the file.

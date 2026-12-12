@@ -12,7 +12,7 @@ import Chip from '../../components/Chip';
 import Modal from '../../components/Modal';
 import Skeleton, { Bone } from '../../components/Skeleton';
 import DiagramWindow from '../../components/DiagramWindow';
-import ParticleTree from '../../components/ParticleTree';
+import Compass from '../../components/Compass';
 import { correlatorScene } from '../../particles/scenes/correlator';
 import styles from './About.module.css';
 
@@ -232,7 +232,7 @@ const About = () => {
 
           <section className={`page-column ${styles.section} ${styles.last}`} aria-labelledby="cv-heading">
             <div className={`glass-panel ${styles.band}`}>
-              <ParticleTree size="sapling" className={styles.sapling} label={t.treeLabel} />
+              <Compass className={styles.compass} label={t.compassLabel} />
               <div className={styles.bandWords}>
                 <h2 id="cv-heading" className={styles.heading}>{t.cvHeading}</h2>
                 <p className={styles.text}>{t.cvText}</p>

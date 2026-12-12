@@ -7,7 +7,7 @@ import Button from '../../components/Button';
 import CvButton from '../../components/CvButton';
 import Chip from '../../components/Chip';
 import Skeleton, { Bone } from '../../components/Skeleton';
-import ParticleTree from '../../components/ParticleTree';
+import ContourMap from '../../components/ContourMap';
 import DiagramWindow from '../../components/DiagramWindow';
 import { pipelineScene } from '../../particles/scenes/pipeline';
 import { skillsScene } from '../../particles/scenes/skills';
@@ -99,7 +99,7 @@ const Home = () => {
           </div>
         </div>
 
-        <ParticleTree className={styles.tree} label={t.treeLabel} />
+        <ContourMap className={styles.map} label={t.heroLabel} />
       </section>
 
       <section className={`page-column ${styles.flow}`}>

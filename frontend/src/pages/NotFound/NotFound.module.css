@@ -28,9 +28,9 @@
 .verb { font-weight: 500; color: var(--info); }
 .answer { font-weight: 500; color: var(--danger); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
-.sapling { align-self: stretch; min-height: 20rem; }
+.compass { align-self: stretch; min-height: 20rem; }
 
 @media (max-width: 52rem) {
     .page { grid-template-columns: minmax(0, 1fr); }
-    .sapling { min-height: 15rem; order: -1; }
+    .compass { min-height: 15rem; order: -1; }
 }
