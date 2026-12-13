@@ -42,11 +42,6 @@ service cloud.firestore {
         && text(d, 'start', 60) && text(d, 'end', 60) && text(d, 'description', 8000);
     }
 
-    function validPhoto(d) {
-      return small(d, 30) && count(d, 'order') && count(d, 'w') && count(d, 'h')
-        && text(d, 'src', 1000) && text(d, 'thumb', 1000) && text(d, 'srcPath', 300) && text(d, 'thumbPath', 300)
-        && text(d, 'tint', 9) && text(d, 'caption', 500) && text(d, 'where', 300) && text(d, 'when', 100) && text(d, 'note', 2000);
-    }
 
     // The photo limit is high because an older profile photo is stored inside the record itself.
     function validPortfolio(id, d) {
@@ -84,8 +79,6 @@ service cloud.firestore {
     match /experience/{doc}     { allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create, update: if isAdmin() && validRecord(request.resource.data); }
     match /education/{doc}      { allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create, update: if isAdmin() && validRecord(request.resource.data); }
     match /certifications/{doc} { allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create, update: if isAdmin() && validRecord(request.resource.data); }
-    // Photo gallery; the image files live in Storage under photos/.
-    match /photos/{doc}         { allow get: if true; allow list: if canList(); allow delete: if isAdmin(); allow create, update: if isAdmin() && validPhoto(request.resource.data); }
 
     // Written by the sync scripts, which skip these rules. The admin page may only reorder or remove an entry.
     match /githubProjects/{doc} {

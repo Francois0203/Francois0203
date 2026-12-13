@@ -39,7 +39,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'unknown/one'), { title: 'Any other collection' });
     await setDoc(doc(db, 'contacts/letter'), { name: 'Sender', email: 'sender@example.com', message: 'Hi' });
     await setDoc(doc(db, 'rateLimits/s-abc'), { times: [1] });
-    await uploadBytes(ref(ctx.storage(), 'photos/seed.webp'), new Uint8Array(10), { contentType: 'image/webp' });
+    await uploadBytes(ref(ctx.storage(), 'profile/seed.webp'), new Uint8Array(10), { contentType: 'image/webp' });
   });
 });
 
@@ -123,7 +123,6 @@ describe('the admin', () => {
     await assertSucceeds(updateDoc(doc(db, 'experience/one'), { description: 'Did things', order: 2 }));
     await assertSucceeds(setDoc(doc(db, 'portfolio/social'), { platforms: [{ key: 'github', url: 'https://github.com/x' }] }));
     await assertSucceeds(setDoc(doc(db, 'portfolio/copy'), { home: { title: 'Hello' } }));
-    await assertSucceeds(addDoc(collection(db, 'photos'), { src: 'https://example.com/a.webp', w: 100, h: 80, order: 0 }));
   });
 
   test('cannot save oversized or wrongly typed records', async () => {
@@ -133,7 +132,6 @@ describe('the admin', () => {
     await assertFails(addDoc(collection(db, 'experience'), { role: 'Engineer', tags: 'not a list' }));
     await assertFails(updateDoc(doc(db, 'experience/one'), { order: 'first' }));
     await assertFails(setDoc(doc(db, 'portfolio/social'), { platforms: 'not a list' }));
-    await assertFails(addDoc(collection(db, 'photos'), { src: 'https://example.com/a.webp', w: 'wide' }));
     await assertFails(setDoc(doc(db, 'portfolio/newRecord'), { a: 1 }));
   });
 
@@ -170,31 +168,29 @@ describe('the admin', () => {
 describe('storage', () => {
   const image = (bytes = 10) => new Uint8Array(bytes);
 
-  test('visitors can open a photo by its path but cannot list, add or delete', async () => {
+  test('visitors can open the profile photo by its path but cannot list, add or delete', async () => {
     const storage = visitor().storage();
-    await assertSucceeds(getBytes(ref(storage, 'photos/seed.webp')));
-    await assertFails(listAll(ref(storage, 'photos')));
+    await assertSucceeds(getBytes(ref(storage, 'profile/seed.webp')));
     await assertFails(listAll(ref(storage, 'profile')));
-    await assertFails(uploadBytes(ref(storage, 'photos/new.webp'), image(), { contentType: 'image/webp' }));
-    await assertFails(deleteObject(ref(storage, 'photos/seed.webp')));
+    await assertFails(uploadBytes(ref(storage, 'profile/new.webp'), image(), { contentType: 'image/webp' }));
+    await assertFails(deleteObject(ref(storage, 'profile/seed.webp')));
   });
 
   test('another account cannot upload', async () => {
     const storage = signedIn('someone@example.com').storage();
-    await assertFails(uploadBytes(ref(storage, 'photos/new.webp'), image(), { contentType: 'image/webp' }));
     await assertFails(uploadBytes(ref(storage, 'profile/photo.webp'), image(), { contentType: 'image/webp' }));
   });
 
-  test('the admin can upload pictures only, within the size limit, in the known folders', async () => {
+  test('the admin can upload pictures only, within the size limit, in the profile folder', async () => {
     const storage = admin().storage();
-    await assertSucceeds(uploadBytes(ref(storage, 'photos/new.webp'), image(), { contentType: 'image/webp' }));
+    await assertFails(uploadBytes(ref(storage, 'photos/new.webp'), image(), { contentType: 'image/webp' }));
     await assertSucceeds(uploadBytes(ref(storage, 'profile/photo.jpg'), image(), { contentType: 'image/jpeg' }));
-    await assertSucceeds(listAll(ref(storage, 'photos')));
-    await assertFails(uploadBytes(ref(storage, 'photos/page.html'), image(), { contentType: 'text/html' }));
-    await assertFails(uploadBytes(ref(storage, 'photos/drawing.svg'), image(), { contentType: 'image/svg+xml' }));
+    await assertSucceeds(listAll(ref(storage, 'profile')));
+    await assertFails(uploadBytes(ref(storage, 'profile/page.html'), image(), { contentType: 'text/html' }));
+    await assertFails(uploadBytes(ref(storage, 'profile/drawing.svg'), image(), { contentType: 'image/svg+xml' }));
     await assertFails(uploadBytes(ref(storage, 'profile/huge.webp'), image(5 * 1024 * 1024 + 1), { contentType: 'image/webp' }));
     await assertFails(uploadBytes(ref(storage, 'elsewhere/file.webp'), image(), { contentType: 'image/webp' }));
-    await assertFails(uploadBytes(ref(storage, 'photos/nested/file.webp'), image(), { contentType: 'image/webp' }));
-    await assertSucceeds(deleteObject(ref(storage, 'photos/seed.webp')));
+    await assertFails(uploadBytes(ref(storage, 'profile/nested/file.webp'), image(), { contentType: 'image/webp' }));
+    await assertSucceeds(deleteObject(ref(storage, 'profile/seed.webp')));
   });
 });
