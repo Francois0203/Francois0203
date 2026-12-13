@@ -37,7 +37,7 @@ exports.onContactMessage = onDocumentCreated(
 
     secrets: [SMTP_PASSWORD],
     // Its own account can only read the mail password and be called by this trigger.
-    serviceAccount: 'fn-contact-mail@',
+    serviceAccount: 'fn-contact-mail@francois-portfolio.iam.gserviceaccount.com',
     maxInstances: 5,
     timeoutSeconds: 60,
     memory: '256MiB',
@@ -149,7 +149,7 @@ exports.sendMessage = onCall(
   {
     region: 'europe-west1',
     // Its own account can only read and write the database, not change the project.
-    serviceAccount: 'fn-contact-form@',
+    serviceAccount: 'fn-contact-form@francois-portfolio.iam.gserviceaccount.com',
     maxInstances: 5,
     timeoutSeconds: 30,
     memory: '256MiB',

@@ -55,6 +55,8 @@
 
 .flowTitle { font-size: var(--display-md); }
 .flowWords p { max-width: 30rem; margin-top: var(--space-sm); }
+.scene { max-width: 20rem; margin-top: var(--space-lg); }
+@media (max-width: 36rem) { .scene { max-width: 15rem; } }
 
 @media (max-width: 56rem) {
     .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
