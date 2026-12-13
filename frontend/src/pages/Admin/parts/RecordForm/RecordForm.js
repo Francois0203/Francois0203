@@ -52,7 +52,7 @@ const RecordForm = ({ fields, initial = {}, onSave, onCancel, onSaved }) => {
           return (
             <Field key={f.key} label={f.label} hint={f.hint} required={f.required} error={missing.includes(f.key) ? 'This is needed.' : undefined} wide={f.type === 'textarea' || f.type === 'tags'}>
               {f.type === 'select' ? (
-                <Select {...shared} options={f.options} placeholder="Not set" onChange={e => set(f.key, e.target.value)} />
+                <Select {...shared} options={f.options} placeholder={f.placeholder ?? 'Not set'} onChange={e => set(f.key, e.target.value)} />
               ) : f.type === 'textarea' ? (
                 <Textarea {...shared} onChange={e => set(f.key, e.target.value)} rows={5} />
               ) : f.type === 'tags' ? (

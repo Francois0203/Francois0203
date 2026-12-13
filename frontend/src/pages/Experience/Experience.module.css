@@ -20,6 +20,10 @@
 .when { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.8rem; margin: var(--space-xs) 0 0; font-size: var(--text-sm); color: var(--ink-3); }
 .length { padding-left: 0.8rem; border-left: 1px solid var(--rule-strong); font-weight: 600; color: var(--pop-text); }
 
+/* The story picture that opens an entry. */
+.scene { max-width: 22rem; margin-bottom: var(--space-lg); }
+.certScene { grid-column: 1 / -1; max-width: 20rem; }
+
 .lead { color: var(--ink); }
 .points { display: grid; gap: 0.7rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
 .points li { position: relative; padding-left: 1.35rem; color: var(--ink-2); }

@@ -4,6 +4,11 @@ import {
   MdVolunteerActivism, MdMailOutline, MdVerified, MdPublic, MdPhotoLibrary,
 } from 'react-icons/md';
 
+import { SCENE_OPTIONS } from '../../components/Scene';
+
+// The key of a story picture. Empty means the entry has none.
+const SCENE_FIELD = { key: 'scene', label: 'Scene', type: 'select', options: SCENE_OPTIONS, placeholder: 'None', hint: 'A small picture shown with this entry and in the story on Home.' };
+
 const CV_TOGGLE = { key: 'showOnCv', label: 'Show on the CV', type: 'toggle', default: true, hint: 'Turn off to keep it on the site but leave it off the PDF.' };
 
 export const EXPERIENCE_FIELDS = [
@@ -15,6 +20,7 @@ export const EXPERIENCE_FIELDS = [
   { key: 'end', label: 'End', type: 'text', hint: 'Leave empty if this is your current role' },
   { key: 'description', label: 'Description', type: 'textarea' },
   { key: 'tags', label: 'Tech tags', type: 'tags' },
+  SCENE_FIELD,
   CV_TOGGLE,
 ];
 
@@ -26,6 +32,7 @@ export const EDUCATION_FIELDS = [
   { key: 'end', label: 'End', type: 'text', hint: 'Leave empty if you are still studying' },
   { key: 'description', label: 'Description', type: 'textarea' },
   { key: 'tags', label: 'Tags', type: 'tags' },
+  SCENE_FIELD,
   CV_TOGGLE,
 ];
 
@@ -38,6 +45,7 @@ export const CERTIFICATION_FIELDS = [
   { key: 'badgeUrl', label: 'Badge image URL', type: 'text', placeholder: 'https://images.credly.com/size/340x340/images/<id>/image.png' },
   { key: 'verifyUrl', label: 'Verify URL', type: 'text', hint: 'Shown once earned', placeholder: 'https://www.credly.com/badges/<id>/public_url' },
   { key: 'description', label: 'Description', type: 'textarea' },
+  SCENE_FIELD,
   CV_TOGGLE,
 ];
 

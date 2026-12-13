@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import usePortfolio from '../../hooks/usePortfolio';
 import { useCopy } from '../../content/copy/store';
-import { area, credentialsOf, isCurrent, monthsOf, periodOf, startKey, yearOf } from '../../content/records';
+import { area, credentialsOf, entryId, isCurrent, monthsOf, periodOf, startKey, yearOf } from '../../content/records';
 import { leadAndPoints } from '../../content/text';
 import { scrollToElement } from '../../scroll/smooth';
 import PageIntro from '../../components/PageIntro';
@@ -10,6 +10,7 @@ import Button from '../../components/Button';
 import Chip from '../../components/Chip';
 import Skeleton, { Bone } from '../../components/Skeleton';
 import DiagramWindow from '../../components/DiagramWindow';
+import Scene from '../../components/Scene';
 import { riverScene } from '../../particles/scenes/river';
 import { orgScene } from '../../particles/scenes/org';
 import { clusterScene } from '../../particles/scenes/cluster';
@@ -197,8 +198,9 @@ const Experience = () => {
             {view.main.map((job) => {
               const picture = windowFor(job);
               return (
-                <div key={job.id} className={styles.row}>
+                <div key={job.id} id={entryId(job.id)} className={styles.row}>
                   <article className={styles.role}>
+                    <Scene name={job.scene} className={styles.scene} />
                     <header className={styles.roleHead}>
                       <h3 className={styles.roleTitle}>{job.role}</h3>
                       <p className={styles.org}>{[job.company, area(job.location)].filter(Boolean).join(', ')}</p>
@@ -221,7 +223,7 @@ const Experience = () => {
                 <h3 className={styles.subheading}>{t.earlierHeading}</h3>
                 <ul className={styles.compact}>
                   {view.earlier.map(job => (
-                    <li key={job.id}>
+                    <li key={job.id} id={entryId(job.id)}>
                       <span className={styles.compactTitle}>{job.role}</span>
                       <span>{[job.company, area(job.location)].filter(Boolean).join(', ')}</span>
                       <span className={styles.compactWhen}>{periodOf(job, bio.presentLabel)}</span>
@@ -238,7 +240,8 @@ const Experience = () => {
               <div className={styles.row}>
                 <ul className={styles.school}>
                   {view.education.map(e => (
-                    <li key={e.id}>
+                    <li key={e.id} id={entryId(e.id)}>
+                      <Scene name={e.scene} className={styles.scene} />
                       <h3 className={styles.cardTitle}>{[e.degree, e.field].filter(Boolean).join(', ') || e.institution}</h3>
                       <p className={styles.org}>{e.degree || e.field ? e.institution : ''}</p>
                       <p className={styles.when}>
@@ -270,7 +273,8 @@ const Experience = () => {
               <h2 id="certifications-heading" className={styles.heading}>{bio.certificationsHeading}</h2>
               <ul className={styles.cards}>
                 {view.credentials.map(c => (
-                  <li key={c.id} className={`glass-card ${styles.card} ${styles.cert}`}>
+                  <li key={c.id} id={entryId(c.id)} className={`glass-card ${styles.card} ${styles.cert}`}>
+                    <Scene name={c.scene} className={styles.certScene} />
                     {c.status === 'earned' && c.badge
                       ? <img className={styles.badge} src={c.badge} alt="" width="88" height="88" loading="lazy" decoding="async" />
                       : <span className={`glass-well ${styles.badge} ${styles.blank}`} aria-hidden="true">{c.code}</span>}

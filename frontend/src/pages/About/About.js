@@ -1,18 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import usePortfolio from '../../hooks/usePortfolio';
 import { useCopy } from '../../content/copy/store';
-import { githubAvatar } from '../../content/avatar';
 import { area, namesOf, periodOf, skillGroups, supportOf } from '../../content/records';
 import { paragraphs, sentences } from '../../content/text';
 import Button from '../../components/Button';
 import CvButton from '../../components/CvButton';
 import SupportButton from '../../components/SupportButton';
 import Chip from '../../components/Chip';
-import Modal from '../../components/Modal';
 import Skeleton, { Bone } from '../../components/Skeleton';
 import DiagramWindow from '../../components/DiagramWindow';
 import Compass from '../../components/Compass';
+import Scene from '../../components/Scene';
 import { correlatorScene } from '../../particles/scenes/correlator';
 import styles from './About.module.css';
 
@@ -42,60 +41,6 @@ const Waiting = ({ label }) => (
   </Skeleton>
 );
 
-const Photos = ({ photos, t }) => {
-  const [open, setOpen] = useState(null);
-  const photo = open === null ? null : photos[open];
-  const step = useCallback((by) => {
-    setOpen(at => (at === null ? at : (at + by + photos.length) % photos.length));
-  }, [photos.length]);
-
-  useEffect(() => {
-    if (open === null) return undefined;
-    const onKey = (e) => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, step]);
-
-  const nameOf = (p, i) => p.caption || p.where || `${t.photoPlain} ${i + 1}`;
-
-  return (
-    <>
-      <ul className={styles.wall}>
-        {photos.map((p, i) => (
-          <li key={p.id ?? i}>
-            <button type="button" className={`glass-card glass-press ${styles.tile}`} onClick={() => setOpen(i)} aria-label={`${t.photoOpen} ${nameOf(p, i)}`}>
-              <span className={styles.frame} style={{ backgroundColor: p.tint || undefined }}>
-                <img src={p.thumb || p.src} alt="" loading="lazy" decoding="async" />
-              </span>
-              <span className={styles.caption}>
-                <strong>{nameOf(p, i)}</strong>
-                {(p.caption ? [p.where, p.when] : [p.when]).filter(Boolean).length > 0 && <small>{(p.caption ? [p.where, p.when] : [p.when]).filter(Boolean).join(', ')}</small>}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <Modal open={Boolean(photo)} onClose={() => setOpen(null)} title={photo ? nameOf(photo, open) : ''} size="lg">
-        {photo && (
-          <figure className={styles.viewer}>
-            <img key={photo.id} src={photo.src || photo.thumb} alt={[photo.caption, photo.where].filter(Boolean).join(', ')} style={{ '--ratio': photo.w && photo.h ? (photo.w / photo.h).toFixed(4) : undefined, backgroundImage: photo.thumb ? `url("${photo.thumb}")` : undefined }} />
-            <figcaption className={styles.viewerBar}>
-              <span>{[photo.where, photo.when].filter(Boolean).join(', ')}{photo.note ? `. ${photo.note}` : ''}</span>
-              {photos.length > 1 && (
-                <span className={styles.viewerNav}>
-                  <Button variant="glass" size="sm" round icon={<Arrow back />} aria-label={t.photoPrev} onClick={() => step(-1)} />
-                  <span aria-live="polite">{open + 1} {t.photoOf} {photos.length}</span>
-                  <Button variant="glass" size="sm" round icon={<Arrow />} aria-label={t.photoNext} onClick={() => step(1)} />
-                </span>
-              )}
-            </figcaption>
-          </figure>
-        )}
-      </Modal>
-    </>
-  );
-};
-
 const About = () => {
   const { data, loading, failed, retry } = usePortfolio();
   const pages = useCopy('pages');
@@ -109,7 +54,6 @@ const About = () => {
     const match = t.studyMatch.trim().toLowerCase();
     return {
       personal,
-      photo: personal.photoUrl || githubAvatar(data.social ?? []),
       summary: summaryOf(personal.summary || personal.description || ''),
       // Town and country only. The street stays private.
       location: area(data.contact?.location),
@@ -119,7 +63,6 @@ const About = () => {
       skills: skillGroups(data.skills).filter(g => g.items.length),
       interests: namesOf(data.interests),
       study: match ? (data.education ?? []).find(e => String(e.description ?? '').toLowerCase().includes(match)) : null,
-      photos: (data.photos ?? []).filter(p => p.src || p.thumb),
       support: supportOf(data.donation),
     };
   }, [data, t.studyMatch]);
@@ -152,11 +95,7 @@ const About = () => {
             </div>
 
             <aside className={`glass-card ${styles.card}`} aria-label={t.factsHeading}>
-              {view.photo && (
-                <div className={styles.portrait}>
-                  <img src={view.photo} alt={`${t.photoAlt} ${view.personal.name ?? ''}`.trim()} width="480" height="480" decoding="async" fetchPriority="high" />
-                </div>
-              )}
+              <Scene name="canoe" />
               <div className={styles.who}>
                 <p className={styles.name}>{view.personal.name}</p>
                 {view.personal.title && <p className={styles.role}>{view.personal.title}</p>}
@@ -220,13 +159,6 @@ const About = () => {
               <ul className={`${styles.chips} ${styles.loose}`}>
                 {view.interests.map((item, i) => <li key={item}><Chip tone={i % 2 ? 'second' : 'accent'}>{item}</Chip></li>)}
               </ul>
-            </section>
-          )}
-
-          {view.photos.length > 0 && (
-            <section className={`page-column ${styles.section}`} aria-labelledby="photos-heading">
-              <h2 id="photos-heading" className={styles.heading}>{t.photosHeading}</h2>
-              <Photos photos={view.photos} t={t} />
             </section>
           )}
 

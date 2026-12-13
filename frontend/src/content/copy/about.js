@@ -1,6 +1,5 @@
-// Wording on the About page. The summary, photo, skills, interests and studies come from the record, never from here.
+// Wording on the About page. The summary, skills, interests and studies come from the record, never from here.
 export const ABOUT_FIELDS = [
-  { key: 'photoAlt', label: 'Photo description (the name is added)', type: 'text', default: 'Portrait of' },
   { key: 'factsHeading', label: 'Quick facts - heading', type: 'text', default: 'Quick facts' },
   { key: 'basedLabel', label: 'Quick facts - location', type: 'text', default: 'Based in' },
   { key: 'languagesLabel', label: 'Quick facts - languages', type: 'text', default: 'Languages' },
@@ -21,12 +20,6 @@ export const ABOUT_FIELDS = [
   { key: 'supportFine', label: 'Support card - small print before the terms link', type: 'text', default: 'A voluntary gift through a separate payment provider. It buys nothing and cannot be refunded. See the' },
   { key: 'supportTerms', label: 'Support card - words of the terms link', type: 'text', default: 'terms' },
 
-  { key: 'photosHeading', label: 'Photos - heading', type: 'text', default: 'Photos' },
-  { key: 'photoOpen', label: 'Photos - words before a caption on the button that opens it', type: 'text', default: 'Open photo:' },
-  { key: 'photoPlain', label: 'Photos - name for a photo without a caption', type: 'text', default: 'Photo' },
-  { key: 'photoPrev', label: 'Photos - previous button', type: 'text', default: 'Previous photo' },
-  { key: 'photoNext', label: 'Photos - next button', type: 'text', default: 'Next photo' },
-  { key: 'photoOf', label: 'Photos - word in "2 of 4"', type: 'text', default: 'of' },
 
   { key: 'cvHeading', label: 'CV - heading', type: 'text', default: 'Take the CV with you' },
   { key: 'cvText', label: 'CV - text', type: 'text', default: 'It is built from the same record as this site, so it is always up to date.' },

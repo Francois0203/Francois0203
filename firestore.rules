@@ -36,7 +36,7 @@ service cloud.firestore {
     function validRecord(d) {
       return small(d, 30) && count(d, 'order') && flag(d, 'showOnCv') && items(d, 'tags', 60)
         && text(d, 'company', 200) && text(d, 'role', 200) && text(d, 'type', 100) && text(d, 'location', 200)
-        && text(d, 'institution', 200) && text(d, 'degree', 200) && text(d, 'field', 200)
+        && text(d, 'institution', 200) && text(d, 'degree', 200) && text(d, 'field', 200) && text(d, 'scene', 40)
         && text(d, 'credential', 200) && text(d, 'issuer', 200) && text(d, 'code', 60) && text(d, 'status', 40)
         && text(d, 'badgeUrl', 600) && text(d, 'verifyUrl', 600)
         && text(d, 'start', 60) && text(d, 'end', 60) && text(d, 'description', 8000);
