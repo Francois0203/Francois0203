@@ -136,7 +136,7 @@ here, so treat it as a deploy, not a dry run.
 
 ## Brand files (`brand/`)
 
-`brand/build.mjs` draws the logo, favicon, app icons, share cards and README banners from one mark, in the
+`brand/build.mjs` draws the logo, favicon, app icons, share cards, README banners and README diagrams, in the
 site's own colours (read from `tokens.css`). It is run by hand, not by a workflow:
 
 ```
@@ -156,6 +156,16 @@ pictures as changed in git. Delete the file to force a full redraw.
 The share cards and banners show the home page's contour map as vector art (`brand/scene.mjs`). It reads the land,
 camera and colours from the site itself (`frontend/src/particles/contourLand.js`, `contourField.js`,
 `contourPainter.js` and the `--map-*` tokens), so after changing the hero, run the build again to match.
+
+The profile README's diagrams, toolbox card and link buttons come from the same build and land in `.github/assets/`
+as SVGs, each diagram in a light and a dark version. `brand/figures.mjs` holds what they say: the boxes, arrows and
+labels of each diagram, and the `TOOLS` list behind the toolbox. `brand/diagram.mjs` is the drawing kit they share
+(nodes, panels, arrows, chips, icons and colours). To change a diagram, edit `figures.mjs` and run the build again.
+The words in the diagrams describe the code (workflows, rules, functions), so check them when that code changes. If
+`TOOLS` changes, copy the new list into the toolbox image's alt text in the root `README.md` too.
+
+GitHub shows README pictures without the site's fonts, so every letter is drawn as a shape. The diagrams draw each
+letter once and reuse it, which keeps a file to about 30 to 50 KB.
 
 `brand/stars.mjs` draws the night star field behind every page (`frontend/src/assets/backdrop/stars.svg`). It needs
 no install: run `node stars.mjs`. The seed, star counts and Milky Way settings sit at the top of the file.

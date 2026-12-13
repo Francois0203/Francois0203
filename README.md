@@ -12,14 +12,18 @@
 </p>
 
 <p align="center">
-  <a href="https://francois-portfolio.web.app"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-355f24?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI%2BPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iOSIvPjxwYXRoIGQ9Ik0zIDEyaDE4TTEyIDNjMi42IDIuNSAzLjkgNS41IDMuOSA5cy0xLjMgNi41LTMuOSA5Yy0yLjYtMi41LTMuOS01LjUtMy45LTlTOS40IDUuNSAxMiAzWiIvPjwvc3ZnPg%3D%3D"></a>
-  <a href="https://www.linkedin.com/in/francois-meiring"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-225973?style=for-the-badge&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTIwLjQ0NyAyMC40NTJoLTMuNTU0di01LjU2OWMwLTEuMzI4LS4wMjctMy4wMzctMS44NTItMy4wMzctMS44NTMgMC0yLjEzNiAxLjQ0NS0yLjEzNiAyLjkzOXY1LjY2N0g5LjM1MVY5aDMuNDE0djEuNTYxaC4wNDZjLjQ3Ny0uOSAxLjYzNy0xLjg1IDMuMzctMS44NSAzLjYwMSAwIDQuMjY3IDIuMzcgNC4yNjcgNS40NTV2Ni4yODZ6TTUuMzM3IDcuNDMzYy0xLjE0NCAwLTIuMDYzLS45MjYtMi4wNjMtMi4wNjUgMC0xLjEzOC45Mi0yLjA2MyAyLjA2My0yLjA2MyAxLjE0IDAgMi4wNjQuOTI1IDIuMDY0IDIuMDYzIDAgMS4xMzktLjkyNSAyLjA2NS0yLjA2NCAyLjA2NXptMS43ODIgMTMuMDE5SDMuNTU1VjloMy41NjR2MTEuNDUyek0yMi4yMjUgMEgxLjc3MUMuNzkyIDAgMCAuNzc0IDAgMS43Mjl2MjAuNTQyQzAgMjMuMjI3Ljc5MiAyNCAxLjc3MSAyNGgyMC40NTFDMjMuMiAyNCAyNCAyMy4yMjcgMjQgMjIuMjcxVjEuNzI5QzI0IC43NzQgMjMuMiAwIDIyLjIyMiAwaC4wMDN6Ii8%2BPC9zdmc%2B"></a>
-  <a href="mailto:francoismeiring0203@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-2e3f37?style=for-the-badge&amp;logo=gmail&amp;logoColor=white"></a>
+  <a href="https://francois-portfolio.web.app"><img alt="Portfolio" src="./.github/assets/link-portfolio.svg" height="40"></a>
+  &nbsp;
+  <a href="https://www.linkedin.com/in/francois-meiring"><img alt="LinkedIn" src="./.github/assets/link-linkedin.svg" height="40"></a>
+  &nbsp;
+  <a href="mailto:francoismeiring0203@gmail.com"><img alt="Email" src="./.github/assets/link-email.svg" height="40"></a>
 </p>
 
 ## What I work on
 
-### Shareforce, Platform Engineer <sub>May 2026 to present</sub>
+### Shareforce, Platform Engineer
+
+_May 2026 to present_
 
 I am moving an equity management platform (Django, PostgreSQL, Redis) off Heroku and DigitalOcean and onto AWS. I kept picking up the CI/CD, the dependency upgrades and the deployments, and that became the job.
 
@@ -31,36 +35,24 @@ I am moving an equity management platform (Django, PostgreSQL, Redis) off Heroku
 - **Access.** An in-house tool that hands out temporary, approved access and takes it back by itself.
 - **Cost.** A budget for every account, and idle resources cleaned up.
 
-### Aquatico Scientific, Full Stack Software Developer <sub>Jan 2025 to Apr 2026</sub>
+### Aquatico Scientific, Full Stack Software Developer
+
+_Jan 2025 to Apr 2026_
 
 Two of us replaced all of the company's operational software in sixteen months. I designed the architecture: one repository of microservices, on Docker and Kubernetes in production.
 
-```mermaid
-flowchart LR
-  subgraph products["Three products, each with its own frontend and backend"]
-    direction TB
-    ems["Employee management"]
-    lab["Laboratory management"]
-    proj["Project management"]
-  end
-
-  subgraph shared["Shared services"]
-    direction TB
-    auth["Auth"]
-    email["Email"]
-    labels["Label printing"]
-    quotes["Quoting"]
-  end
-
-  ui["React component library<br/>published to npm"] -.-> products
-  products -->|authenticated calls| shared
-  products -->|authenticated calls| api["Shared API"]
-  api --> pg[("PostgreSQL")]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/aquatico-dark.svg">
+    <img alt="Diagram of the Aquatico platform. A React component library, published to npm, feeds three products: employee, laboratory and project management, each with its own frontend and backend. The products make authenticated calls to four shared services (auth, email, label printing, quoting) and to one shared API, which is the only thing that talks to PostgreSQL." src="./.github/assets/aquatico-light.svg" width="840">
+  </picture>
+</p>
 
 Only the shared API talks to the database, and every call between services is authenticated. Around it: Node.js services, Redis for caching, MinIO for object storage, and CI/CD on GitHub.
 
-### MSc Computer Science, North-West University <sub>2026 to present</sub>
+### MSc Computer Science, North-West University
+
+_2026 to present_
 
 Part-time research on distributed astronomical data processing. The engineering side is a telescope correlator.
 
@@ -70,57 +62,23 @@ This repository is my profile and the source of [francois-portfolio.web.app](htt
 
 ### Architecture
 
-```mermaid
-flowchart LR
-  visitor(["Visitor"])
-  owner(["Admin"])
-
-  subgraph actions["GitHub Actions"]
-    deploy["deploy-frontend.yml"]
-    refresh["refresh.yml<br/>reads the GitHub API"]
-  end
-
-  subgraph edge["Firebase Hosting on a CDN"]
-    site["Static React build<br/>CSP, Trusted Types, HSTS"]
-  end
-
-  subgraph backend["Firebase backend"]
-    send["sendMessage function<br/>App Check, rate limits"]
-    db[("Firestore<br/>rules: deny by default")]
-    files[("Storage<br/>rules: images only")]
-    notify["onContactMessage<br/>emails my inbox"]
-  end
-
-  visitor --> site
-  owner -->|Google sign-in, email allowlist| site
-  site -->|contact form| send
-  send -->|only writer of messages| db
-  site -->|public reads, admin writes| db
-  site -->|images, admin uploads| files
-  db --> notify
-
-  deploy -.->|static build| site
-  deploy -.->|rules and functions| backend
-  refresh -.->|project list| db
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/architecture-dark.svg">
+    <img alt="Diagram of this site. A visitor and the admin (Google sign-in, email allowlist) reach a static React build on Firebase Hosting, served with a CSP, Trusted Types and HSTS. The site sends the contact form to the sendMessage function (App Check, rate limits), which is the only writer of messages to Firestore. Firestore denies by default, allows public reads and admin writes, and a new message triggers onContactMessage, which emails my inbox. Storage takes images only, uploaded by the admin. Each function runs as its own service account. From GitHub Actions, deploy-frontend.yml ships the static build, the rules and the functions, and refresh.yml reads the GitHub API and writes the project list to Firestore." src="./.github/assets/architecture-light.svg" width="840">
+  </picture>
+</p>
 
 The browser never calls the GitHub API. A workflow copies my repositories into Firestore, and the site reads them from there.
 
 ### Delivery
 
-```mermaid
-flowchart LR
-  push(["Push to main"]) --> key{"App Check key set?"}
-  key -->|no| stop(["Stop the run"])
-  key -->|yes| build["Vite build<br/>fails if an inline script<br/>no longer matches its CSP hash"]
-  build --> rules{"17 rules tests pass?"}
-  rules -->|no| stop
-  rules -->|yes| changed{"functions/ changed?"}
-  changed -->|yes| fns["Deploy Cloud Functions"]
-  changed -->|no| host
-  fns --> host["Deploy Hosting,<br/>Firestore rules, Storage rules"]
-  push --> sync["Sync repositories<br/>into Firestore"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/delivery-dark.svg">
+    <img alt="Diagram of the delivery pipeline. A push to main starts two workflows. deploy-frontend.yml checks that the App Check key is set, runs the Vite build (which fails if an inline script no longer matches its CSP hash), runs 17 rules tests on the local emulators, deploys Cloud Functions only if functions/ changed, then deploys Hosting, the Firestore rules and the Storage rules. A failed check stops the run and deploys nothing. refresh.yml syncs repositories into Firestore, and also runs once a month and on demand." src="./.github/assets/delivery-light.svg" width="840">
+  </picture>
+</p>
 
 Two workflows live in [`.github/workflows`](./.github/workflows). `deploy-frontend.yml` ships every push to `main` with a deploy service account. `refresh.yml` syncs the project list on every push, once a month, and on demand.
 
@@ -132,15 +90,18 @@ Two workflows live in [`.github/workflows`](./.github/workflows). `deploy-fronte
 | **Content Security Policy** | `default-src 'none'`. Scripts come from the site itself, plus one inline script allowed by its hash, plus reCAPTCHA. Public pages get a second, tighter policy, because only the admin page needs Google sign-in. | [`firebase.json`](./firebase.json), [`vite.config.js`](./frontend/vite.config.js) |
 | **Trusted Types** | `require-trusted-types-for 'script'`. One policy allows script addresses from this site and Google's sign-in and reCAPTCHA. Inline script text is refused everywhere. | [`trustedTypes.js`](./frontend/src/trustedTypes.js) |
 | **Database rules** | Deny by default. Visitors can read only the records the pages show, and a list must ask for 200 documents or fewer. Writes need a verified Google account on the allowlist, and each write is checked for shape and size. Private facts sit in their own collection that visitors cannot read. | [`firestore.rules`](./firestore.rules) |
-| **Storage rules** | Images only, with a size limit. Only the admin can upload, list or delete. | [`storage.rules`](./storage.rules) |
+| **Storage rules** | Images only, with a size limit. Only the admin can upload, list or delete. A file opens only for someone who has its exact link. | [`storage.rules`](./storage.rules) |
 | **Rules tests** | 17 tests run both rule files against the local emulators: visitors, other signed-in accounts, look-alike addresses, and the admin. The deploy stops if any fail. | [`tests/rules`](./tests/rules), [`deploy-frontend.yml`](./.github/workflows/deploy-frontend.yml) |
 | **Contact form** | A Cloud Function is the only way to write a message. It requires an App Check token, has a CORS allowlist anchored to this site's address, and drops bots with a hidden field and a minimum fill time. Limits apply per sender, per email address and per day for everyone, counted in one transaction. The limit records hold only hashes of the IP and email. | [`functions/index.js`](./functions/index.js) |
+| **Function accounts** | Each Cloud Function runs as its own service account, set up for that one job: the contact form account for the database, the mail account for the mail password, the billing account for the billing switch. | [`functions/index.js`](./functions/index.js), [`functions/billingCap.js`](./functions/billingCap.js) |
 | **Spending cap** | App Check is enforced on Firestore and Storage, the browser key works only from this site, every function has an instance cap, and a budget feeds a function that switches billing off once real spend passes it. | [`functions/billingCap.js`](./functions/billingCap.js) |
 | **Secrets** | None in the repository or the bundle. The mail password is a Cloud Functions secret, and the deploy key and tokens are GitHub Actions secrets. The browser gets only Firebase's public web config. | [`deploy-frontend.yml`](./.github/workflows/deploy-frontend.yml) |
 
 The admin check in the browser only decides what to show. The rules do the enforcing.
 
-### Run it locally
+<details>
+<summary><b>Run it locally</b></summary>
+<br>
 
 The site needs a Firebase project's web config in `frontend/.env.local` (the `FIREBASE_*` and `ADMIN_EMAILS` names listed in the deploy workflow).
 
@@ -161,38 +122,15 @@ npm install
 npm test
 ```
 
+</details>
+
 ## Toolbox
 
-**Cloud and platform**
-
-<p>
-  <img alt="AWS" src="https://img.shields.io/badge/AWS-355f24?style=flat-square">
-  <img alt="Terraform" src="https://img.shields.io/badge/Terraform-355f24?style=flat-square">
-  <img alt="ECS" src="https://img.shields.io/badge/ECS-355f24?style=flat-square">
-  <img alt="Lambda" src="https://img.shields.io/badge/Lambda-355f24?style=flat-square">
-  <img alt="Docker" src="https://img.shields.io/badge/Docker-355f24?style=flat-square">
-  <img alt="Kubernetes" src="https://img.shields.io/badge/Kubernetes-355f24?style=flat-square">
-  <img alt="Linux" src="https://img.shields.io/badge/Linux-355f24?style=flat-square">
-  <img alt="Nginx" src="https://img.shields.io/badge/Nginx-355f24?style=flat-square">
-  <img alt="Heroku" src="https://img.shields.io/badge/Heroku-355f24?style=flat-square">
-  <img alt="Google Cloud" src="https://img.shields.io/badge/Google%20Cloud-355f24?style=flat-square">
-  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-355f24?style=flat-square">
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-355f24?style=flat-square">
-  <img alt="Redis" src="https://img.shields.io/badge/Redis-355f24?style=flat-square">
-  <img alt="MinIO" src="https://img.shields.io/badge/MinIO-355f24?style=flat-square">
-</p>
-
-**Delivery and code**
-
-<p>
-  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-225973?style=flat-square">
-  <img alt="CI/CD" src="https://img.shields.io/badge/CI%2FCD-225973?style=flat-square">
-  <img alt="Git" src="https://img.shields.io/badge/Git-225973?style=flat-square">
-  <img alt="Python" src="https://img.shields.io/badge/Python-225973?style=flat-square">
-  <img alt="Django" src="https://img.shields.io/badge/Django-225973?style=flat-square">
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-225973?style=flat-square">
-  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-225973?style=flat-square">
-  <img alt="React" src="https://img.shields.io/badge/React-225973?style=flat-square">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/toolbox-dark.svg">
+    <img alt="Toolbox. Cloud: AWS, ECS, Lambda, Google Cloud, Firebase, Heroku. Infrastructure: Terraform, Docker, Kubernetes, Linux, Nginx. Data: PostgreSQL, Redis, MinIO. Delivery: GitHub Actions, CI/CD, Git. Code: Python, Django, Node.js, JavaScript, React." src="./.github/assets/toolbox-light.svg" width="840">
+  </picture>
 </p>
 
 ## Certifications and study
@@ -219,4 +157,4 @@ I am open to platform, cloud and DevOps engineering roles. Write to [francoismei
 
 Away from the keyboard I am at the gym, on a squash court, on a hiking trail or working through a guitar piece. I also build websites for small businesses.
 
-<sub>Also on <a href="https://orcid.org/0009-0004-7605-0618">ORCID</a>, <a href="https://www.hackerrank.com/profile/francoismeiring">HackerRank</a> and <a href="https://www.codewars.com/users/CriminalShrimp">Codewars</a>. The banner is drawn by <a href="./scripts/brand/build.mjs"><code>scripts/brand/build.mjs</code></a>.</sub>
+<sub>Also on <a href="https://orcid.org/0009-0004-7605-0618">ORCID</a>, <a href="https://www.hackerrank.com/profile/francoismeiring">HackerRank</a> and <a href="https://www.codewars.com/users/CriminalShrimp">Codewars</a>. The banner, diagrams and buttons on this page are drawn by <a href="./scripts/brand/build.mjs"><code>scripts/brand/build.mjs</code></a>.</sub>
