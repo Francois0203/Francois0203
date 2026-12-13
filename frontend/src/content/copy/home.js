@@ -6,12 +6,6 @@ export const HOME_FIELDS = [
   { key: 'contact', label: 'Hero - second button', type: 'text', default: 'Get in touch' },
   { key: 'heroLabel', label: 'Hero - description of the contour map for screen readers', type: 'text', default: 'A living contour map of hills and lakes. Small lights travel along paths between beacons on the hilltops, and the land rises gently under the pointer.' },
 
-  { key: 'storyHeading', label: 'Story - heading', type: 'text', default: 'My story so far' },
-  { key: 'storyText', label: 'Story - line under the heading', type: 'text', default: 'The jobs, studies and certificates that got me here, oldest first.' },
-  { key: 'storyTo', label: 'Story - word between two years', type: 'text', default: 'to' },
-  { key: 'storyNow', label: 'Story - word for a role or degree still going', type: 'text', default: 'now' },
-  { key: 'storyPrev', label: 'Story - name of the back button, for screen readers', type: 'text', default: 'Earlier' },
-  { key: 'storyNext', label: 'Story - name of the forward button, for screen readers', type: 'text', default: 'Later' },
 
   { key: 'pipelineHeading', label: 'Pipeline - heading', type: 'text', default: 'How a change reaches production' },
   { key: 'pipelineText', label: 'Pipeline - text', type: 'textarea', default: 'Scroll to follow one change down the pipeline. It is built, tested and scanned before anything is deployed, and every step has to pass before the next one starts.' },

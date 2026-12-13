@@ -10,7 +10,7 @@ import ContourMap from '../../components/ContourMap';
 import DiagramWindow from '../../components/DiagramWindow';
 import { pipelineScene } from '../../particles/scenes/pipeline';
 import { skillsScene } from '../../particles/scenes/skills';
-import Story from './Story';
+import Scene, { SCENES } from '../../components/Scene';
 import styles from './Home.module.css';
 
 // The opening sentence of the summary, for when the record has no one-line pitch.
@@ -96,12 +96,11 @@ const Home = () => {
         <ContourMap className={styles.map} label={t.heroLabel} />
       </section>
 
-      <Story data={data} t={t} />
-
       <section className={`page-column ${styles.flow}`}>
         <div className={styles.flowWords}>
           <h2 className={styles.flowTitle}>{t.pipelineHeading}</h2>
           <p>{t.pipelineText}</p>
+          {SCENES[job?.scene] && <Scene name={job.scene} className={styles.scene} />}
         </div>
         <DiagramWindow title={t.pipelineWindow} label={t.pipelineAlt} scene={pipeline} className={styles.window}>
           <ol className={styles.steps}>
