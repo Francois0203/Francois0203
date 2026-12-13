@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import usePortfolio from '../../hooks/usePortfolio';
 import { useCopy } from '../../content/copy/store';
-import { area, isCurrent, newestFirst, skillGroups } from '../../content/records';
+import { area, isCurrent, newestFirst } from '../../content/records';
 import Button from '../../components/Button';
 import CvButton from '../../components/CvButton';
 import Chip from '../../components/Chip';
@@ -9,8 +10,7 @@ import Skeleton, { Bone } from '../../components/Skeleton';
 import ContourMap from '../../components/ContourMap';
 import DiagramWindow from '../../components/DiagramWindow';
 import { pipelineScene } from '../../particles/scenes/pipeline';
-import { skillsScene } from '../../particles/scenes/skills';
-import Scene, { SCENES } from '../../components/Scene';
+import Scene from '../../components/Scene';
 import styles from './Home.module.css';
 
 // The opening sentence of the summary, for when the record has no one-line pitch.
@@ -24,6 +24,23 @@ const Arrow = () => (
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" /></svg>
 );
 
+// A plain link onward: the work itself is shown on the page it points to, not repeated here.
+const More = ({ to, children }) => (
+  <Link to={to} className={styles.more}>{children}<Arrow /></Link>
+);
+
+// One thing he does, beside its picture. flip puts the picture first on wide screens.
+const Help = ({ scene, title, text, to, link, flip = false }) => (
+  <div className={`${styles.block} ${flip ? styles.flip : ''}`}>
+    <div className={styles.blockWords}>
+      <h3 className={styles.blockTitle}>{title}</h3>
+      <p>{text}</p>
+      <More to={to}>{link}</More>
+    </div>
+    <Scene name={scene} className={styles.art} />
+  </div>
+);
+
 const Home = () => {
   const { data, loading, failed, retry } = usePortfolio();
   const t = useCopy('home');
@@ -35,22 +52,11 @@ const Home = () => {
   const town = area(data?.contact?.location);
   const pitch = personal.description || firstSentence(personal.summary);
 
-  // The skills picture is drawn from one group of the record: the one named in the copy, or else the first.
-  const groups = skillGroups(data?.skills);
-  const core = groups.find(g => g.name.trim().toLowerCase() === t.skillsGroup.trim().toLowerCase()) ?? groups[0];
-  const skillKey = (core?.items ?? []).join('|');
-  const skills = useMemo(() => (skillKey ? skillKey.split('|') : []), [skillKey]);
   // Each step keeps its own picture, whatever it is renamed to.
   const stageKey = [['commit', t.stageCommit], ['build', t.stageBuild], ['test', t.stageTest], ['scan', t.stageScan], ['deploy', t.stageDeploy]]
     .filter(([, name]) => name).map(pair => pair.join(':')).join('|');
   const stages = useMemo(() => stageKey.split('|').map((pair) => { const cut = pair.indexOf(':'); return { kind: pair.slice(0, cut), name: pair.slice(cut + 1) }; }), [stageKey]);
   const pipeline = useCallback((narrow) => pipelineScene(stages, narrow, t.pipelineLive), [stages, t.pipelineLive]);
-  // The picture writes one name at a time, and the same name is marked in the list under it.
-  const tags = useRef(null);
-  const mark = useCallback((now) => {
-    [...(tags.current?.children ?? [])].forEach((item, i) => { if (i === now) item.dataset.on = ''; else delete item.dataset.on; });
-  }, []);
-  const graph = useCallback((narrow) => skillsScene(skills, narrow, mark), [skills, mark]);
 
   return (
     <>
@@ -96,33 +102,49 @@ const Home = () => {
         <ContourMap className={styles.map} label={t.heroLabel} />
       </section>
 
-      <section className={`page-column ${styles.flow}`}>
-        <div className={styles.flowWords}>
-          <h2 className={styles.flowTitle}>{t.pipelineHeading}</h2>
-          <p>{t.pipelineText}</p>
-          {SCENES[job?.scene] && <Scene name={job.scene} className={styles.scene} />}
+      <section className={`page-column ${styles.section}`} aria-labelledby="help-heading">
+        <h2 id="help-heading" className={styles.heading}>{t.helpHeading}</h2>
+
+        <Help flip scene="cloud-move" title={t.moveHeading} text={t.moveText} to="/experience" link={t.moveLink} />
+
+        <div className={`${styles.block} ${styles.wide}`}>
+          <div className={styles.blockWords}>
+            <h3 className={styles.blockTitle}>{t.deployHeading}</h3>
+            <p>{t.deployText}</p>
+            <More to="/projects#own-projects">{t.deployLink}</More>
+          </div>
+          <DiagramWindow title={t.pipelineWindow} label={t.pipelineAlt} scene={pipeline} className={styles.window}>
+            <ol className={styles.steps}>
+              {stages.map(stage => <li key={stage.kind}>{stage.name}</li>)}
+              <li>{t.pipelineLive}</li>
+            </ol>
+          </DiagramWindow>
         </div>
-        <DiagramWindow title={t.pipelineWindow} label={t.pipelineAlt} scene={pipeline} className={styles.window}>
-          <ol className={styles.steps}>
-            {stages.map(stage => <li key={stage.kind}>{stage.name}</li>)}
-            <li>{t.pipelineLive}</li>
-          </ol>
-        </DiagramWindow>
+
+        <Help flip scene="guard" title={t.guardHeading} text={t.guardText} to="/projects#own-projects" link={t.guardLink} />
+        <Help scene="uptime" title={t.uptimeHeading} text={t.uptimeText} to="/projects#client-sites" link={t.uptimeLink} />
       </section>
 
-      {skills.length > 0 && (
-        <section className={`page-column ${styles.flow} ${styles.flip}`}>
-          <DiagramWindow title={core.name || t.skillsWindow} label={`${t.skillsAlt} ${skills.join(', ')}.`} scene={graph} to={0.16} className={styles.window}>
-            <ul ref={tags} className={styles.tags} data-skills>
-              {skills.map(skill => <li key={skill}><Chip>{skill}</Chip></li>)}
-            </ul>
-          </DiagramWindow>
-          <div className={styles.flowWords}>
-            <h2 className={styles.flowTitle}>{t.skillsHeading}</h2>
-            <p>{t.skillsText}</p>
-          </div>
-        </section>
-      )}
+      <section className={`page-column ${styles.section}`} aria-labelledby="work-heading">
+        <h2 id="work-heading" className={styles.heading}>{t.workHeading}</h2>
+        <ul className={styles.rules}>
+          {[[t.work1Heading, t.work1Text], [t.work2Heading, t.work2Text], [t.work3Heading, t.work3Text]].filter(([title]) => title).map(([title, text]) => (
+            <li key={title}>
+              <h3 className={styles.ruleTitle}>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={`page-column ${styles.close}`} aria-labelledby="close-heading">
+        <Scene name="wave" className={styles.closeArt} />
+        <div className={styles.blockWords}>
+          <h2 id="close-heading" className={styles.blockTitle}>{t.closeHeading}</h2>
+          <p>{t.closeText}</p>
+          <Button variant="primary" size="lg" to="/contact" iconEnd={<Arrow />}>{t.closeButton}</Button>
+        </div>
+      </section>
     </>
   );
 };
