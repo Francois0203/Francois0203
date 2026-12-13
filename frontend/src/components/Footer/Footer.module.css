@@ -32,7 +32,7 @@
 
 /* The brand mark leads each profile link. It follows the link's colour and gives a small nod on hover. */
 .profile { gap: 0.55rem 0.3rem; }
-.col .profile .mark { width: 1.05rem; height: 1.05rem; margin-right: 0.25rem; color: inherit; }
+.col .profile .mark { width: 1.05rem; height: 1.05rem; margin-right: 0.25rem; }
 @media (hover: hover) { .profile:hover .mark { transform: scale(1.12) rotate(-4deg); } }
 
 .rights {
