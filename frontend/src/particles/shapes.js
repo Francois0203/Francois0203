@@ -68,13 +68,6 @@ export const gridPitch = (size, dpr = 1) => {
 // How wide a written word's dot is, in CSS pixels: a little over half the space between dots, so the gaps stay clear.
 export const gridDot = (pitch, dpr = 1) => Math.max(2, pitch * dpr * 0.58) / dpr;
 
-// How tall a capital letter is, for letters 1 tall.
-export const capHeight = (weight = 600) => {
-  const ctx = document.createElement('canvas').getContext('2d');
-  ctx.font = `${weight} 100px ${fontFamily()}`;
-  return ctx.measureText('H').actualBoundingBoxAscent / 100;
-};
-
 // A word drawn at its real size and filled with dots on an even grid, `pitch` pixels apart. The points are in pixels
 // from the word's left edge and the line its letters stand on. That line falls between two rows of dots, so the feet
 // of the letters end on a full row.

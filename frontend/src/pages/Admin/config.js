@@ -7,7 +7,7 @@ import {
 import { SCENE_OPTIONS } from '../../components/Scene';
 
 // The key of a story picture. Empty means the entry has none.
-const SCENE_FIELD = { key: 'scene', label: 'Scene', type: 'select', options: SCENE_OPTIONS, placeholder: 'None', hint: 'A small picture shown with this entry and in the story on Home.' };
+const SCENE_FIELD = { key: 'scene', label: 'Scene', type: 'select', options: SCENE_OPTIONS, placeholder: 'None', hint: 'A small picture shown beside this entry on Experience. Use each one once.' };
 
 const CV_TOGGLE = { key: 'showOnCv', label: 'Show on the CV', type: 'toggle', default: true, hint: 'Turn off to keep it on the site but leave it off the PDF.' };
 

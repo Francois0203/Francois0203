@@ -14,7 +14,7 @@ import { A11Y_FIELDS }      from './a11y';
 
 // area groups the list in the admin, tone colours it, hint says where the words appear.
 export const COPY_SCHEMA = [
-  { key: 'home',     label: 'Home',     area: 'Pages', tone: 'moss', hint: 'The first page: the hero, the pipeline window and the skills picture', fields: HOME_FIELDS },
+  { key: 'home',     label: 'Home',     area: 'Pages', tone: 'moss', hint: 'The first page: the hero, what I can help with, how I work and the closing line', fields: HOME_FIELDS },
   { key: 'pages',    label: 'Other pages', area: 'Pages', tone: 'marigold', hint: 'The titles of Experience, Projects, About and Contact', fields: PAGES_FIELDS },
   { key: 'projects', label: 'Projects', area: 'Pages', tone: 'lichen', hint: 'Client sites, repositories and the two diagram windows', fields: PROJECTS_FIELDS },
   { key: 'experience', label: 'Experience', area: 'Pages', tone: 'moss', hint: 'The roles page and its three diagram windows', fields: EXPERIENCE_FIELDS },

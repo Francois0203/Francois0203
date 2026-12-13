@@ -35,36 +35,63 @@
     --map-fade-from: 0.17;
 }
 
-.flow {
+.section { padding-block: var(--section-pad); }
+.heading { margin-bottom: var(--space-md); font-size: var(--display-lg); }
+
+/* One thing he does: words on one side, its picture on the other. */
+.block {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    padding-block: clamp(1.75rem, 5vh, 3rem);
+}
+
+.block + .block { border-top: 1px solid var(--rule); }
+/* The pipeline window needs more room than a drawing. */
+.wide { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+/* Every other picture sits on the left, so the page does not read as a stack of the same row. */
+.flip .blockWords { order: 1; }
+
+.blockTitle { font-size: var(--display-md); color: var(--heading); }
+.blockWords p { max-width: 30rem; margin-top: var(--space-sm); }
+.art { max-width: 26rem; justify-self: center; }
+
+.more { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--accent-text); }
+.more svg { width: 1.05em; height: 1.05em; transition: transform var(--t-fast) var(--ease); }
+.more:hover svg { transform: translateX(3px); }
+
+.steps { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step) '. '; font-weight: 600; color: var(--pop-text); }
+
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl) clamp(1.5rem, 4vw, 3rem); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
+.rules li { padding-top: var(--space-lg); border-top: 1px solid var(--rule-strong); }
+.ruleTitle { font-size: var(--display-sm); }
+.rules p { margin: var(--space-sm) 0 0; }
+
+.close {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     align-items: center;
     gap: clamp(1.5rem, 5vw, 4rem);
-    padding-block: var(--block);
+    padding-block: var(--section-pad) var(--block);
 }
 
-/* The second picture sits on the other side, so the page does not read as a stack of the same row. */
-.flip { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
-.steps, .tags { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin: 0; padding: 0; list-style: none; }
-.steps { counter-reset: step; gap: 0.3rem 1.1rem; }
-.steps li { counter-increment: step; }
-.steps li::before { content: counter(step) '. '; font-weight: 600; color: var(--pop-text); }
-/* The name the picture is writing right now. */
-.tags li > * { transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
-.tags li[data-on] > * { --glass-tint: var(--pop-wash); color: var(--ink); }
-
-.flowTitle { font-size: var(--display-md); }
-.flowWords p { max-width: 30rem; margin-top: var(--space-sm); }
-.scene { max-width: 20rem; margin-top: var(--space-lg); }
-@media (max-width: 36rem) { .scene { max-width: 15rem; } }
+.closeArt { max-width: 20rem; justify-self: center; }
+.close p { margin-bottom: var(--space-lg); }
 
 @media (max-width: 56rem) {
     .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .lead { min-height: 18rem; }
     /* Under the words it runs edge to edge, with nothing beside it to keep clear. */
     .map { position: relative; left: auto; right: auto; inset-block: auto; height: clamp(20rem, 92vw, 30rem); margin: -1rem calc(var(--gutter) * -1) 0; --map-fade: 0.1 0.2 0.1 0.2; --map-fade-from: 0; }
-    .flow, .flip { grid-template-columns: minmax(0, 1fr); }
-    .flip .flowWords { order: -1; }
+    .block, .wide, .close { grid-template-columns: minmax(0, 1fr); }
+    /* Stacked, the words always come before their picture. */
+    .flip .blockWords { order: 0; }
+    .close .blockWords { order: -1; }
+    .art, .closeArt { justify-self: start; }
+    .rules { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
 }
 
 @media (max-width: 30rem) {

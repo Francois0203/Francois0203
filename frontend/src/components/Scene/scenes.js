@@ -72,6 +72,72 @@ const dish = (x, y, size) => group({ transform: `translate(${x} ${y}) scale(${si
     rect(-1, -52, 2, 16, 0, 'paper'), dot(0, -53, 2.6, 'paper'),
     shape('M-20-34a20 20 0 0 0 40 0z', 'paper'), oval(0, -34, 20, 4.5, 'wall-in')));
 
+// A small website window with a status light. The live one gets a halo that pulses.
+const site = (x, y, live) => [
+  rect(x, y, 54, 40, 5, 'paper'), shape(`M${x} ${y + 10}v-5q0-5 5-5h44q5 0 5 5v5z`, 'prop-hi'),
+  rect(x + 7, y + 17, 24, 3, 1.5, 'prop-hi'), rect(x + 7, y + 24, 16, 3, 1.5, 'prop-hi'),
+  ...(live ? [dot(x + 43, y + 26, 4, 'leaf', { anim: 'ping' })] : []), dot(x + 43, y + 26, 4, 'leaf'),
+];
+
+// The Home page's own pictures. `home` keeps them out of the admin's list, so no record can repeat one.
+const HOME_SCENES = {
+  'cloud-move': {
+    label: 'Carrying a box over a bridge to the cloud',
+    fixed: true,
+    draw: () => [
+      oval(44, 162, 52, 9, 'ground'), oval(40, 157, 32, 2.6, 'shade'),
+      rect(84, 150, 4, 30, 0, 'wood'), rect(146, 141, 4, 39, 0, 'wood'),
+      line('M60 161Q120 138 176 144', 'shade', 4), line('M60 158Q120 135 176 141', 'wood', 6), server(10, 138),
+      dot(72, 124, 1.9, 'prop-hi', { anim: 'twinkle' }), dot(81, 115, 1.9, 'prop-hi', { anim: 'twinkle soon' }), dot(91, 108, 1.9, 'prop-hi', { anim: 'twinkle late' }),
+      cloud(186, 134, 1.5),
+      stand(114, {
+        feet: 143,
+        mid: [rect(-14, 18, 28, 20, 3, 'pop'), rect(-14, 18, 28, 5, 0, 'shade'), rect(-6, 27, 12, 6, 1.5, 'paper')],
+        arms: [arm('M10.5 7Q22 18 15 28', 15, 30), arm('M-10.5 7Q-22 18-15 28', -15, 30)],
+      }),
+    ],
+  },
+  guard: {
+    label: 'A locked cloud and a level under its cap',
+    fixed: true,
+    draw: () => [
+      ground, cloud(172, 62, 1.7),
+      at(170, 58, line('M-6 0v-6a6 6 0 0 1 12 0v6', 'prop', 3.2), rect(-10, 0, 20, 16, 4, 'prop'), dot(0, 7, 2.2, 'paper')),
+      line('M170 88V106', 'prop-hi', 2),
+      oval(170, 158, 22, 2.8, 'shade'), rect(156, 104, 28, 54, 7, 'paper'),
+      // The level breathes but never reaches the cap line.
+      group({ anim: 'level' }, rect(160, 128, 20, 26, 4, 'leaf')),
+      rect(150, 116, 40, 3.2, 1.6, 'pop'),
+      stand(70, { arms: [arm('M10.5 7Q26 20 12 30', 11, 31), arm('M-10.5 7Q-26 20-12 30', -11, 31)] }),
+    ],
+  },
+  uptime: {
+    label: 'A mug beside three live websites',
+    fixed: true,
+    draw: () => [
+      ground, site(110, 24), site(172, 48, true), site(122, 92),
+      stand(58, {
+        tilt: 3,
+        arms: [restL, arm('M10.5 7Q25 33 22 16', 22, 14.5)],
+        over: [rect(17, 1, 11, 12.5, 3, 'pop'), line('M28 4.5q4.5 0 4.5 3t-4.5 3', 'pop', 2)],
+      }),
+    ],
+  },
+  wave: {
+    label: 'Waving beside a mailbox',
+    fixed: true,
+    draw: () => [
+      ground, oval(186, 158, 16, 2.6, 'shade'), rect(183, 106, 6, 52, 3, 'wood'),
+      rect(207, 60, 3, 24, 1.5, 'pop'), rect(207, 60, 13, 8, 2, 'pop'),
+      rect(158, 80, 54, 28, 10, 'prop'), shape('M200 80h2q10 0 10 10v8q0 10-10 10h-2z', 'shade'), rect(166, 90, 24, 4, 2, 'screen'),
+      stand(84, {
+        // The forearm turns about the elbow, so the upper arm stays still.
+        arms: [restL, line('M10.5 7Q20 10 25 1', 'cloth', 7), at(25, 1, group({ anim: 'wave' }, line('M0 0L6-20', 'cloth', 7), dot(6.5, -23.5, 3.7, 'skin')))],
+      }),
+    ],
+  },
+};
+
 // Each picture has one marigold detail and one slow motion. Labels are for the admin's list.
 export const SCENES = {
   'school-lab': {
@@ -208,6 +274,7 @@ export const SCENES = {
   },
   canoe: {
     label: 'Canoe on a river',
+    fixed: true,
     draw: () => [
       shape('M-14 126Q62 50 142 126z', 'hill'), shape('M100 126Q178 78 256 126z', 'hill'),
       rect(0, 122, 240, 58, 0, 'water'),
@@ -224,6 +291,7 @@ export const SCENES = {
   },
   lost: {
     label: 'Lost with a map',
+    fixed: true,
     draw: () => [
       ground, oval(26, 158, 22, 3, 'shade'), oval(26, 147, 20, 12, 'leaf'), shape('M26 135a20 12 0 0 1 0 24z', 'shade'),
       oval(181, 158, 14, 2.6, 'shade'), rect(178, 40, 6, 118, 3, 'wood'),
@@ -237,7 +305,9 @@ export const SCENES = {
       }),
     ],
   },
+  ...HOME_SCENES,
 };
 
 // The keys a record may point at, with the plain names shown in the admin.
-export const SCENE_OPTIONS = Object.entries(SCENES).map(([value, scene]) => ({ value, label: scene.label }));
+// Scenes a page already uses are kept out of the record picker, so no picture shows twice.
+export const SCENE_OPTIONS = Object.entries(SCENES).filter(([, scene]) => !scene.fixed).map(([value, scene]) => ({ value, label: scene.label }));
