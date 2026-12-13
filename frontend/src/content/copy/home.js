@@ -4,7 +4,7 @@ export const HOME_FIELDS = [
   { key: 'basedIn', label: 'Hero - words before the town', type: 'text', default: 'Based in' },
   { key: 'viewExperience', label: 'Hero - first button', type: 'text', default: 'View experience' },
   { key: 'contact', label: 'Hero - second button', type: 'text', default: 'Get in touch' },
-  { key: 'heroLabel', label: 'Hero - description of the contour map for screen readers', type: 'text', default: 'A living contour map of hills and lakes. Small lights travel along paths between beacons on the hilltops, and the land rises gently under the pointer.' },
+  { key: 'heroLabel', label: 'Hero - description of the circuit tree for screen readers', type: 'text', default: 'A tree drawn as glowing circuit lines. Small lights run up from the roots to the leaves, and the leaves part under the pointer.' },
 
   { key: 'helpHeading', label: 'What I can help with - heading', type: 'text', default: 'What I can help with' },
   { key: 'moveHeading', label: 'Help 1, moving to the cloud - heading', type: 'text', default: 'Moving apps to the cloud' },

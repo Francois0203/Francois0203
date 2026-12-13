@@ -24,4 +24,4 @@ export { default as SoundToggle } from './SoundToggle';
 export { default as DiagramWindow } from './DiagramWindow';
 export { default as Particles } from './Particles';
 export { default as Compass } from './Compass';
-export { default as ContourMap } from './ContourMap';
+export { default as CircuitTree } from './CircuitTree';

@@ -317,19 +317,17 @@
     /* Drifting specks on the loading screen. */
     --loading-mote: var(--marigold-400);
 
-    /* The contour map by day: deep inks so fine lines hold on a pale page, and a warm, sunlit hillshade. */
-    --map-water-deep: var(--lake-700);
-    --map-water: var(--lake-600);
-    --map-low: var(--moss-700);
-    --map-mid: var(--moss-600);
-    --map-high: var(--stone-600);
-    --map-index: var(--stone-850);
-    --map-shore: var(--lake-600);
-    --map-wash: var(--lake-200);
-    --map-shade: var(--marigold-800);
-    --map-route: var(--stone-600);
-    --map-light: var(--marigold-400);
-    --map-ground: var(--stone-50);
+    /* The circuit tree by day: solid inks, darkest at the trunk, with marigold for its lights. */
+    --tree-trunk: var(--moss-900);
+    --tree-branch: var(--moss-700);
+    --tree-tip: var(--fern-600);
+    --tree-leaf-deep: var(--moss-800);
+    --tree-leaf: var(--moss-600);
+    --tree-leaf-light: var(--fern-500);
+    --tree-light: var(--marigold-400);
+    --tree-ground: var(--stone-500);
+    --tree-root: var(--stone-700);
+    --tree-lichen: var(--lichen-500);
 }
 
 [data-theme='dark'] {
@@ -438,19 +436,17 @@
     /* Drifting specks on the loading screen. */
     --loading-mote: var(--marigold-300);
 
-    /* The contour map at night: lines glow softly over dark ground, snow pale on the peaks. */
-    --map-water-deep: var(--lake-500);
-    --map-water: var(--lake-400);
-    --map-low: var(--moss-500);
-    --map-mid: var(--moss-400);
-    --map-high: var(--stone-300);
-    --map-index: var(--stone-50);
-    --map-shore: var(--lake-400);
-    --map-wash: var(--lake-600);
-    --map-shade: var(--night-990);
-    --map-route: var(--moss-400);
-    --map-light: var(--marigold-300);
-    --map-ground: var(--night-975);
+    /* The circuit tree at night: the traces glow, palest at the tips. */
+    --tree-trunk: var(--moss-700);
+    --tree-branch: var(--fern-400);
+    --tree-tip: var(--moss-200);
+    --tree-leaf-deep: var(--moss-700);
+    --tree-leaf: var(--fern-500);
+    --tree-leaf-light: var(--fern-300);
+    --tree-light: var(--marigold-300);
+    --tree-ground: var(--night-600);
+    --tree-root: var(--night-500);
+    --tree-lichen: var(--lichen-300);
 }
 
 /* A real spring where the browser can draw one: it overshoots once and settles. */
