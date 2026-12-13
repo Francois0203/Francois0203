@@ -1,0 +1,4 @@
+.tree { position: relative; pointer-events: none; }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Where the tree stands. The canvas is larger, so scattered leaves are not cut off at the tree's edge. */
+.stage { position: absolute; inset: var(--tree-inset, 0); }

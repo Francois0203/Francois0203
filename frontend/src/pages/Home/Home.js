@@ -7,7 +7,7 @@ import Button from '../../components/Button';
 import CvButton from '../../components/CvButton';
 import Chip from '../../components/Chip';
 import Skeleton, { Bone } from '../../components/Skeleton';
-import ContourMap from '../../components/ContourMap';
+import CircuitTree from '../../components/CircuitTree';
 import DiagramWindow from '../../components/DiagramWindow';
 import { pipelineScene } from '../../particles/scenes/pipeline';
 import Scene from '../../components/Scene';
@@ -99,7 +99,7 @@ const Home = () => {
           </div>
         </div>
 
-        <ContourMap className={styles.map} label={t.heroLabel} />
+        <CircuitTree className={styles.tree} label={t.heroLabel} />
       </section>
 
       <section className={`page-column ${styles.section}`} aria-labelledby="help-heading">
