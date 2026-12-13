@@ -36,6 +36,8 @@ exports.onContactMessage = onDocumentCreated(
     region: 'europe-west1', // must match the Firestore database location
 
     secrets: [SMTP_PASSWORD],
+    // Its own account can only read the mail password and be called by this trigger.
+    serviceAccount: 'fn-contact-mail@',
     maxInstances: 5,
     timeoutSeconds: 60,
     memory: '256MiB',
@@ -146,6 +148,8 @@ const sweepLimits = async () => {
 exports.sendMessage = onCall(
   {
     region: 'europe-west1',
+    // Its own account can only read and write the database, not change the project.
+    serviceAccount: 'fn-contact-form@',
     maxInstances: 5,
     timeoutSeconds: 30,
     memory: '256MiB',

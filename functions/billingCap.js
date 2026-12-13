@@ -10,7 +10,8 @@ const TOPIC = 'billing-cap';
 const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-billing'] });
 
 exports.capBilling = onMessagePublished(
-  { topic: TOPIC, region: 'europe-west1', maxInstances: 1, timeoutSeconds: 60, memory: '256MiB', retry: false },
+  // Its own account can only switch billing; the trailing @ adds the project domain at deploy.
+  { topic: TOPIC, region: 'europe-west1', serviceAccount: 'fn-billing-cap@', maxInstances: 1, timeoutSeconds: 60, memory: '256MiB', retry: false },
   async (event) => {
     const note = event.data?.message?.json ?? {};
     const cost = Number(note.costAmount);

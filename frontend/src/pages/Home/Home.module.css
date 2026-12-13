@@ -16,8 +16,6 @@
 .failed { display: grid; gap: 1rem; justify-items: start; align-self: center; }
 
 .who { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
-.frame { flex: none; padding: 5px; border-radius: 24px; }
-.frame img { width: 5.5rem; height: 5.5rem; border-radius: 19px; object-fit: cover; }
 .facts { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
 
 /* The one marigold stroke on the page: a marker line under the name. */
@@ -70,6 +68,5 @@
 @media (max-width: 30rem) {
     .actions { display: grid; width: 100%; }
     .actions > * { width: 100%; }
-    .frame img { width: 4.5rem; height: 4.5rem; }
     .lead { min-height: 21rem; }
 }

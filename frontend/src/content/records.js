@@ -63,12 +63,16 @@ export const toCredential = (c = {}) => {
     note: c.description || '',
     order: c.order ?? 9999,
     showOnCv: c.showOnCv,
+    scene: c.scene || '',
   };
 };
 
 // Earned first, then in the order set in the admin.
 export const credentialsOf = (list = []) => list.map(toCredential).filter(c => c.name)
   .sort((a, b) => (a.status === 'earned' ? 0 : 1) - (b.status === 'earned' ? 0 : 1) || a.order - b.order);
+
+// The anchor of one entry on the Experience page, so other pages can link straight to it.
+export const entryId = (id) => `entry-${id}`;
 
 // The first year written in a date, or ''.
 export const yearOf = (text) => (/\b(19|20)\d{2}\b/.exec(clean(text)) ?? [''])[0];

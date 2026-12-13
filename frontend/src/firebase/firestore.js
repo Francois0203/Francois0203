@@ -40,16 +40,15 @@ const getEducation      = () => orderedCollection('education');
 // Only a web link leaves this layer, so a bad stored value can never become a script link.
 const link = (url) => (typeof url === 'string' && /^https?:\/\//i.test(url.trim()) ? url.trim() : '');
 const getCertifications = () => orderedCollection('certifications').then(list => list.map(c => ({ ...c, verifyUrl: link(c.verifyUrl) })));
-const getPhotos         = () => orderedCollection('photos');
 
 
 export const getPortfolio = () =>
   Promise.allSettled([
     getPersonal(), getContact(), getSocial(), getDonation(),
     getSkills(), getInterests(), getExperience(), getEducation(),
-    getCertifications(), getPhotos(),
+    getCertifications(),
   ]).then(results => {
-    const keys = ['personal', 'contact', 'social', 'donation', 'skills', 'interests', 'experience', 'education', 'certifications', 'photos'];
+    const keys = ['personal', 'contact', 'social', 'donation', 'skills', 'interests', 'experience', 'education', 'certifications'];
     const data = Object.fromEntries(keys.map((k, i) => [k, results[i].status === 'fulfilled' ? results[i].value : null]));
     // Lists the parts that failed to load, so the CV can refuse to print half a record.
     data.failed = keys.filter((_, i) => results[i].status === 'rejected');

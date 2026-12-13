@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useRef } from 'react';
 import usePortfolio from '../../hooks/usePortfolio';
 import { useCopy } from '../../content/copy/store';
-import { githubAvatar } from '../../content/avatar';
 import { area, isCurrent, newestFirst, skillGroups } from '../../content/records';
 import Button from '../../components/Button';
 import CvButton from '../../components/CvButton';
@@ -11,6 +10,7 @@ import ContourMap from '../../components/ContourMap';
 import DiagramWindow from '../../components/DiagramWindow';
 import { pipelineScene } from '../../particles/scenes/pipeline';
 import { skillsScene } from '../../particles/scenes/skills';
+import Story from './Story';
 import styles from './Home.module.css';
 
 // The opening sentence of the summary, for when the record has no one-line pitch.
@@ -31,7 +31,6 @@ const Home = () => {
   // Availability lives on the contact record; only an open status earns the chip.
   const avail = data?.contact?.availability;
   const availability = avail?.status === 'open' ? avail.message : '';
-  const photo = personal.photoUrl || githubAvatar(data?.social);
   const job = newestFirst(data?.experience ?? []).find(isCurrent);
   const town = area(data?.contact?.location);
   const pitch = personal.description || firstSentence(personal.summary);
@@ -74,11 +73,6 @@ const Home = () => {
           ) : (
             <>
               <div className={styles.who}>
-                {photo && (
-                  <span className={`glass-card ${styles.frame}`}>
-                    <img src={photo} alt={`${t.photoAlt} ${personal.name ?? ''}`.trim()} width="96" height="96" decoding="async" />
-                  </span>
-                )}
                 <ul className={styles.facts}>
                   {availability && <li><Chip tone="ok">{availability}</Chip></li>}
                   {job?.company && <li><Chip tone="pop">{t.nowAt} {job.company}</Chip></li>}
@@ -101,6 +95,8 @@ const Home = () => {
 
         <ContourMap className={styles.map} label={t.heroLabel} />
       </section>
+
+      <Story data={data} t={t} />
 
       <section className={`page-column ${styles.flow}`}>
         <div className={styles.flowWords}>

@@ -28,7 +28,7 @@ const useCvDownload = (data) => {
 
   const action = useAsyncAction(async () => {
     // Photos are not on the CV, so a failed photo read does not block it.
-    const missing = (data?.failed ?? []).filter(k => k !== 'photos' && k !== 'donation');
+    const missing = (data?.failed ?? []).filter(k => k !== 'donation');
     if (!data || missing.length) {
       toast.error(`${t.cvIncomplete}${missing.length ? ` (${missing.join(', ')})` : ''}`);
       throw new Error('incomplete');

@@ -1,6 +1,6 @@
 // Default wording for the privacy policy and terms. The admin can override it.
 
-export const LEGAL_UPDATED = '7 December 2026';
+export const LEGAL_UPDATED = '13 December 2026';
 export const LEGAL_FALLBACK_EMAIL = 'francoismeiring0203@gmail.com';
 
 export const privacyPolicy = ({ email }) => ({
@@ -10,7 +10,7 @@ export const privacyPolicy = ({ email }) => ({
     {
       heading: 'Who is responsible',
       blocks: [
-        `This site is run by Francois Meiring, an individual based in Centurion, South Africa. I am the responsible party for your personal information under the Protection of Personal Information Act, 2013 (POPIA), and the controller for the purposes of the EU and UK GDPR. You can reach me at [${email}](mailto:${email}).`,
+        `This site is run by Francois Meiring, an individual based in Centurion, South Africa. I am the responsible party for your personal information under the Protection of Personal Information Act, 2013 (POPIA), and the controller for the purposes of the EU and UK GDPR. As I run the site myself, I am also its Information Officer under POPIA. You can reach me about any privacy request at [${email}](mailto:${email}).`,
       ],
     },
     {

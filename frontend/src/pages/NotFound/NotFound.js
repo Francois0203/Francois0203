@@ -4,6 +4,7 @@ import { useCopy } from '../../content/copy/store';
 import Button from '../../components/Button';
 import Chip from '../../components/Chip';
 import Compass from '../../components/Compass';
+import Scene from '../../components/Scene';
 import styles from './NotFound.module.css';
 
 // A wrong address, said the way a server would say it, with a way home and a way to get in touch.
@@ -19,6 +20,7 @@ const NotFound = () => {
   return (
     <section className={`page-column ${styles.page}`}>
       <div className={`glass-panel ${styles.panel}`}>
+        <Scene name="lost" className={styles.scene} />
         <Chip tone="danger">{t.chip}</Chip>
         <h1 className={styles.title}>{t.title}</h1>
         <p className={styles.text}>{t.text}</p>
