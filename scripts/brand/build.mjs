@@ -1,9 +1,10 @@
-// Draws every brand file from the one mark: the favicon, app icons, share cards and README banners.
+// Draws every brand file from the one mark: the favicon, app icons, share cards, and the README banners and diagrams.
 // Run `npm install` here once, then `node build.mjs`. Pass a folder to also get a preview sheet in it.
 import { writeFileSync } from 'node:fs';
 import { ROOT, hex, withBrowser, shoot } from './kit.mjs';
 import { glyph, pixel, svg, GLYPH_BOX, PIXEL_BOX } from './mark.mjs';
 import { scene, markColours } from './scene.mjs';
+import { figures } from './figures.mjs';
 
 // The only facts drawn into pictures. Change them here and run the build again.
 const FACTS = {
@@ -67,6 +68,10 @@ const banner = (theme) => scene({
 const banners = { light: banner('light'), dark: banner('dark') };
 for (const theme of ['light', 'dark']) writeFileSync(`${ROOT}.github/assets/banner-${theme}.svg`, banners[theme]);
 
+// The README's diagrams, toolbox and link buttons. They are plain text, so writing them again changes nothing in git.
+const pictures = figures();
+for (const [file, picture] of Object.entries(pictures)) writeFileSync(`${ROOT}.github/assets/${file}`, picture);
+
 await withBrowser(async (browser) => {
   for (const [file, size, look] of ICONS) await shoot(browser, tile(size, look), { width: size, height: size, path: `${PUBLIC}${file}` });
   for (const page of [null, ...PAGES]) {
@@ -83,6 +88,10 @@ await withBrowser(async (browser) => {
   await sheet.screenshot({ path: `${shots}/mark-sizes.png` });
   await sheet.close();
   for (const theme of ['light', 'dark']) await shoot(browser, banners[theme], { width: 1200, height: 340, path: `${shots}/banner-${theme}.png` });
+  for (const [file, picture] of Object.entries(pictures)) {
+    const [, width, height] = /width="(\d+)" height="(\d+)"/.exec(picture).map(Number);
+    await shoot(browser, picture, { width, height, path: `${shots}/${file.replace('.svg', '.png')}` });
+  }
 });
 
 console.log('Brand files written.');

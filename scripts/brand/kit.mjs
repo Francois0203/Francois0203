@@ -62,6 +62,28 @@ export const outline = (text, { size, weight = 400, x = 0, y = 0, track = 0, anc
   return { d, width };
 };
 
+// The same text as reusable glyphs in font units, for pictures with so much text that repeated outlines would bloat them.
+export const glyphRun = (text, weight = 400) => {
+  const face = font(weight);
+  const run = face.layout(text);
+  return {
+    em: face.unitsPerEm,
+    glyphs: run.glyphs.map((g, i) => ({
+      id: g.id,
+      advance: run.positions[i].xAdvance,
+      // y is flipped here, so a glyph can be placed with a plain scale.
+      d: () => g.path.commands.map(({ command, args: a }) => {
+        const p = a.map((v, k) => Math.round(k % 2 ? -v : v));
+        if (command === 'moveTo') return `M${p[0]} ${p[1]}`;
+        if (command === 'lineTo') return `L${p[0]} ${p[1]}`;
+        if (command === 'quadraticCurveTo') return `Q${p[0]} ${p[1]} ${p[2]} ${p[3]}`;
+        if (command === 'bezierCurveTo') return `C${p[0]} ${p[1]} ${p[2]} ${p[3]} ${p[4]} ${p[5]}`;
+        return 'Z';
+      }).join(''),
+    })),
+  };
+};
+
 // Uses the Chrome already on the machine, so nothing has to be downloaded.
 export const withBrowser = async (work) => {
   const { chromium } = require('playwright-core');
