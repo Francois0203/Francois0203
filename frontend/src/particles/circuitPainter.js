@@ -8,7 +8,8 @@ export const TREE_TOKENS = [
   '--tree-trunk', '--tree-branch', '--tree-tip', '--tree-leaf-deep', '--tree-leaf', '--tree-leaf-light',
   '--tree-light', '--tree-ground', '--tree-root', '--tree-lichen',
 ];
-export const IMPULSES = 8;
+// How many points of the hand's path the shader remembers. The shader loop must match.
+export const WAKE = 16;
 export const SHAKES = 3;
 
 const VERT = `
@@ -18,7 +19,7 @@ uniform vec2 uRes; uniform vec3 uStage; uniform vec4 uPtr; uniform vec2 uPtrV;
 uniform float uDpr, uTime, uGrow, uDark, uYaw, uSize, uKick, uLife, uAdd;
 // How far the tips sway, and the share of leaves that fall and grow back.
 const float WIND = 0.007; const float FALL = 0.018;
-uniform vec4 uImp[8]; uniform float uImpT[8]; uniform vec3 uShake[3];
+uniform vec4 uWake[16]; uniform float uWakeT[16]; uniform float uWakeOn; uniform vec3 uShake[3];
 uniform vec3 uC[10]; uniform vec4 uOp;
 varying vec4 vCol; varying vec4 vShape;
 void main() {
@@ -69,19 +70,23 @@ void main() {
   float persp = 1.0 + v.z * 0.22;
   vec2 sp = uStage.xy + vec2(v.x * persp, (v.y - 0.5) * persp + 0.5 - v.z * 0.13) * uStage.z;
 
-  // The pointer parts whatever is near it, and each fast move leaves a kick that springs back.
+  // The hand spreads what is near it like a lens: the push grows from zero at its centre, so no hole or ring opens.
   float react = isLeaf + isWood * (0.2 + 0.8 * flex) + isGround * 0.6 + isRoot * 0.25 + isFly * 1.4;
   float R = uPtr.w;
-  vec2 d = sp - uPtr.xy; float dl = length(d) + 0.001;
-  float f = exp(-dl * dl / (R * R));
-  vec2 off = (d / dl) * f * R * 0.36 * uPtr.z * react + uPtrV * f * 0.045 * react * uPtr.z;
-  for (int i = 0; i < 8; i++) {
-    float a = uTime - uImpT[i] - aR.y * 0.12;
-    if (a > 0.0 && a < 3.0) {
-      vec2 di = sp - uImp[i].xy;
-      off += uImp[i].zw * exp(-dot(di, di) / (R * R * 1.5)) * exp(-a * 3.0) * sin(a * (7.0 + aR.x * 5.0)) * react;
+  vec2 d = sp - uPtr.xy;
+  float f = exp(-dot(d, d) / (R * R)) * uPtr.z;
+  // Leaves are also carried along with the hand and curl round its sides, as water does.
+  vec2 hand = d * f * 0.85 + uPtrV * f * 0.03 + vec2(-d.y, d.x) * (uPtrV.x * d.y - uPtrV.y * d.x) / (R * R) * f * 0.04;
+  // The wake: each point on the hand's path is a soft push that swings back past rest and settles, later the further out it is.
+  if (uWakeOn > 0.5) {
+    for (int i = 0; i < 16; i++) {
+      vec2 di = sp - uWake[i].xy; float q = dot(di, di) / (R * R);
+      float a = uTime - uWakeT[i] - sqrt(q) * 0.09 - aR.y * 0.06;
+      if (a > 0.0 && a < 1.2) hand += uWake[i].zw * exp(-q / 1.6) * exp(-a * 3.4) * sin(a * (8.0 + aR.x * 3.0)) * (1.0 - smoothstep(0.9, 1.2, a));
     }
   }
+  // A soft limit, so nothing is ever thrown far however fast the hand moves.
+  vec2 off = hand * react * (R * 0.7) / sqrt(R * R * 0.49 + dot(hand, hand));
   // A click shakes the tree: everything jolts, and nearby leaves come loose, tumble and float back.
   for (int i = 0; i < 3; i++) {
     float a = uTime - uShake[i].z - aR.x * 0.22;
@@ -134,7 +139,7 @@ void main() {
 }`;
 
 const ATTRIBUTES = ['aPos', 'aFrom', 'aA', 'aR'];
-const UNIFORMS = ['uRes', 'uStage', 'uPtr', 'uPtrV', 'uDpr', 'uTime', 'uGrow', 'uDark', 'uYaw', 'uSize', 'uKick', 'uLife', 'uAdd', 'uImp[0]', 'uImpT[0]', 'uShake[0]', 'uC[0]', 'uOp'];
+const UNIFORMS = ['uRes', 'uStage', 'uPtr', 'uPtrV', 'uDpr', 'uTime', 'uGrow', 'uDark', 'uYaw', 'uSize', 'uKick', 'uLife', 'uAdd', 'uWake[0]', 'uWakeT[0]', 'uWakeOn', 'uShake[0]', 'uC[0]', 'uOp'];
 const LAYOUT = [['aPos', 3, 0], ['aFrom', 3, 12], ['aA', 4, 24], ['aR', 4, 40]];
 
 export const makeCircuitPainter = (canvas) => {
@@ -165,7 +170,7 @@ export const makeCircuitPainter = (canvas) => {
       gl.uniform3fv(at.uStage, u.stage); gl.uniform4fv(at.uPtr, u.ptr); gl.uniform2fv(at.uPtrV, u.ptrV);
       gl.uniform1f(at.uDpr, u.dpr); gl.uniform1f(at.uTime, u.time); gl.uniform1f(at.uGrow, u.grow); gl.uniform1f(at.uDark, u.dark);
       gl.uniform1f(at.uYaw, u.yaw); gl.uniform1f(at.uSize, u.size); gl.uniform1f(at.uKick, u.kick); gl.uniform1f(at.uLife, u.life); gl.uniform1f(at.uAdd, u.add);
-      gl.uniform4fv(at['uImp[0]'], u.imp); gl.uniform1fv(at['uImpT[0]'], u.impT); gl.uniform3fv(at['uShake[0]'], u.shake);
+      gl.uniform4fv(at['uWake[0]'], u.wake); gl.uniform1fv(at['uWakeT[0]'], u.wakeT); gl.uniform1f(at.uWakeOn, u.wakeOn); gl.uniform3fv(at['uShake[0]'], u.shake);
       gl.uniform3fv(at['uC[0]'], u.colors); gl.uniform4fv(at.uOp, u.op);
       gl.drawArrays(gl.POINTS, 0, count);
     },

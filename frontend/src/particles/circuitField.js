@@ -4,7 +4,7 @@
 import { join, kick, pointer } from './loop';
 import { readTokens } from './canvas';
 import { growCircuitTree, BOX } from './circuitTree';
-import { makeCircuitPainter, TREE_TOKENS, IMPULSES, SHAKES } from './circuitPainter';
+import { makeCircuitPainter, TREE_TOKENS, WAKE, SHAKES } from './circuitPainter';
 
 const GROW_END = 1.32;
 const GROW_SECS = 3.1;
@@ -17,6 +17,11 @@ const POINTS_LEAST = 4000;
 // Opacity of wood, leaf, root and ground, then how additive the blend is: solid ink by day, light by night.
 const DAY = [1, 0.96, 0.62, 0.55, 0];
 const NIGHT = [0.8, 0.82, 0.42, 0.4, 0.8];
+// How quickly the felt hand catches up with the pointer, per second.
+const FOLLOW = 24;
+// Seconds between samples of the hand's path, and how hard each one pushes.
+const WAKE_GAP = 0.09;
+const WAKE_PUSH = 0.42;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export const createCircuitField = (canvas, stage, { still = false } = {}) => {
@@ -30,13 +35,13 @@ export const createCircuitField = (canvas, stage, { still = false } = {}) => {
   let clock = 0, growAt = -1, settledAt = -1, visible = false, resting = false, dirty = true, alive = true;
   let from = readTokens(TREE_TOKENS), to = from, mixAt = -1;
   const gaps = [];
-  const ptr = { x: -9999, y: -9999, tx: -9999, ty: -9999, vx: 0, vy: 0, press: 0, pv: 0, lastX: 0, lastY: 0, was: false, travel: 0, lastKick: -9 };
+  const ptr = { x: -9999, y: -9999, tx: -9999, ty: -9999, ax: -9999, ay: -9999, vx: 0, vy: 0, press: 0, pv: 0, was: false, drop: -9, blurX: 0, blurY: 0, gone: false };
   const u = {
     stage: new Float32Array(3), ptr: new Float32Array(4), ptrV: new Float32Array(2), colors: new Float32Array(TREE_TOKENS.length * 3), op: new Float32Array(4),
-    imp: new Float32Array(IMPULSES * 4), impT: new Float32Array(IMPULSES).fill(-99), shake: new Float32Array(SHAKES * 3).fill(-99),
+    wake: new Float32Array(WAKE * 4), wakeT: new Float32Array(WAKE).fill(-99), wakeOn: 0, shake: new Float32Array(SHAKES * 3).fill(-99),
     dpr: 1, time: 0, grow: 0, dark: 0, yaw: 0, size: 1, kick: 0, life: 0, add: 0,
   };
-  let impAt = 0, shakeAt = 0;
+  let wakeAt = 0, shakeAt = 0;
 
   const grow = (isNarrow) => {
     narrow = isNarrow;
@@ -62,7 +67,6 @@ export const createCircuitField = (canvas, stage, { still = false } = {}) => {
     // Dots shrink more slowly than the tree, and a thinned tree gets slightly larger ones to stay full.
     u.size = Math.pow(scale / 620, 0.62) * (1 + steps * 0.07) * (total < 10000 ? 1.12 : 1);
     u.ptr[0] = ptr.x; u.ptr[1] = ptr.y; u.ptr[2] = ptr.press; u.ptr[3] = scale * 0.17 * dpr;
-    u.ptrV[0] = ptr.vx; u.ptrV[1] = ptr.vy;
     painter.paint(u, shown);
   };
 
@@ -85,29 +89,44 @@ export const createCircuitField = (canvas, stage, { still = false } = {}) => {
 
   const wake = () => { resting = false; kick(); };
 
-  // One spring follows the pointer; the shader works out what each particle does about it.
+  // A spring that settles without overshoot, worked out exactly so it feels the same at any frame rate.
+  const glide = (at, to, v, k, dt) => {
+    const gap = at - to, push = (v + k * gap) * dt, e = Math.exp(-k * dt);
+    return [to + (gap + push) * e, (v - k * push) * e];
+  };
+
+  // The hand the tree feels is a smoothed copy of the pointer, so uneven mouse events never show as jitter.
   const follow = (dt) => {
     const rect = canvas.getBoundingClientRect();
     const x = (pointer.x - rect.left) * dpr, y = (rect.bottom - pointer.y) * dpr;
-    const on = pointer.on && x >= 0 && y >= 0 && x <= w * dpr && y <= h * dpr;
+    if (ptr.gone && (pointer.x !== ptr.blurX || pointer.y !== ptr.blurY)) ptr.gone = false;
+    const on = pointer.on && !ptr.gone && x >= 0 && y >= 0 && x <= w * dpr && y <= h * dpr;
     if (on) {
-      if (!ptr.was) { if (ptr.press < 0.02) { ptr.x = x; ptr.y = y; } ptr.lastX = x; ptr.lastY = y; }
-      const dx = x - ptr.lastX, dy = y - ptr.lastY;
-      ptr.vx = clamp(ptr.vx * 0.5 + dx / dt * 0.5, -3000, 3000); ptr.vy = clamp(ptr.vy * 0.5 + dy / dt * 0.5, -3000, 3000);
-      ptr.travel += Math.hypot(dx, dy); ptr.lastX = x; ptr.lastY = y; ptr.tx = x; ptr.ty = y;
-      const speed = Math.hypot(ptr.vx, ptr.vy);
-      // A fast move leaves a kick behind that the particles spring back from.
-      if (ptr.travel > 26 * dpr && speed > 160 * dpr && clock - ptr.lastKick > 0.12) {
-        const cap = Math.min(1, 46 * dpr / (speed * 0.085)), i = impAt = (impAt + 1) % IMPULSES;
-        u.imp[i * 4] = x; u.imp[i * 4 + 1] = y; u.imp[i * 4 + 2] = ptr.vx * 0.085 * cap; u.imp[i * 4 + 3] = ptr.vy * 0.085 * cap; u.impT[i] = clock;
-        ptr.travel = 0; ptr.lastKick = clock;
-      }
+      // Arriving while nothing is felt yet, the hand starts where the pointer is instead of sweeping in from its old place.
+      if (!ptr.was && ptr.press < 0.02) { ptr.x = ptr.ax = x; ptr.y = ptr.ay = y; ptr.vx = 0; ptr.vy = 0; }
+      ptr.tx = x; ptr.ty = y;
     }
     ptr.was = on;
-    const ease = 1 - Math.exp(-dt * 16);
-    ptr.x += (ptr.tx - ptr.x) * ease; ptr.y += (ptr.ty - ptr.y) * ease;
-    ptr.pv += (((on ? 1 : 0) - ptr.press) * 70 - ptr.pv * 10) * dt; ptr.press = clamp(ptr.press + ptr.pv * dt, 0, 1.3);
-    const fade = Math.exp(-dt * 5); ptr.vx *= fade; ptr.vy *= fade;
+    // Two stages: the aim eases after the pointer and the hand springs after the aim, so even a jump of the pointer picks up speed gently.
+    const ease = 1 - Math.exp(-dt * FOLLOW * 1.7);
+    ptr.ax += (ptr.tx - ptr.ax) * ease; ptr.ay += (ptr.ty - ptr.ay) * ease;
+    [ptr.x, ptr.vx] = glide(ptr.x, ptr.ax, ptr.vx, FOLLOW, dt);
+    [ptr.y, ptr.vy] = glide(ptr.y, ptr.ay, ptr.vy, FOLLOW, dt);
+    // Its touch fades in and out, so entering, leaving and lifting a finger never pop.
+    [ptr.press, ptr.pv] = glide(ptr.press, on ? 1 : 0, ptr.pv, on ? 9 : 5, dt);
+
+    const R = scale * 0.17 * dpr, speed = Math.hypot(ptr.vx, ptr.vy);
+    const held = Math.min(1, R * 7 / (speed + 0.001)) * ptr.press;
+    // The pull of the hand builds over a few frames, so a sudden start is felt as a swell and not a jerk.
+    const swell = 1 - Math.exp(-dt * 11);
+    u.ptrV[0] += (ptr.vx * held - u.ptrV[0]) * swell; u.ptrV[1] += (ptr.vy * held - u.ptrV[1]) * swell;
+    // The path is sampled at an even pace; each sample starts at zero strength, so adding or reusing one is never seen.
+    if (clock - ptr.drop >= WAKE_GAP && speed > R * 0.3 && ptr.press > 0.05) {
+      const i = wakeAt = (wakeAt + 1) % WAKE, push = WAKE_GAP * WAKE_PUSH;
+      u.wake[i * 4] = ptr.x; u.wake[i * 4 + 1] = ptr.y; u.wake[i * 4 + 2] = u.ptrV[0] * push; u.wake[i * 4 + 3] = u.ptrV[1] * push; u.wakeT[i] = clock;
+      ptr.drop = clock;
+    }
+    u.wakeOn = clock - ptr.drop < WAKE * WAKE_GAP ? 1 : 0;
   };
 
   // If frames run long, fewer points are drawn first, and only then is some resolution given up.
@@ -155,10 +174,13 @@ export const createCircuitField = (canvas, stage, { still = false } = {}) => {
     u.shake[i * 3] = (e.clientX - rect.left) * dpr; u.shake[i * 3 + 1] = (rect.bottom - e.clientY) * dpr; u.shake[i * 3 + 2] = clock;
     wake();
   };
+  // When the window loses focus the pointer may be gone without a leave event, so the hand lets go.
+  const onBlur = () => { ptr.gone = true; ptr.blurX = pointer.x; ptr.blurY = pointer.y; };
   // Passive, and the canvas takes no pointer events, so nothing here can block a scroll or a click.
   if (!still) {
     window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('blur', onBlur);
   }
 
   const seen = new IntersectionObserver(([entry]) => {
@@ -186,7 +208,7 @@ export const createCircuitField = (canvas, stage, { still = false } = {}) => {
     destroy() {
       alive = false;
       leave(); seen.disconnect(); sized.disconnect(); themed.disconnect();
-      window.removeEventListener('pointerdown', onDown); window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointerdown', onDown); window.removeEventListener('pointerup', onUp); window.removeEventListener('blur', onBlur);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onBack);
       painter.drop();
