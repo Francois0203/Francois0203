@@ -1,7 +1,7 @@
 // The contour map's canvas: a living landscape whose land drifts slowly, rises in a soft hill under the pointer
 // and ripples where it is pressed. Small lights travel the routes between beacons on the hilltops.
-// It runs on the shared loop (loop.js), rests while off screen, and with motion off, or on a weak device, it draws
-// one still frame and only wakes for the theme, a resize or (where the device can afford it) the pointer hill.
+// It runs on the shared loop (loop.js) and rests while off screen. With motion off it draws one still frame and only
+// wakes for the theme, a resize or the pointer hill. A weak device (most phones) still moves, at a lower resolution and 30 fps.
 //
 // How much each edge fades comes from CSS, so the page decides where its words sit:
 // --map-fade: left top right bottom, as shares of the canvas; --map-fade-from: where the left fade starts.
@@ -48,9 +48,10 @@ export const createContourField = (canvas, { still = false } = {}) => {
   const painter = makeContourPainter(canvas, low ? 96 : 150);
   // Without WebGL 2 the space stays empty; the words beside it carry the page.
   if (!painter) return { destroy() {} };
-  const calm = still || low;
-  // The pointer hill costs a full redraw each move, so a weak device goes without it.
-  const shapeable = !low;
+  const calm = still;
+  // A weak device paints every other frame, so phones keep the motion without draining the battery.
+  const STEP = low ? 1 / 30 : 0;
+  let owed = 0;
 
   let w = 0, h = 0, dpr = 1, quality = low ? 0.7 : 1, slow = 0, quick = 0, warm = 0;
   let aspect = 1, fov = 0.6, pt = 1, fadeFrom = 0;
@@ -185,7 +186,6 @@ export const createContourField = (canvas, { still = false } = {}) => {
   const wake = () => { resting = false; kick(); };
 
   const answer = () => {
-    if (!shapeable) return;
     hill.ta = 0;
     if (!pointer.on) return;
     const rect = canvas.getBoundingClientRect();
@@ -199,9 +199,11 @@ export const createContourField = (canvas, { still = false } = {}) => {
     // Called by the shared loop. Returns true while the map still needs frames.
     tick(dt) {
       if (!visible || !w || resting) return false;
+      if (STEP) { owed += dt; if (owed < STEP) return true; dt = owed; owed = 0; }
       // Frames that run long for a while drop the resolution a step; a long run of quick ones brings it back.
       if (!calm && ++warm > 30) {
-        if (dt > 0.024) slow++; else if (dt < 0.018) quick++;
+        const aim = STEP || 1 / 60;
+        if (dt > aim * 1.45) slow++; else if (dt < aim * 1.08) quick++;
         if (slow > 40 && quality > 0.55) { quality -= 0.15; slow = 0; quick = 0; resize(); }
         else if (quick > 240) { if (quality < 1) { quality = Math.min(1, quality + 0.15); resize(); } slow = 0; quick = 0; }
       }
