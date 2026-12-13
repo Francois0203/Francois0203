@@ -19,6 +19,17 @@
 
     --track-display: -0.022em;
 
+    /* One spacing scale, so gaps repeat instead of being picked per page. */
+    --space-2xs: 0.25rem;
+    --space-xs: 0.5rem;
+    --space-sm: 0.75rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+    /* The padding above and below every page section. */
+    --section-pad: clamp(2.5rem, 6vh, 4rem);
+
     --gutter: clamp(1rem, 4vw, 3rem);
     --block: clamp(3.5rem, 9vh, 6.5rem);
     --measure: 62ch;
@@ -207,6 +218,8 @@
     --ink: var(--night-975);
     --ink-2: var(--night-800);
     --ink-3: var(--night-700);
+    /* Page and section titles, so they stand apart from body text. */
+    --heading: var(--moss-800);
 
     /* A well sits below the ground, a surface on it, a raised piece on a surface. */
     --ground: var(--stone-100);
@@ -325,6 +338,7 @@
     --ink: var(--stone-50);
     --ink-2: var(--stone-300);
     --ink-3: var(--stone-400);
+    --heading: var(--moss-200);
 
     --ground: var(--night-950);
     --ground-2: var(--night-900);

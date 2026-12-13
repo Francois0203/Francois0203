@@ -4,11 +4,11 @@
     align-items: start;
     gap: clamp(1.5rem, 5vw, 4.5rem);
     padding-top: clamp(2.5rem, 9vh, 5.5rem);
-    padding-bottom: clamp(1.5rem, 4vh, 2.5rem);
+    padding-bottom: var(--section-pad);
 }
 
-.title { margin-bottom: 1.5rem; font-size: var(--display-xl); }
-.lead { max-width: 36rem; font-size: var(--text-xl); line-height: 1.45; color: var(--ink); }
+.title { margin-bottom: var(--space-lg); font-size: var(--display-xl); }
+.lead { max-width: 36rem; font-size: var(--text-lg); line-height: 1.55; color: var(--ink); }
 .text { max-width: var(--measure); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
 
@@ -24,12 +24,12 @@
 .facts dd { margin: 0; color: var(--ink); }
 .open { height: auto; white-space: normal; border-radius: var(--r-field); }
 
-.section { padding-block: clamp(2rem, 6vh, 3.5rem); }
+.section { padding-block: var(--section-pad); }
 .last { padding-bottom: var(--block); }
 .heading { font-size: var(--display-lg); }
-.sub { margin-top: 0.75rem; font-size: var(--text-lg); }
+.sub { margin-top: var(--space-xs); }
 
-.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
 .group { padding: clamp(1.1rem, 2.4vw, 1.5rem); }
 .groupTitle { font-size: var(--display-sm); }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem 0.45rem; margin: 1rem 0 0; padding: 0; list-style: none; }
@@ -37,10 +37,10 @@
 
 .study { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(1.5rem, 5vw, 4.5rem); }
 .studyWords .groupTitle { margin-top: 1.5rem; }
-.meta { margin: 0.4rem 0 1rem; font-size: var(--text-sm); color: var(--ink-2); }
+.meta { margin: var(--space-2xs) 0 var(--space-md); font-size: var(--text-sm); color: var(--ink-3); }
 .studyWords .text { margin-bottom: 1.5rem; }
 
-.wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+.wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
 .tile { display: grid; gap: 0.7rem; align-content: start; width: 100%; height: 100%; padding: 0.5rem 0.5rem 0.9rem; border: 0; text-align: left; cursor: pointer; }
 .frame { display: block; overflow: hidden; border-radius: 14px; aspect-ratio: 4 / 5; background: var(--glass-well); }
 .frame img { width: 100%; height: 100%; object-fit: cover; }
@@ -57,7 +57,6 @@
 .band { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); align-items: center; gap: clamp(1rem, 4vw, 3rem); padding: clamp(1.25rem, 4vw, 3rem); }
 .compass { align-self: stretch; min-height: 17rem; }
 .bandWords { display: grid; gap: 1rem; justify-items: start; }
-.bandWords .text { font-size: var(--text-lg); }
 
 .failed { display: grid; gap: 1rem; justify-items: start; padding-block: clamp(2.5rem, 9vh, 5.5rem); }
 .waitLines { display: grid; gap: 0.9rem; align-content: start; }

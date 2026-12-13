@@ -139,8 +139,8 @@ export const createCompass = (canvas, { mode = 'about', still = false, toward } 
   if (!gl) return null;
   const lost = mode === 'lost';
   const low = document.documentElement.dataset.tier === 'low';
-  // Low devices keep the follow but skip the idle wander, so the page can rest.
-  const calm = still || low;
+  // Weak devices still wander; the dial is one small quad, so it costs little.
+  const calm = still;
 
   let program = null, at = null, buffer = null, type = null;
   const build = () => {

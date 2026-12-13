@@ -1,6 +1,6 @@
 .filter { padding-bottom: 0.5rem; }
 
-.section { padding-block: clamp(2rem, 5vh, 3.5rem); scroll-margin-top: calc(var(--nav-top) + var(--nav-h) + 1rem); }
+.section { padding-block: var(--section-pad); scroll-margin-top: calc(var(--nav-top) + var(--nav-h) + 1rem); }
 
 /* Words on one side and the diagram window on the other, like the home page. */
 .lead {
@@ -15,7 +15,7 @@
 .solo .words { max-width: 40rem; }
 
 .heading { font-size: var(--display-md); }
-.words p { max-width: 30rem; margin-top: 1rem; color: var(--ink-2); }
+.words p { max-width: 30rem; margin-top: var(--space-sm); color: var(--ink-2); }
 
 /* Stands in for the window while its names load. */
 .windowBone { aspect-ratio: 16 / 9; }
