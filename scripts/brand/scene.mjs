@@ -1,116 +1,20 @@
-// One picture in the site's look: the backdrop, the home page's contour map and a glass card with outlined text.
+// One picture in the site's look: the backdrop, the home page's circuit tree and a glass card with outlined text.
 // The share cards and the README banners are both this scene at different sizes.
 import { readFileSync } from 'node:fs';
 import { ROOT, tone, hex, outline } from './kit.mjs';
 import { glyph, GLYPH_BOX } from './mark.mjs';
 
-const source = (file) => readFileSync(`${ROOT}frontend/src/particles/${file}`, 'utf8');
-// The site's own land, loaded as text because the frontend's .js files are not marked as modules.
-const { NODES, EDGES, SIZE, RADIUS, WATER, heightAt, routePoint } = await import('data:text/javascript,' + encodeURIComponent(source('contourLand.js')));
-// The hero's camera and line spacing are read from its code too, so the picture cannot drift from it.
-const FIELD = source('contourField.js');
-const constant = (name) => JSON.parse(new RegExp(`const ${name} = ([^;]+);`).exec(FIELD)[1].replace(/(^|[^\d])\./g, '$10.'));
-const [TARGET, DIST, YAW, PITCH] = ['TARGET', 'DIST', 'YAW', 'PITCH'].map(constant);
-const STEP = Number(/float c=h\/([\d.]+);/.exec(source('contourPainter.js'))[1]);
+// The site's own tree, loaded as text because the frontend's .js files are not marked as modules.
+const { growCircuitTree, KIND, STRIDE } = await import('data:text/javascript,' + encodeURIComponent(readFileSync(`${ROOT}frontend/src/particles/circuitTree.js`, 'utf8')));
 const CONTOURS = /<path d="([^"]+)"/.exec(readFileSync(`${ROOT}frontend/src/assets/backdrop/contours.svg`, 'utf8'))[1];
 
 const n = (v) => String(Math.round(v * 10) / 10);
 const paint = (c, attr = 'fill') => `${attr}="${c.hex}"${c.alpha < 1 ? ` ${attr}-opacity="${c.alpha}"` : ''}`;
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 
 export const markColours = (theme) => theme === 'dark'
   ? { wood: hex('stone-100'), leaf: hex('moss-400') }
   : { wood: hex('night-900'), leaf: hex('moss-600') };
-
-// The camera, built the same way contourField.js builds it when the map is held still.
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = (a) => { const l = Math.hypot(...a); return a.map(v => v / l); };
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const EYE = [TARGET[0] + Math.sin(YAW) * Math.cos(PITCH) * DIST, TARGET[1] + Math.sin(PITCH) * DIST, TARGET[2] + Math.cos(YAW) * Math.cos(PITCH) * DIST];
-const AXIS_Z = unit(sub(EYE, TARGET)), AXIS_X = unit(cross([0, 1, 0], AXIS_Z)), AXIS_Y = cross(AXIS_Z, AXIS_X);
-
-// How much of the land shows at a world point: it sinks into the lake at the rim and fades with distance.
-const reach = (x, y, z) => smooth(1, 0.7, Math.hypot(x, z) / RADIUS) * (1 - smooth(19, 25, Math.hypot(...sub([x, y, z], EYE))));
-
-// The land at rest (t = 0), sampled once on a grid and shared by every picture.
-const CELLS = 300, CELL = (2 * SIZE) / CELLS, SIDE = CELLS + 1;
-const LAND = new Float32Array(SIDE * SIDE);
-for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) LAND[j * SIDE + i] = heightAt(-SIZE + i * CELL, -SIZE + j * CELL, 0);
-// Light from the same side as the hero's hillshade: 1 is lit, 0 faces away.
-const SUN = unit([-0.55, 0.75, -0.35]);
-const LIT = new Float32Array(SIDE * SIDE);
-for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) {
-  const at = (a, b) => LAND[Math.min(CELLS, Math.max(0, b)) * SIDE + Math.min(CELLS, Math.max(0, a))];
-  const dx = (at(i + 1, j) - at(i - 1, j)) / (2 * CELL), dz = (at(i, j + 1) - at(i, j - 1)) / (2 * CELL);
-  LIT[j * SIDE + i] = Math.max(0, dot(unit([-dx, 1, -dz]), SUN));
-}
-
-// Where a grid of values crosses `level`, as joined runs of points in grid units. `closed` marks loops.
-const PAIRS = { 1: ['L', 'T'], 2: ['T', 'R'], 3: ['L', 'R'], 4: ['R', 'B'], 6: ['T', 'B'], 7: ['L', 'B'], 8: ['B', 'L'], 9: ['T', 'B'], 11: ['R', 'B'], 12: ['L', 'R'], 13: ['T', 'R'], 14: ['L', 'T'] };
-const trace = (f, cols, rows, level) => {
-  const spot = new Map(), links = new Map();
-  const edge = (i, j, down) => {
-    const id = (j * cols + i) * 2 + (down ? 1 : 0);
-    if (!spot.has(id)) {
-      const a = f[j * cols + i], b = down ? f[(j + 1) * cols + i] : f[j * cols + i + 1], t = (level - a) / (b - a);
-      spot.set(id, down ? [i, j + t] : [i + t, j]);
-    }
-    return id;
-  };
-  const join = (a, b) => { (links.get(a) ?? links.set(a, []).get(a)).push(b); (links.get(b) ?? links.set(b, []).get(b)).push(a); };
-  for (let j = 0; j < rows - 1; j++) {
-    for (let i = 0; i < cols - 1; i++) {
-      const v0 = f[j * cols + i], v1 = f[j * cols + i + 1], v2 = f[(j + 1) * cols + i + 1], v3 = f[(j + 1) * cols + i];
-      const code = (v0 > level) | ((v1 > level) << 1) | ((v2 > level) << 2) | ((v3 > level) << 3);
-      if (code === 0 || code === 15) continue;
-      const side = { T: () => edge(i, j, false), R: () => edge(i + 1, j, true), B: () => edge(i, j + 1, false), L: () => edge(i, j, true) };
-      if (code === 5 || code === 10) {
-        // A saddle: the cell's middle decides which corners join up.
-        const high = (v0 + v1 + v2 + v3) / 4 > level;
-        if ((code === 5) === high) { join(side.T(), side.R()); join(side.B(), side.L()); } else { join(side.L(), side.T()); join(side.R(), side.B()); }
-      } else join(side[PAIRS[code][0]](), side[PAIRS[code][1]]());
-    }
-  }
-  const runs = [], used = new Set();
-  const walk = (start) => {
-    const run = [spot.get(start)];
-    used.add(start);
-    let at = start;
-    for (;;) {
-      const next = links.get(at).find(id => !used.has(id));
-      if (next === undefined) break;
-      used.add(next); run.push(spot.get(next)); at = next;
-    }
-    const closed = run.length > 2 && links.get(at).includes(start);
-    if (closed) run.push(run[0]);
-    runs.push({ points: run, closed });
-  };
-  // Open runs first, from an end, so no run starts halfway along.
-  for (const [id, to] of links) if (to.length === 1 && !used.has(id)) walk(id);
-  for (const id of links.keys()) if (!used.has(id)) walk(id);
-  return runs;
-};
-
-// Drops points that sit within `tol` pixels of the line through their neighbours, which keeps the file small.
-const simplify = (pts, tol) => {
-  if (pts.length < 3) return pts;
-  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
-  const stack = [[0, pts.length - 1]];
-  while (stack.length) {
-    const [a, b] = stack.pop();
-    const [ax, ay] = pts[a], [bx, by] = pts[b], len = Math.hypot(bx - ax, by - ay);
-    let far = 0, at = -1;
-    for (let i = a + 1; i < b; i++) {
-      // A loop starts and ends on one point, so there the distance is to that point.
-      const d = len < 1e-6 ? Math.hypot(pts[i][0] - ax, pts[i][1] - ay) : Math.abs((bx - ax) * (ay - pts[i][1]) - (ax - pts[i][0]) * (by - ay)) / len;
-      if (d > far) { far = d; at = i; }
-    }
-    if (far > tol) { keep[at] = 1; stack.push([a, at], [at, b]); }
-  }
-  return pts.filter((_, i) => keep[i]);
-};
 
 // A run of screen points as short path data: one move, then relative steps in tenths of a pixel.
 const draw = (pts, close = false) => {
@@ -127,182 +31,99 @@ const draw = (pts, close = false) => {
   return first ? '' : d + (close ? 'z' : '');
 };
 
-// The hero's contour map as vector art. `view` places it: f is the focal length in pixels, and (cx, cy)
-// is where the camera's aim lands. `fade` gives the edges the land fades out between, in pixels.
-const contourMap = ({ theme, w, h, view, fade }) => {
+// The length of a line of points, and the stretch of it between two distances along it.
+const lengthOf = (pts) => pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+const stretch = (pts, from, to) => {
+  const out = [];
+  let at = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], len = Math.hypot(bx - ax, by - ay), end = at + len;
+    if (end > from && at < to && len > 0) {
+      const u0 = Math.max(0, (from - at) / len), u1 = Math.min(1, (to - at) / len);
+      if (!out.length) out.push([ax + (bx - ax) * u0, ay + (by - ay) * u0]);
+      out.push([ax + (bx - ax) * u1, ay + (by - ay) * u1]);
+    }
+    at = end;
+  }
+  return out;
+};
+
+// The hero's circuit tree as vector art, fully grown and held still. `place` says where it stands: x and y are
+// the foot of the trunk and scale is the tree's height in pixels. Nothing is drawn left of `from`, under the glass card.
+const circuitTree = ({ theme, w, h, place }) => {
   const dark = theme === 'dark';
-  const pt = Math.max(0.72, Math.min(1, view.f / 1150));
-  const project = (x, y, z) => {
-    const d = sub([x, y, z], EYE), depth = -dot(d, AXIS_Z);
-    return [view.cx + (view.f * dot(d, AXIS_X)) / depth, view.cy - (view.f * dot(d, AXIS_Y)) / depth, depth];
-  };
+  const { x: bx, y: by, scale, narrow, from } = place;
+  const tree = growCircuitTree(narrow, narrow ? 8500 : 20000);
+  // Dots shrink more slowly than the tree, by the same rule as the hero.
+  const size = Math.pow(scale / 620, 0.62) * (narrow ? 1.12 : 1);
+  const at = ([x, y]) => [bx + x * scale, by - y * scale];
+  const C = Object.fromEntries(['trunk', 'branch', 'tip', 'leaf-deep', 'leaf', 'leaf-light', 'light', 'ground', 'root', 'lichen'].map(name => [name, hex(`tree-${name}`, theme)]));
+  // The hero's own strengths: solid ink by day, softer light by night.
+  const wood = dark ? 0.8 : 1, leafy = dark ? 0.82 : 0.96, rooty = dark ? 0.42 : 0.62, earth = dark ? 0.4 : 0.55;
+  const top = by - scale * 0.95;
 
-  // A depth buffer of the land, so lines on slopes hidden behind nearer hills can be left out.
-  const sx = new Float32Array(SIDE * SIDE), sy = new Float32Array(SIDE * SIDE), sd = new Float32Array(SIDE * SIDE);
-  const show = new Float32Array(SIDE * SIDE);
-  for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) {
-    const k = j * SIDE + i, x = -SIZE + i * CELL, z = -SIZE + j * CELL;
-    [sx[k], sy[k], sd[k]] = project(x, LAND[k], z);
-    show[k] = reach(x, LAND[k], z);
-  }
-  const depth = new Float32Array(w * h).fill(Infinity), height = new Float32Array(w * h), cover = new Float32Array(w * h), lit = new Float32Array(w * h);
-  const triangle = (a, b, c) => {
-    const x0 = Math.max(0, Math.floor(Math.min(sx[a], sx[b], sx[c]))), x1 = Math.min(w - 1, Math.ceil(Math.max(sx[a], sx[b], sx[c])));
-    const y0 = Math.max(0, Math.floor(Math.min(sy[a], sy[b], sy[c]))), y1 = Math.min(h - 1, Math.ceil(Math.max(sy[a], sy[b], sy[c])));
-    const area = (sx[b] - sx[a]) * (sy[c] - sy[a]) - (sx[c] - sx[a]) * (sy[b] - sy[a]);
-    if (!area) return;
-    for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
-      const qx = px + 0.5, qy = py + 0.5;
-      const u = ((sx[b] - qx) * (sy[c] - qy) - (sx[c] - qx) * (sy[b] - qy)) / area;
-      const v = ((sx[c] - qx) * (sy[a] - qy) - (sx[a] - qx) * (sy[c] - qy)) / area;
-      const s = 1 - u - v;
-      if (u < 0 || v < 0 || s < 0) continue;
-      const d = u * sd[a] + v * sd[b] + s * sd[c], at = py * w + px;
-      if (d >= depth[at]) continue;
-      depth[at] = d; height[at] = u * LAND[a] + v * LAND[b] + s * LAND[c];
-      cover[at] = u * show[a] + v * show[b] + s * show[c]; lit[at] = u * LIT[a] + v * LIT[b] + s * LIT[c];
-    }
-  };
-  for (let j = 0; j < CELLS; j++) for (let i = 0; i < CELLS; i++) {
-    const a = j * SIDE + i;
-    if (show[a] + show[a + 1] + show[a + SIDE] + show[a + SIDE + 1] === 0) continue;
-    triangle(a, a + SIDE, a + 1); triangle(a + 1, a + SIDE, a + SIDE + 1);
-  }
-  // Nothing is drawn where the edge fade hides it anyway, which keeps the file small.
-  const seen = (x, y, d) => {
-    if (x < fade.left[0] || y < 0 || x >= w || y >= h) return false;
-    return d <= depth[Math.floor(y) * w + Math.floor(x)] + 0.12;
-  };
-  // How many contour steps one pixel crosses here: where lines crowd together they fade, as in the hero.
-  const crowd = (x, y) => {
-    const at = Math.floor(y) * w + Math.floor(x), c = height[at] / STEP;
-    const dx = depth[at + 1] < Infinity ? Math.abs(height[at + 1] / STEP - c) : 0;
-    const dy = depth[at + w] < Infinity ? Math.abs(height[at + w] / STEP - c) : 0;
-    return dx + dy;
-  };
+  // Each trace starts under the ground in the generator; here it starts at the ground.
+  const lines = tree.traces.map(p => p.map(at));
+  const traces = lines.map(p => draw(p)).join('');
+  const width = Math.max(0.9, tree.lineSize * size * 0.72);
 
-  // Soft fills under the lines: a pale ground that hides the page's own faint contours, shade, and the lake wash.
-  const half = { w: Math.ceil(w / 2) + 2, h: Math.ceil(h / 2) + 2 };
-  const ground = new Float32Array(half.w * half.h), shade = new Float32Array(half.w * half.h), wash = new Float32Array(half.w * half.h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const at = y * w + x;
-    if (depth[at] === Infinity) continue;
-    const k = (Math.floor(y / 2) + 1) * half.w + Math.floor(x / 2) + 1, water = height[at] < WATER ? 1 : 0;
-    ground[k] += cover[at] / 4; wash[k] += (water * cover[at]) / 4; shade[k] += ((1 - lit[at]) * (1 - water) * cover[at]) / 4;
-  }
-  // Each step is a stacked layer, given just enough opacity that all of them together reach `alpha`.
-  const layers = (field, steps, colour, alpha) => steps.map(level => {
-    const d = trace(field, half.w, half.h, level).map(r => draw(simplify(r.points.map(([x, y]) => [(x - 1) * 2 + 1, (y - 1) * 2 + 1]), 1.2), true)).join('');
-    return d ? `<path d="${d}" fill="${colour}" fill-opacity="${n((1 - (1 - alpha) ** (1 / steps.length)) * 1000) / 1000}" fill-rule="evenodd"/>` : '';
-  }).join('');
-  const fills = layers(ground, [0.12, 0.35, 0.6, 0.85], hex('map-ground', theme), dark ? 0.55 : 0.62) +
-    layers(shade, [0.3, 0.45, 0.6, 0.75], hex('map-shade', theme), dark ? 0.42 : 0.16) +
-    layers(wash, [0.2, 0.5, 0.8], hex('map-wash', theme), dark ? 0.16 : 0.5);
+  // A few lights caught partway up their traces, where the hero's pulses run.
+  let pulses = '';
+  lines.forEach((p, j) => {
+    if (j % 3 !== 1) return;
+    const len = lengthOf(p), start = len * (0.12 + ((j * 0.37) % 0.7)), run = stretch(p, start, start + scale * 0.05);
+    if (run.length > 1) pulses += draw(run);
+  });
 
-  // The contour lines, coloured by height like the hero: lake blues low, moss on the slopes, stone at the peaks.
-  const C = ['map-water-deep', 'map-water', 'map-low', 'map-mid', 'map-high', 'map-index', 'map-shore'].map(name => hex(name, theme));
-  const top = LAND.reduce((a, b) => Math.max(a, b));
+  // A ring at the end of every trace, and a dot where a bundle forks.
+  const ring = tree.padSize * scale;
+  const pads = tree.pads.map(p => at(p)).map(([x, y]) => `M${n(x - ring)} ${n(y)}a${n(ring)} ${n(ring)} 0 1 0 ${n(ring * 2)} 0a${n(ring)} ${n(ring)} 0 1 0 ${n(-ring * 2)} 0`).join('');
+  const dot = ([x, y]) => `M${n(x)} ${n(y)}h0`;
+  const vias = tree.joints.map(p => dot(at(p))).join('');
+
+  // Every leaf, lichen fleck, blossom and firefly is one particle of the hero, drawn as a round dot.
   const groups = new Map();
-  for (let k = 1; k * STEP < top; k++) {
-    const level = k * STEP, major = k % 5 === 0, shore = Math.abs(level - WATER) < STEP / 2;
-    const t = Math.min(1, level / 2.5);
-    let colour = mix(C[0], C[1], smooth(0, 0.16, t));
-    colour = mix(colour, C[2], smooth(0.14, 0.3, t));
-    colour = mix(colour, C[3], smooth(0.38, 0.56, t));
-    colour = mix(colour, C[4], smooth(0.6, 0.8, t));
-    if (major) colour = mix(colour, C[5], dark ? 0.12 : 0.28);
-    if (shore) colour = C[6];
-    const width = shore ? (dark ? 1.5 : 1.9) : major ? (dark ? 1.5 : 2) : (dark ? 0.95 : 1.25);
-    const base = shore ? (dark ? 0.75 : 0.85) : (major ? 0.92 : dark ? 0.6 : 0.86) * (level < WATER ? 0.5 : 1);
-    const add = (pts, alpha) => {
-      if (pts.length < 2 || alpha <= 0) return;
-      const key = `${colour}|${width}|${alpha}`;
-      groups.set(key, (groups.get(key) ?? '') + draw(simplify(pts, 0.3)));
-    };
-    for (const run of trace(LAND, SIDE, SIDE, level)) {
-      let part = [], was = -1;
-      for (const [gx, gz] of run.points) {
-        const x = -SIZE + gx * CELL, z = -SIZE + gz * CELL, [px, py, pd] = project(x, level, z);
-        let alpha = 0;
-        if (seen(px, py, pd)) {
-          const fw = crowd(px, py);
-          const dense = shore ? 1 : major ? 1 - smooth(0.9, 2.2, fw) : 1 - smooth(0.16, 0.42, fw);
-          alpha = Math.round(base * dense * reach(x, level, z) * 5) / 5;
-        }
-        // Each run keeps one opacity, so a line is cut where it fades or slips behind a hill.
-        if (alpha !== was) { add(alpha > 0 ? [...part, [px, py]] : part, was); part = []; was = alpha; }
-        part.push([px, py]);
-      }
-      add(part, was);
-    }
+  const add = (colour, across, alpha, p) => {
+    const key = `${colour}|${n(across)}|${alpha}`;
+    groups.set(key, (groups.get(key) ?? '') + dot(p));
+  };
+  const greens = [C['leaf-deep'], mix(C['leaf-deep'], C.leaf, 0.9), mix(C.leaf, C['leaf-light'], 0.44), C['leaf-light']];
+  let glints = '';
+  for (let i = 0; i < tree.count; i++) {
+    const o = i * STRIDE, kind = tree.buf[o + 9], p = at([tree.buf[o], tree.buf[o + 1]]), across = Math.max(1.3, tree.buf[o + 8] * size);
+    if (p[0] < from || p[0] > w + 8 || p[1] < -8) continue;
+    if (kind === KIND.leaf) add(greens[Math.min(3, Math.floor(tree.buf[o + 13] * 3.99))], across, leafy, p);
+    else if (Math.abs(kind - KIND.lichen) < 0.01) add(C.lichen, across, leafy, p);
+    else if (kind === KIND.blossom) { add(C.light, across, 1, p); if (dark) glints += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(across * 1.6)}" fill="url(#tree-halo)"/>`; }
+    else if (kind === KIND.fly && i % 2 === 0 && p[1] < by) { add(C.light, across * 0.8, dark ? 0.9 : 0.6, p); if (dark) glints += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(across * 2.6)}" fill="url(#tree-halo)"/>`; }
   }
-  const lines = [...groups].map(([key, d]) => {
-    const [colour, width, alpha] = key.split('|');
-    return `<path d="${d}" stroke="${colour}" stroke-width="${width}"${alpha < 1 ? ` stroke-opacity="${alpha}"` : ''}/>`;
+  const dots = [...groups].map(([key, d]) => {
+    const [colour, across, alpha] = key.split('|');
+    return `<path d="${d}" stroke="${colour}" stroke-width="${across}"${alpha < 1 ? ` stroke-opacity="${alpha}"` : ''}/>`;
   }).join('');
 
-  // The dotted routes between the beacons, with dots spaced as the hero spaces them.
-  const onLand = (x, z, lift) => { const p = project(x, heightAt(x, z, 0) + lift, z); return seen(p[0], p[1], p[2] - lift) ? p : null; };
-  let routes = '';
-  EDGES.forEach((_, e) => {
-    for (let i = 1; i < 44; i++) {
-      const [x, z] = routePoint(e, i / 44), p = onLand(x, z, 0.06);
-      if (p) routes += `M${n(p[0])} ${n(p[1])}h0`;
-    }
-  });
+  // The roots mirror the trunk under the ground, as faint dotted lines.
+  const roots = tree.roots.map(p => draw(p.map(([x, y]) => at([x, -y])))).join('');
+  const ground = `M${n(Math.max(from, bx - scale * 0.75))} ${n(by)}H${n(Math.min(w, bx + scale * 0.75))}`;
+  const gap = n(Math.max(2.2, width * 2.4));
 
-  // The travelling lights, held where the hero holds them when motion is off.
-  const gold = hex('map-light', theme), index = C[5];
-  const warm = (t) => (dark ? mix(gold, '#fff5e0', t) : gold);
-  let lights = '';
-  for (let i = 0; i < 6; i++) {
-    const e = (i * 3) % EDGES.length, fwd = i % 2 === 0, s = 0.3 + ((i * 0.37) % 0.6);
-    for (let k = 29; k >= 0; k--) {
-      const along = s - k * 0.0075, eased = along * along * (3 - 2 * along);
-      const [x, z] = routePoint(e, fwd ? eased : 1 - eased), p = onLand(x, z, 0.06);
-      if (!p) continue;
-      const f = 1 - k / 30;
-      if (k) lights += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n((2.6 + 4.4 * f) * pt * 0.34)}" fill="${gold}" fill-opacity="${n(0.75 * f ** 1.6 * 100) / 100}"/>`;
-      else {
-        lights += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(12 * pt)}" fill="url(#halo-head)"/><circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(3.6 * pt)}" fill="${warm(0.45)}"/>`;
-        if (!dark) lights += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(4.1 * pt)}" fill="none" stroke="${mix(gold, index, 0.55)}" stroke-opacity="0.55" stroke-width="1"/>`;
-      }
-    }
-  }
-
-  // A beacon on each peak: a dot in a ring, with its slow pulse caught partway out.
-  let beacons = '';
-  NODES.forEach(([x, z], i) => {
-    const p = onLand(x, z, 0.18);
-    if (!p) return;
-    const r = 18 * pt, ph = (i * 0.17) % 1, at = `cx="${n(p[0])}" cy="${n(p[1])}"`;
-    beacons += `<circle ${at} r="${n(r)}" fill="url(#halo-beacon)"/>` +
-      `<circle ${at} r="${n((0.36 + ph * 0.6) * r)}" fill="none" stroke="${gold}" stroke-width="1.6" stroke-opacity="${n((1 - ph) * 45) / 100}"/>` +
-      `<circle ${at} r="${n(0.36 * r)}" fill="none" stroke="${dark ? gold : mix(gold, index, 0.35)}" stroke-width="1.6" stroke-opacity="0.7"/>` +
-      `<circle ${at} r="${n(0.2 * r)}" fill="${warm(0.5)}"/>`;
-  });
-
-  // The edges fade like the hero's canvas, so the land has no box and stays clear of the words.
-  const ramp = (id, attrs, a, b, c, d) => {
-    const stops = [[a, 0], [a + (b - a) * 0.25, 0.16], [a + (b - a) * 0.5, 0.5], [a + (b - a) * 0.75, 0.84], [b, 1], [c, 1], [c + (d - c) * 0.25, 0.84], [c + (d - c) * 0.5, 0.5], [c + (d - c) * 0.75, 0.16], [d, 0]];
-    return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" ${attrs}>${stops.map(([at, v]) => `<stop offset="${n(at * 1000) / 1000}" stop-color="#fff" stop-opacity="${v}"/>`).join('')}</linearGradient>`;
-  };
-  const halo = (id, alpha, falloff) => `<radialGradient id="${id}">${[0, 0.2, 0.4, 0.6, 0.8, 1].map(r => `<stop offset="${r}" stop-color="${gold}" stop-opacity="${n(alpha * Math.exp(-r * r * falloff) * (1 - r) * 1000) / 1000}"/>`).join('')}</radialGradient>`;
-  const defs = ramp('fade-x', `x1="0" y1="0" x2="${w}" y2="0"`, fade.left[0] / w, fade.left[1] / w, fade.right[0] / w, fade.right[1] / w) +
-    ramp('fade-y', `x1="0" y1="0" x2="0" y2="${h}"`, fade.top[0] / h, fade.top[1] / h, fade.bottom[0] / h, fade.bottom[1] / h) +
-    `<mask id="fade-v" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="url(#fade-y)"/></mask>` +
-    `<mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="url(#fade-x)" mask="url(#fade-v)"/></mask>` +
-    `<filter id="soft" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="4"/></filter>` +
-    // At night the lines glow softly, as the hero's do.
-    (dark ? `<filter id="glow" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="1.8"/><feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : '') +
-    halo('halo-beacon', dark ? 0.5 : 0.16, 5) + halo('halo-head', dark ? 0.6 : 0.32, 6);
+  const defs = `<linearGradient id="tree-wood" gradientUnits="userSpaceOnUse" x1="0" y1="${n(by)}" x2="0" y2="${n(top)}"><stop offset="0" stop-color="${C.trunk}"/><stop offset="0.45" stop-color="${C.branch}"/><stop offset="1" stop-color="${C.tip}"/></linearGradient>` +
+    `<radialGradient id="tree-halo"><stop offset="0" stop-color="${C.light}" stop-opacity="0.5"/><stop offset="1" stop-color="${C.light}" stop-opacity="0"/></radialGradient>` +
+    // The roots sink out of sight instead of ending on a hard line.
+    `<linearGradient id="tree-sink" gradientUnits="userSpaceOnUse" x1="0" y1="${n(by)}" x2="0" y2="${n(Math.min(h, by + scale * 0.2))}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+    `<mask id="tree-roots" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="url(#tree-sink)"/></mask>` +
+    // At night the traces glow softly, as the hero's do.
+    (dark ? `<filter id="tree-glow" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="${n(Math.max(1.2, scale / 240))}"/><feComponentTransfer><feFuncA type="linear" slope="0.6"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : '');
 
   return {
     defs,
-    body: `<g mask="url(#fade)"><g filter="url(#soft)">${fills}</g>` +
-      `<g fill="none" stroke-linecap="round" stroke-linejoin="round"${dark ? ' filter="url(#glow)"' : ''}>${lines}</g>` +
-      `<path d="${routes}" stroke="${hex('map-route', theme)}" stroke-opacity="0.62" stroke-width="${n(2.6 * pt)}" stroke-linecap="round"/>` +
-      `${lights}${beacons}</g>`,
+    body: `<g fill="none" stroke-linecap="round" stroke-linejoin="round">` +
+      `<g mask="url(#tree-roots)" stroke-dasharray="0 ${gap}"><path d="${roots}" stroke="${C.root}" stroke-opacity="${rooty}" stroke-width="${n(width * 1.15)}"/><path d="${ground}" stroke="${C.ground}" stroke-opacity="${earth}" stroke-width="${n(width * 1.15)}" stroke-dasharray="0 ${n(gap * 2)}"/></g>` +
+      `<g${dark ? ' filter="url(#tree-glow)"' : ''}><path d="${traces}" stroke="url(#tree-wood)" stroke-opacity="${wood}" stroke-width="${n(width)}" stroke-linejoin="miter"/>` +
+      `<path d="${pads}" stroke="${C.tip}" stroke-opacity="${wood}" stroke-width="${n(width)}"/>` +
+      `<path d="${vias}" stroke="${dark ? C.tip : C.branch}" stroke-width="${n(3.4 * size)}"/>` +
+      `<path d="${pulses}" stroke="${C.light}" stroke-width="${n(width * 1.35)}"/></g>` +
+      `${dots}</g>${glints}`,
   };
 };
 
@@ -364,10 +185,10 @@ const chipRow = ({ labels, x, y, size, theme }) => {
 const logo = ({ x, y, size, theme }) =>
   `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${GLYPH_BOX}">${glyph(markColours(theme)).map(s => `<path d="${s.d}" fill="${s.fill}"/>`).join('')}</svg>`;
 
-// Where the map sits in each layout, and where its edges fade. The left fade ends under the glass card.
-const MAPS = {
-  card: { view: { f: 980, cx: 985, cy: 308 }, fade: { left: [640, 780], right: [1170, 1200], top: [0, 40], bottom: [560, 630] } },
-  banner: { view: { f: 520, cx: 960, cy: 176 }, fade: { left: [620, 740], right: [1180, 1200], top: [0, 16], bottom: [300, 340] } },
+// Where the tree stands in each layout. It is drawn at the size the hero would use there: the phone layout when small.
+const TREES = {
+  card: { x: 948, y: 520, scale: 412, narrow: false, from: 640 },
+  banner: { x: 944, y: 298, scale: 286, narrow: true, from: 640 },
 };
 
 // layout 'card' is a 1200x630 share card; 'banner' is the 1200x340 README strip with rounded corners.
@@ -375,7 +196,7 @@ export const scene = ({ layout, theme, title, heading, line, chips = [], url, la
   const banner = layout === 'banner';
   const w = 1200, h = banner ? 340 : 630;
   const bg = backdrop({ w, h, theme });
-  const map = contourMap({ theme, w, h, ...MAPS[layout] });
+  const art = circuitTree({ theme, w, h, place: TREES[layout] });
   const ink = hex('ink', theme), ink2 = hex('ink-2', theme), ink3 = hex('ink-3', theme), accent = hex('accent-text', theme);
 
   const box = banner ? { x: 44, y: 40, w: 640, h: 260, r: 26 } : { x: 56, y: 96, w: 664, h: 438, r: 30 };
@@ -402,8 +223,8 @@ export const scene = ({ layout, theme, title, heading, line, chips = [], url, la
   const moon = theme === 'dark' ? `<circle cx="${banner ? 742 : 800}" cy="${banner ? 58 : 52}" r="110" fill="url(#moon)"/><circle cx="${banner ? 742 : 800}" cy="${banner ? 58 : 52}" r="${banner ? 13 : 15}" fill="#e8f2f7" fill-opacity="0.82"/>` : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}">
-<defs>${bg.defs}${glass.defs}${map.defs}<radialGradient id="moon"><stop offset="0.12" stop-color="#e2f0f8" stop-opacity="0.2"/><stop offset="0.4" stop-color="#e2f0f8" stop-opacity="0.05"/><stop offset="1" stop-color="#e2f0f8" stop-opacity="0"/></radialGradient>${banner ? `<clipPath id="frame"><rect width="${w}" height="${h}" rx="22"/></clipPath>` : ''}</defs>
-<g${banner ? ' clip-path="url(#frame)"' : ''}>${bg.body}${moon}${map.body}${glass.body}${inside}</g>
+<defs>${bg.defs}${glass.defs}${art.defs}<radialGradient id="moon"><stop offset="0.12" stop-color="#e2f0f8" stop-opacity="0.2"/><stop offset="0.4" stop-color="#e2f0f8" stop-opacity="0.05"/><stop offset="1" stop-color="#e2f0f8" stop-opacity="0"/></radialGradient>${banner ? `<clipPath id="frame"><rect width="${w}" height="${h}" rx="22"/></clipPath>` : ''}</defs>
+<g${banner ? ' clip-path="url(#frame)"' : ''}>${bg.body}${moon}${art.body}${glass.body}${inside}</g>
 </svg>
 `;
 };

@@ -153,9 +153,9 @@ of the mark and both banners in it.
 inputs changed. Chrome's encoder varies the bytes slightly each time, so redrawing everything would show unchanged
 pictures as changed in git. Delete the file to force a full redraw.
 
-The share cards and banners show the home page's contour map as vector art (`brand/scene.mjs`). It reads the land,
-camera and colours from the site itself (`frontend/src/particles/contourLand.js`, `contourField.js`,
-`contourPainter.js` and the `--map-*` tokens), so after changing the hero, run the build again to match.
+The share cards and banners show the home page's circuit tree as vector art (`brand/scene.mjs`). It grows the tree
+with the site's own generator (`frontend/src/particles/circuitTree.js`) and colours it from the `--tree-*` tokens, so
+after changing the hero, run the build again to match.
 
 The profile README's diagrams, toolbox card and link buttons come from the same build and land in `.github/assets/`
 as SVGs, each diagram in a light and a dark version. `brand/figures.mjs` holds what they say: the boxes, arrows and

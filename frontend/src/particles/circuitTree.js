@@ -159,5 +159,6 @@ export const growCircuitTree = (narrow, count) => {
   }
   for (let i = 0; i < nGround; i++) { const x = (i / nGround - 0.5) * 1.5; w.put(x, 0, 0, x, 0, 0, 0.03 + Math.abs(x) * 0.5, 0, 1.1, KIND.ground, r(), r(), r(), 0.5); }
   shuffle(w, r, flies);
-  return { buf: w.buf, count: w.count() };
+  // The lines themselves go out too, for the still pictures drawn by scripts/brand/scene.mjs.
+  return { buf: w.buf, count: w.count(), traces: up, roots: down, pads: upEnds, joints, padSize: cfg.pad, lineSize: cfg.size };
 };
