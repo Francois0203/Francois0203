@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { MdMenu, MdHome, MdLogout, MdSearch } from 'react-icons/md';
 import useAuth from '../../hooks/useAuth';
 import { signOutUser } from '../../firebase/auth';
-import { sweepPhotos } from '../../firebase/photos';
 import { sweepProfilePhotos } from '../../firebase/profile';
 import {
   subscribeExperience, createExperience, updateExperience, deleteExperience,
@@ -27,7 +26,6 @@ import RecordSection from './sections/RecordSection';
 import SkillsSection from './sections/SkillsSection';
 import InterestsSection from './sections/InterestsSection';
 import SiteCopySection from './sections/SiteCopySection';
-import PhotosSection from './sections/PhotosSection';
 import StudioSection from './sections/StudioSection';
 import GitHubSection from './sections/GitHubSection';
 import DonationSection from './sections/DonationSection';
@@ -68,7 +66,6 @@ const VIEWS = {
   skills: SkillsSection,
   interests: InterestsSection,
   copy: SiteCopySection,
-  photos: PhotosSection,
   studio: StudioSection,
   github: GitHubSection,
   donation: DonationSection,
@@ -96,9 +93,8 @@ const Panel = ({ user }) => {
   useEffect(() => {
     if (swept) return;
     swept = true;
-    Promise.all([sweepPhotos(), sweepProfilePhotos()])
-      .then(([photos, profile]) => {
-        const files = photos + profile;
+    sweepProfilePhotos()
+      .then((files) => {
         if (files) toast.info(`Tidied up ${files} unused file${files === 1 ? '' : 's'}.`, { title: 'Storage cleaned' });
       })
       .catch(() => { swept = false; });

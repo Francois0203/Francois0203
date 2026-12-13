@@ -1,7 +1,7 @@
 import { FaGithub } from 'react-icons/fa';
 import {
   MdPerson, MdEditNote, MdBuild, MdWork, MdSchool, MdFavorite, MdShare,
-  MdVolunteerActivism, MdMailOutline, MdVerified, MdPublic, MdPhotoLibrary,
+  MdVolunteerActivism, MdMailOutline, MdVerified, MdPublic,
 } from 'react-icons/md';
 
 import { SCENE_OPTIONS } from '../../components/Scene';
@@ -62,7 +62,6 @@ export const SECTIONS = [
   { id: 'skills', group: 'Record', tone: 'moss', title: 'Skills', desc: 'Skill groups shown on Home, About and the CV.', icon: <MdBuild /> },
   { id: 'interests', group: 'Record', tone: 'marigold', title: 'Interests', desc: 'Things you do outside work, shown on About.', icon: <MdFavorite /> },
   { id: 'copy', group: 'Site', tone: 'lichen', title: 'Site copy', desc: 'Every heading, button and label on the site.', icon: <MdEditNote /> },
-  { id: 'photos', group: 'Site', tone: 'heather', title: 'Photos', desc: 'Your photo library, shown on the About page.', icon: <MdPhotoLibrary /> },
   { id: 'studio', group: 'Projects', tone: 'lake', title: 'Client sites', desc: 'Live client sites, synced from GitHub and shown on the Projects page.', icon: <MdPublic /> },
   { id: 'github', group: 'Projects', tone: 'moss', title: 'GitHub projects', desc: 'Your repositories, shown on the Projects page in this order.', icon: <FaGithub /> },
   { id: 'donation', group: 'Projects', tone: 'lichen', title: 'Support link', desc: 'The "support my studies" card on About and the small link in the footer.', icon: <MdVolunteerActivism /> },

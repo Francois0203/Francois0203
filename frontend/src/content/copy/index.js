@@ -18,7 +18,7 @@ export const COPY_SCHEMA = [
   { key: 'pages',    label: 'Other pages', area: 'Pages', tone: 'marigold', hint: 'The titles of Experience, Projects, About and Contact', fields: PAGES_FIELDS },
   { key: 'projects', label: 'Projects', area: 'Pages', tone: 'lichen', hint: 'Client sites, repositories and the two diagram windows', fields: PROJECTS_FIELDS },
   { key: 'experience', label: 'Experience', area: 'Pages', tone: 'moss', hint: 'The roles page and its three diagram windows', fields: EXPERIENCE_FIELDS },
-  { key: 'about',    label: 'About',    area: 'Pages', tone: 'heather', hint: 'Quick facts, the study window, photos and the CV band', fields: ABOUT_FIELDS },
+  { key: 'about',    label: 'About',    area: 'Pages', tone: 'heather', hint: 'Quick facts, the study window and the CV band', fields: ABOUT_FIELDS },
   { key: 'contact',  label: 'Contact',  area: 'Pages', tone: 'lake', hint: 'The contact form, its messages and the details beside it', fields: CONTACT_FIELDS },
   { key: 'bio',      label: 'Record and CV', area: 'Pages', tone: 'lake', hint: 'Headings on Experience and About, and every word in the CV PDF', fields: BIO_FIELDS },
   { key: 'notFound', label: 'Page not found', area: 'Pages', tone: 'heather', hint: 'Shown for a wrong address', fields: NOT_FOUND_FIELDS },
