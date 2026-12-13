@@ -1,7 +1,7 @@
 // The contour map's canvas: a living landscape whose land drifts slowly, rises in a soft hill under the pointer
 // and ripples where it is pressed. Small lights travel the routes between beacons on the hilltops.
 // It runs on the shared loop (loop.js) and rests while off screen. With motion off it draws one still frame and only
-// wakes for the theme, a resize or the pointer hill. A weak device (most phones) still moves, at a lower resolution and 30 fps.
+// wakes for the theme, a resize or the pointer hill. A weak device (most phones) starts a little softer and drops resolution only if frames run long.
 //
 // How much each edge fades comes from CSS, so the page decides where its words sit:
 // --map-fade: left top right bottom, as shares of the canvas; --map-fade-from: where the left fade starts.
@@ -45,15 +45,12 @@ const multiply = (a, b) => {
 
 export const createContourField = (canvas, { still = false } = {}) => {
   const low = document.documentElement.dataset.tier === 'low';
-  const painter = makeContourPainter(canvas, low ? 96 : 150);
+  const painter = makeContourPainter(canvas, low ? 128 : 150);
   // Without WebGL 2 the space stays empty; the words beside it carry the page.
   if (!painter) return { destroy() {} };
   const calm = still;
-  // A weak device paints every other frame, so phones keep the motion without draining the battery.
-  const STEP = low ? 1 / 30 : 0;
-  let owed = 0;
 
-  let w = 0, h = 0, dpr = 1, quality = low ? 0.7 : 1, slow = 0, quick = 0, warm = 0;
+  let w = 0, h = 0, dpr = 1, quality = low ? 0.85 : 1, slow = 0, quick = 0, warm = 0;
   let aspect = 1, fov = 0.6, pt = 1, fadeFrom = 0;
   const off = new Float32Array(2);
   const fade = new Float32Array(4);
@@ -169,7 +166,7 @@ export const createContourField = (canvas, { still = false } = {}) => {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     w = rect.width; h = rect.height; aspect = w / h;
-    dpr = Math.min(low ? 1 : 2, window.devicePixelRatio || 1) * quality;
+    dpr = Math.min(2, window.devicePixelRatio || 1) * quality;
     canvas.width = Math.max(1, Math.round(w * dpr)); canvas.height = Math.max(1, Math.round(h * dpr));
     readFade();
     // The land fills the part of the canvas that is not faded, so it sits beside the words, never under them.
@@ -199,11 +196,9 @@ export const createContourField = (canvas, { still = false } = {}) => {
     // Called by the shared loop. Returns true while the map still needs frames.
     tick(dt) {
       if (!visible || !w || resting) return false;
-      if (STEP) { owed += dt; if (owed < STEP) return true; dt = owed; owed = 0; }
       // Frames that run long for a while drop the resolution a step; a long run of quick ones brings it back.
       if (!calm && ++warm > 30) {
-        const aim = STEP || 1 / 60;
-        if (dt > aim * 1.45) slow++; else if (dt < aim * 1.08) quick++;
+        if (dt > 1.45 / 60) slow++; else if (dt < 1.08 / 60) quick++;
         if (slow > 40 && quality > 0.55) { quality -= 0.15; slow = 0; quick = 0; resize(); }
         else if (quick > 240) { if (quality < 1) { quality = Math.min(1, quality + 0.15); resize(); } slow = 0; quick = 0; }
       }

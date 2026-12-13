@@ -7,3 +7,28 @@
     color: inherit;
     transition: transform var(--t) var(--spring);
 }
+
+/* Brand colours. Black and white brands keep the text colour; a few get a lighter shade at night so they stay visible. */
+.icon[data-mark='linkedin'] { color: #0a66c2; }
+.icon[data-mark='gitlab'] { color: #e2432a; }
+.icon[data-mark='orcid'] { color: #7fa82a; }
+.icon[data-mark='hackerrank'] { color: #1ba94c; }
+.icon[data-mark='codewars'] { color: #b1361e; }
+.icon[data-mark='leetcode'] { color: #d9890b; }
+.icon[data-mark='kaggle'] { color: #1495cc; }
+.icon[data-mark='stackoverflow'] { color: #f48024; }
+.icon[data-mark='credly'] { color: #ff6b00; }
+.icon[data-mark='scholar'] { color: #4285f4; }
+.icon[data-mark='npm'] { color: #cb3837; }
+.icon[data-mark='dockerhub'] { color: #2496ed; }
+.icon[data-mark='instagram'] { color: #e1306c; }
+.icon[data-mark='youtube'] { color: #ff0000; }
+.icon[data-mark='email'], .icon[data-mark='website'] { color: var(--accent-text); }
+
+[data-theme='dark'] .icon[data-mark='linkedin'] { color: #4a9ae8; }
+[data-theme='dark'] .icon[data-mark='orcid'] { color: #a6ce39; }
+[data-theme='dark'] .icon[data-mark='hackerrank'] { color: #2ec866; }
+[data-theme='dark'] .icon[data-mark='codewars'] { color: #e2593f; }
+[data-theme='dark'] .icon[data-mark='leetcode'] { color: #ffa116; }
+[data-theme='dark'] .icon[data-mark='kaggle'] { color: #20beff; }
+[data-theme='dark'] .icon[data-mark='instagram'] { color: #f0628f; }
