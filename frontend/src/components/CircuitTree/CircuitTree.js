@@ -12,8 +12,8 @@ const CircuitTree = ({ label, className = '' }) => {
 
   useEffect(() => {
     const root = document.documentElement;
-    // Held still for anyone who asked for less motion, and on weak devices.
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.noAnimations === 'true' || root.dataset.tier === 'low';
+    // Held still only for anyone who asked for less motion; weak devices get a lighter tree instead.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.noAnimations === 'true';
     const field = createCircuitField(canvas.current, stage.current, { still });
     return () => field.destroy();
   }, []);
