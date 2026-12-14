@@ -1,6 +1,6 @@
 // Marks weak machines data-tier="low" (hardware hints first, then real frame timings) so CSS drops costly effects.
-// Renamed so a mark saved by the old, over-eager check is ignored.
-const KEY = 'fm-tier-2';
+// Renamed so a mark saved by an older, over-eager check is ignored.
+const KEY = 'fm-tier-3';
 
 const remember = (tier) => { try { sessionStorage.setItem(KEY, tier); } catch { /* storage off */ } };
 const recalled = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
@@ -20,7 +20,8 @@ const noGpu = () => {
 const hinted = () => {
   const cores = navigator.hardwareConcurrency ?? 8;
   const mem = navigator.deviceMemory ?? 8;
-  return cores <= 4 || mem <= 4 || Boolean(navigator.connection?.saveData) || noGpu();
+  // Safari caps the core count it reports, so every iPhone said 4; only 2 or fewer means a weak device.
+  return cores <= 2 || mem <= 4 || Boolean(navigator.connection?.saveData) || noGpu();
 };
 
 // Once loading has finished, watches frames for a moment and steps down only if they run slow throughout.
@@ -38,8 +39,9 @@ const watchFrames = () => {
     if (now - start < 1500) { requestAnimationFrame(tick); return; }
     gaps.sort((a, b) => a - b);
     const typical = gaps[Math.floor(gaps.length / 2)] ?? 0;
-    const slow = gaps.filter(g => g > 34).length / Math.max(1, gaps.length);
-    if (typical > 24 || slow > 0.4) { setTier('low'); remember('low'); }
+    // An iPhone in Low Power Mode runs at a steady 30fps, which is fine; only slower than that counts.
+    const slow = gaps.filter(g => g > 50).length / Math.max(1, gaps.length);
+    if (typical > 40 || slow > 0.4) { setTier('low'); remember('low'); }
   };
   const begin = () => setTimeout(() => requestAnimationFrame(tick), 300);
   if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin, { once: true });
