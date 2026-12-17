@@ -17,12 +17,23 @@ jobs:
   sync:
     name: Sync projects to Firestore
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      # Signs in without a stored key: Google trusts only this repo's main branch (Workload Identity Federation).
+      # The sync scripts then use these credentials through Application Default Credentials.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/657779317711/locations/global/workloadIdentityPools/github/providers/github
+          service_account: firebase-adminsdk-fbsvc@francois-portfolio.iam.gserviceaccount.com
 
       - name: Install script dependencies
         run: npm install
@@ -33,7 +44,6 @@ jobs:
         working-directory: scripts
         env:
           GH_PAT: ${{ secrets.GH_PAT }}
-          SERVICE_ACCOUNT: ${{ secrets.SERVICE_ACCOUNT }}
 
       # Runs even if the step above failed, the two lists are independent.
       - name: Sync client sites
@@ -42,6 +52,5 @@ jobs:
         working-directory: scripts
         env:
           GH_PAT: ${{ secrets.STUDIO_PAT || secrets.GH_PAT }}
-          SERVICE_ACCOUNT: ${{ secrets.SERVICE_ACCOUNT }}
           STUDIO_ORG: FM-Web-Studio
           PRUNE: '1'

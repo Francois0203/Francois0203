@@ -82,7 +82,7 @@ picture is kept. Locally it uses your Chrome install, or set `CHROME_PATH`.
 | --- | --- | --- |
 | `STUDIO_PAT` | secret | Token that can list the org. Preferred; falls back to `GH_PAT`. See below. |
 | `GH_PAT` | secret | Used when `STUDIO_PAT` is unset. A classic token needs **`repo` + `read:org`**. |
-| `SERVICE_ACCOUNT` | secret | Firebase Admin service-account JSON. **Omit for a local run** to fall back to application-default credentials. |
+| `SERVICE_ACCOUNT` | optional | A service-account JSON key. Not used in CI, which signs in without a key (Workload Identity Federation); leave unset locally too, to use application-default credentials. |
 | `STUDIO_ORG` | set in the workflow | defaults to `FM-Web-Studio` |
 | `CHROME_PATH` | optional | path to Chrome when it is not in a standard place |
 | `PRUNE` | set to `'1'` in the workflow | deletes docs for repos no longer in the org. Off by default so a transient GitHub error can't wipe the collection. |
