@@ -22,51 +22,28 @@ export function projectId() {
   }
 }
 
+// Uses Application Default Credentials: keyless sign-in in CI, `gcloud auth application-default login` locally.
 export async function initFirestore() {
-  const raw = process.env.SERVICE_ACCOUNT;
-  const project = raw ? null : projectId();
-
-  if (raw) {
-    let creds;
-    try {
-      creds = JSON.parse(raw);
-    } catch (err) {
-      throw new Error(`SERVICE_ACCOUNT is not valid JSON: ${err.message}`);
-    }
-    admin.initializeApp({ credential: admin.credential.cert(creds) });
-  } else {
-    if (!project) {
-      throw new Error(
-        'No credentials. Either set SERVICE_ACCOUNT to a service-account JSON, or run\n' +
-        '  gcloud auth application-default login\n' +
-        'and set FIREBASE_PROJECT (no .firebaserc default could be read).',
-      );
-    }
-    try {
-      admin.initializeApp({
-        credential: admin.credential.applicationDefault(),
-        projectId:  project,
-      });
-    } catch (err) {
-      throw new Error(
-        `Application-default credentials unavailable (${err.message}).\n` +
-        'Run `gcloud auth application-default login`, or set SERVICE_ACCOUNT.',
-      );
-    }
+  const project = projectId();
+  if (!project) {
+    throw new Error('No project id. Set FIREBASE_PROJECT (no .firebaserc default could be read).');
   }
+
+  admin.initializeApp({
+    credential: admin.credential.applicationDefault(),
+    projectId:  project,
+  });
 
   try {
     await admin.app().options.credential.getAccessToken();
   } catch (err) {
     throw new Error(
-      `Credentials were rejected (${err.message}).
-` +
-      'Run `gcloud auth application-default login`, or set SERVICE_ACCOUNT to a ' +
-      'service-account JSON.',
+      `No usable Google credentials (${err.message}).\n` +
+      'Run `gcloud auth application-default login` once, then try again.',
     );
   }
 
-  console.log(raw ? 'Auth: service account' : `Auth: application-default credentials, project ${project}`);
+  console.log(`Auth: application-default credentials, project ${project}`);
   return admin.firestore();
 }
 
