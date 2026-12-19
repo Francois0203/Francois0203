@@ -157,8 +157,11 @@ exports.sendMessage = onCall(
     cors: [/^https:\/\/francois-portfolio\.(web\.app|firebaseapp\.com)$/,/^https?:\/\/localhost(:\d+)?$/],
     // Refuse any call without a valid App Check (reCAPTCHA Enterprise) token from this site.
     enforceAppCheck: true,
+    // Each token works once, so one captured from a browser cannot be replayed in a loop.
+    consumeAppCheckToken: true,
   },
   async (request) => {
+    if (request.app?.alreadyConsumed) throw new HttpsError('unauthenticated', 'Token already used.');
     if (Number(request.rawRequest?.headers?.['content-length'] ?? 0) > MAX_BODY_BYTES) {
       throw new HttpsError('invalid-argument', 'The message is too long.');
     }
