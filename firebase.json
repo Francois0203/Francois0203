@@ -55,9 +55,9 @@
   "firestore": {
     "rules": "firestore.rules"
   },
-  "storage": {
-    "rules": "storage.rules"
-  },
+  "storage": [
+    { "target": "main", "bucket": "francois-portfolio.firebasestorage.app", "rules": "storage.rules" }
+  ],
   "functions": {
     "source": "functions",
     "ignore": ["node_modules", ".git", "*.local", "README.md"]
