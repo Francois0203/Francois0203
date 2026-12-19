@@ -101,11 +101,12 @@ jobs:
           npm test
 
       # Signs in without a stored key: Google trusts only this repo's main branch (Workload Identity Federation).
+      # deploy-francois can only deploy this site, its rules and functions, not read data or change the project.
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/657779317711/locations/global/workloadIdentityPools/github/providers/github
-          service_account: firebase-adminsdk-fbsvc@francois-portfolio.iam.gserviceaccount.com
+          service_account: deploy-francois@francois-portfolio.iam.gserviceaccount.com
 
       # functions/.env is not in git (the repo is public), so the deploy writes it from secrets:
       # SMTP_USER (the Gmail that sends) and NOTIFY_TO (where notifications land) are required.

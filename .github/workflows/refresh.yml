@@ -29,11 +29,12 @@ jobs:
 
       # Signs in without a stored key: Google trusts only this repo's main branch (Workload Identity Federation).
       # The sync scripts then use these credentials through Application Default Credentials.
+      # refresh-data can only read and write the database, nothing else in the project.
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/657779317711/locations/global/workloadIdentityPools/github/providers/github
-          service_account: firebase-adminsdk-fbsvc@francois-portfolio.iam.gserviceaccount.com
+          service_account: refresh-data@francois-portfolio.iam.gserviceaccount.com
 
       - name: Install script dependencies
         run: npm ci
