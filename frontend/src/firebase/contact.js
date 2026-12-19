@@ -4,7 +4,8 @@ export const submitContactForm = async ({ name, email, message, company = '', el
   try {
     // Loaded on the first send, so the page itself opens without it.
     const [{ getFunctions, httpsCallable }, { app }] = await Promise.all([import('firebase/functions'), import('./app')]);
-    const send = httpsCallable(getFunctions(app, 'europe-west1'), 'sendMessage');
+    // The server accepts each App Check token once, so ask for a fresh one per send.
+    const send = httpsCallable(getFunctions(app, 'europe-west1'), 'sendMessage', { limitedUseAppCheckTokens: true });
     await send({ name: name.trim(), email: email.trim(), message: message.trim(), company, elapsed });
   } catch (err) {
     const tooMany = err?.code === 'functions/resource-exhausted';
