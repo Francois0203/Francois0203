@@ -25,7 +25,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
 
       # Signs in without a stored key: Google trusts only this repo's main branch (Workload Identity Federation).
       # The sync scripts then use these credentials through Application Default Credentials.
