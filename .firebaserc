@@ -1,5 +1,12 @@
 {
   "projects": {
     "default": "francois-portfolio"
+  },
+  "targets": {
+    "francois-portfolio": {
+      "storage": {
+        "main": ["francois-portfolio.firebasestorage.app"]
+      }
+    }
   }
 }
