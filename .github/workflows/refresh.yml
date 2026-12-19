@@ -36,7 +36,7 @@ jobs:
           service_account: firebase-adminsdk-fbsvc@francois-portfolio.iam.gserviceaccount.com
 
       - name: Install script dependencies
-        run: npm install
+        run: npm ci
         working-directory: scripts
 
       - name: Sync GitHub projects
