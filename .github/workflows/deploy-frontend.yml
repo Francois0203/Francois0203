@@ -19,13 +19,13 @@ jobs:
       id-token: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Full history, so the next step can see which files this push changed.
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -89,7 +89,7 @@ jobs:
       # The rules guard every record, so they must pass their tests before anything goes live.
       # The emulators the tests run against need Java.
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
@@ -103,7 +103,7 @@ jobs:
       # Signs in without a stored key: Google trusts only this repo's main branch (Workload Identity Federation).
       # deploy-francois can only deploy this site, its rules and functions, not read data or change the project.
       - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/657779317711/locations/global/workloadIdentityPools/github/providers/github
           service_account: deploy-francois@francois-portfolio.iam.gserviceaccount.com
