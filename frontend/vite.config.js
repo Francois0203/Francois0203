@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { defineConfig, transformWithEsbuild } from 'vite'
+import { defineConfig, transformWithOxc } from 'vite'
 import react from '@vitejs/plugin-react'
 import {
   SITE_NAME, SHARE_IMAGE, SHARE_ALT, PAGE_META, NOT_FOUND_META, PERSON_SCHEMA, absoluteUrl,
@@ -150,7 +150,7 @@ export default defineConfig({
       enforce: 'pre',
       async transform(code, id) {
         if (!id.match(/src\/.*\.js$/)) return null
-        return transformWithEsbuild(code, id, { loader: 'jsx', jsx: 'automatic' })
+        return transformWithOxc(code, id, { lang: 'jsx', jsx: { runtime: 'automatic' } })
       },
     },
     react(),
@@ -168,8 +168,8 @@ export default defineConfig({
     port: 3000,
   },
   optimizeDeps: {
-    esbuildOptions: {
-      loader: { '.js': 'jsx' },
+    rolldownOptions: {
+      moduleTypes: { '.js': 'jsx' },
     },
   },
 })
