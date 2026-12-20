@@ -25,11 +25,13 @@ export async function screenshot(url, port = 9500 + Math.floor(Math.random() * 4
   const bin = chromePath();
   if (!bin) return null;
   const profile = mkdtempSync(path.join(tmpdir(), 'shot-'));
+  // The browser opens outside pages, so it starts without the GitHub token in its environment.
+  const { GH_PAT, ...env } = process.env;
   const chrome = spawn(bin, [
     '--headless=new', '--no-sandbox', '--hide-scrollbars', '--mute-audio',
     `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
     `--window-size=${WIDTH},${HEIGHT}`, 'about:blank',
-  ], { stdio: 'ignore' });
+  ], { stdio: 'ignore', env });
 
   let ws;
   try {

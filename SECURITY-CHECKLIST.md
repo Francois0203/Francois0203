@@ -8,8 +8,16 @@ When you fix one of these items in one repo, check the others too. Items a repo 
 - [ ] **Keyless deploys.** Sign in with Workload Identity Federation (`google-github-actions/auth` with `workload_identity_provider` and `service_account`). No JSON key in a `SERVICE_ACCOUNT` secret. The provider only trusts this repo's `main` branch.
 - [ ] **Scoped deploy account.** Each repo deploys with its own service account that has only the roles its deploy needs, not the default `firebase-adminsdk-fbsvc` account.
 - [ ] **`permissions:` on every job.** `contents: read`, plus `id-token: write` only on jobs that sign in to Google Cloud.
+- [ ] **Actions pinned to a full commit** (`uses: owner/action@<40-character sha> # v7`), not a tag that can be moved. The Firebase CLI is installed at a fixed version too.
+- [ ] **No secrets on pull requests.** Workflows that use secrets run only on `main`, a schedule or by hand, never on `pull_request` or `pull_request_target`. Values from the event reach scripts through `env:`, not `${{ }}` inside `run:`.
 - [ ] **`npm ci`, not `npm install`,** wherever a `package-lock.json` exists, so CI installs exactly what was tested.
 - [ ] **Rules tests run before the deploy,** so broken rules never go live.
+
+## Dependencies
+
+- [ ] **Dependabot on** (`.github/dependabot.yml`): weekly grouped pull requests for every package folder and for the workflow actions. Dependabot alerts are switched on in the repo settings.
+- [ ] **`npm audit` is clean** in every package folder.
+- [ ] **Tokens with an end date are tracked.** The sync log prints when its GitHub token expires and warns two weeks ahead.
 
 ## Cloud Functions
 
