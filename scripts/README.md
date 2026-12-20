@@ -1,7 +1,7 @@
 # Scripts
 
 Two sync scripts run by `.github/workflows/refresh.yml` (on every push to
-`main`, daily, or manually from the Actions tab). Both read from GitHub and
+`main`, weekly, or manually from the Actions tab). Both read from GitHub and
 write to Firestore; the site itself never calls the GitHub API.
 
 | Script | Reads | Writes | Drives |
@@ -19,7 +19,7 @@ back a Firestore handle.
 
 ### The rule
 
-**Nothing is hardcoded.** The script lists the org, so adding a repo to
+**Nothing is hardcoded.** The script lists the org (except `.github`, which only holds the org's profile page), so adding a repo to
 `FM-Web-Studio` puts it on the site and removing it takes it off. What a repo
 *does* have to say is **where it is deployed**, because no GitHub metadata knows
 a repo's Firebase Hosting url. It says that in its own tree, and three ways are

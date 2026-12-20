@@ -15,7 +15,7 @@ When you fix one of these items in one repo, check the others too. Items a repo 
 
 ## Dependencies
 
-- [ ] **Dependabot on** (`.github/dependabot.yml`): weekly grouped pull requests for every package folder and for the workflow actions. Dependabot alerts are switched on in the repo settings.
+- [ ] **Updates by hand, no automatic update PRs.** Packages and workflow actions are updated in one PR when needed. Dependabot alerts stay on in the repo settings, so known vulnerabilities still show up.
 - [ ] **`npm audit` is clean** in every package folder.
 - [ ] **Tokens with an end date are tracked.** The sync log prints when its GitHub token expires and warns two weeks ahead.
 

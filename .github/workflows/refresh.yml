@@ -4,9 +4,9 @@ name: Refresh project data
 on:
   push:
     branches: [main]
-  # Daily, so a change to a client site or a project shows up here within a day without a push to this repo.
+  # Weekly (Mondays), so a change to a client site or a project shows up here within a week without a push to this repo.
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '17 3 * * 1'
   workflow_dispatch:
 
 # A newer run replaces one still in progress.
@@ -23,7 +23,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      # Actions are pinned to a full commit, so a moved tag cannot swap in other code. Dependabot keeps them current.
+      # Actions are pinned to a full commit, so a moved tag cannot swap in other code. Bump them by hand now and then.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # The job never pushes, so git does not keep the token.
