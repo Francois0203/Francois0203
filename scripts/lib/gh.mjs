@@ -5,14 +5,39 @@ const GITHUB_HEADERS = {
   'User-Agent':           'portfolio-sync-script',
 };
 
-export async function ghGet(path) {
+const WARN_DAYS = 14;
+let expiryChecked = false;
+
+// Tokens expire and the sync then fails, so the run log warns two weeks ahead (GitHub sends the date with every answer).
+function checkExpiry(res) {
+  if (expiryChecked) return;
+  expiryChecked = true;
+  const raw = res.headers.get('github-authentication-token-expiration');
+  const days = Math.floor((Date.parse(raw ?? '') - Date.now()) / 86_400_000);
+  if (Number.isNaN(days)) return;
+  console.log(`GitHub token expires in ${days} day(s), on ${raw}.`);
+  if (days <= WARN_DAYS) {
+    console.log(`::warning title=GitHub token expires in ${days} day(s)::Make a new token and update the secret this step uses (GH_PAT or STUDIO_PAT). See scripts/README.md.`);
+  }
+}
+
+async function ghFetch(path) {
   const res = await fetch(`https://api.github.com${path}`, { headers: GITHUB_HEADERS });
+  checkExpiry(res);
+  if (res.status === 401) {
+    throw new Error(`GitHub 401 for ${path}: the token has expired or was revoked. Make a new one and update the secret (see scripts/README.md).`);
+  }
+  return res;
+}
+
+export async function ghGet(path) {
+  const res = await ghFetch(path);
   if (!res.ok) throw new Error(`GitHub ${res.status} for ${path}`);
   return res.json();
 }
 
 export async function ghGetOptional(path) {
-  const res = await fetch(`https://api.github.com${path}`, { headers: GITHUB_HEADERS });
+  const res = await ghFetch(path);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`GitHub ${res.status} for ${path}`);
   return res.json();

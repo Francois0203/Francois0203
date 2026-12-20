@@ -1,7 +1,7 @@
 # Scripts
 
 Two sync scripts run by `.github/workflows/refresh.yml` (on every push to
-`main`, monthly, or manually from the Actions tab). Both read from GitHub and
+`main`, daily, or manually from the Actions tab). Both read from GitHub and
 write to Firestore; the site itself never calls the GitHub API.
 
 | Script | Reads | Writes | Drives |
@@ -98,7 +98,9 @@ For `STUDIO_PAT`: resource owner `FM-Web-Studio`, repository access **All
 repositories** (selecting individual repos means every new client repo needs a
 token edit, which defeats the discovery design), permissions Contents: read and
 Metadata: read. Fine-grained tokens expire - when it lapses the sync step fails
-in Actions and the site keeps serving the last synced data.
+in Actions and the site keeps serving the last synced data. Each run prints the
+token's end date in its log and raises a warning on the run page from two weeks
+before, so it can be renewed in time.
 
 A single **classic** token with `repo` + `read:org` covers both owners, in which
 case `GH_PAT` alone is enough and `STUDIO_PAT` can be left unset.
