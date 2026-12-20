@@ -1,6 +1,8 @@
 import {
-  SiGithub, SiLinkedin, SiGitlab, SiOrcid, SiHackerrank, SiCodewars, SiLeetcode, SiKaggle, SiStackoverflow, SiCredly, SiGooglescholar, SiMedium, SiDevdotto, SiNpm, SiDocker, SiInstagram, SiX, SiYoutube,
+  SiGithub, SiGitlab, SiOrcid, SiHackerrank, SiCodewars, SiLeetcode, SiKaggle, SiStackoverflow, SiCredly, SiGooglescholar, SiMedium, SiDevdotto, SiNpm, SiDocker, SiInstagram, SiX, SiYoutube,
 } from 'react-icons/si';
+// The brand set no longer carries LinkedIn, so its mark comes from this one.
+import { FaLinkedin } from 'react-icons/fa6';
 
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' };
 export const Globe = (props) => <svg viewBox="0 0 24 24" {...stroke} {...props}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z" /></svg>;
@@ -10,7 +12,7 @@ export const Mail = (props) => <svg viewBox="0 0 24 24" {...stroke} {...props}><
 // Only the platforms a developer profile is likely to link; any other link shows the globe. The hosts let a link with an unknown key still find its mark.
 export const MARKS = {
   github: [SiGithub, 'github.com'],
-  linkedin: [SiLinkedin, 'linkedin.com'],
+  linkedin: [FaLinkedin, 'linkedin.com'],
   gitlab: [SiGitlab, 'gitlab.com'],
   orcid: [SiOrcid, 'orcid.org'],
   hackerrank: [SiHackerrank, 'hackerrank.com'],

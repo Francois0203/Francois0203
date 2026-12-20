@@ -1,5 +1,5 @@
 import { ghPaginate, ghReadJson } from './lib/gh.mjs';
-import { initFirestore, closeFirestore, projectId, admin } from './lib/firebase.mjs';
+import { initFirestore, closeFirestore, projectId, Timestamp } from './lib/firebase.mjs';
 import { screenshot } from './lib/screenshot.mjs';
 
 const ORG         = process.env.STUDIO_ORG  || 'FM-Web-Studio';
@@ -156,7 +156,7 @@ async function buildDoc(r, previous) {
       source,
       manifestError,
       pushedAt:    str(r.pushed_at),
-      lastSynced:  admin.firestore.Timestamp.now(),
+      lastSynced:  Timestamp.now(),
     },
   };
 }

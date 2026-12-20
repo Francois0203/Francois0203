@@ -76,11 +76,11 @@ The browser never calls the GitHub API. A workflow copies my repositories into F
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/delivery-dark.svg">
-    <img alt="Diagram of the delivery pipeline. A push to main starts two workflows. deploy-frontend.yml checks that the App Check key is set, runs the Vite build (which fails if an inline script no longer matches its CSP hash), runs 17 rules tests on the local emulators, deploys Cloud Functions only if functions/ changed, then deploys Hosting, the Firestore rules and the Storage rules. A failed check stops the run and deploys nothing. refresh.yml syncs repositories into Firestore, and also runs once a month and on demand." src="./.github/assets/delivery-light.svg" width="840">
+    <img alt="Diagram of the delivery pipeline. A push to main starts two workflows. deploy-frontend.yml checks that the App Check key is set, runs the Vite build (which fails if an inline script no longer matches its CSP hash), runs 17 rules tests on the local emulators, deploys Cloud Functions only if functions/ changed, then deploys Hosting, the Firestore rules and the Storage rules. A failed check stops the run and deploys nothing. refresh.yml syncs repositories into Firestore, and also runs once a day and on demand." src="./.github/assets/delivery-light.svg" width="840">
   </picture>
 </p>
 
-Two workflows live in [`.github/workflows`](./.github/workflows). `deploy-frontend.yml` ships every push to `main` with a deploy service account. `refresh.yml` syncs the project list on every push, once a month, and on demand.
+Two workflows live in [`.github/workflows`](./.github/workflows). `deploy-frontend.yml` ships every push to `main` with a deploy service account. `refresh.yml` syncs the project list on every push, once a day, and on demand. `ci.yml` lints, builds and runs the rules tests on every pull request, with no secrets.
 
 ### Security
 

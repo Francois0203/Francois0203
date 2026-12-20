@@ -1,5 +1,5 @@
 import { ghGet, ghReadme } from './lib/gh.mjs';
-import { initFirestore, closeFirestore, admin } from './lib/firebase.mjs';
+import { initFirestore, closeFirestore, Timestamp } from './lib/firebase.mjs';
 
 async function fetchRepoData(owner, repo) {
   const [repoResult, readmeResult] = await Promise.allSettled([
@@ -27,7 +27,7 @@ async function fetchRepoData(owner, repo) {
     topics:      r.topics ?? [],
     isPrivate:   r.private,
     readme,
-    lastSynced:  admin.firestore.Timestamp.now(),
+    lastSynced:  Timestamp.now(),
   };
 }
 

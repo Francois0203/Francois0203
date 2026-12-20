@@ -1,10 +1,9 @@
-import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { initializeApp, applicationDefault, getApps, deleteApp } from 'firebase-admin/app';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 
-const require = createRequire(import.meta.url);
-const admin   = require('firebase-admin');
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -29,13 +28,13 @@ export async function initFirestore() {
     throw new Error('No project id. Set FIREBASE_PROJECT (no .firebaserc default could be read).');
   }
 
-  admin.initializeApp({
-    credential: admin.credential.applicationDefault(),
+  const app = initializeApp({
+    credential: applicationDefault(),
     projectId:  project,
   });
 
   try {
-    await admin.app().options.credential.getAccessToken();
+    await app.options.credential.getAccessToken();
   } catch (err) {
     throw new Error(
       `No usable Google credentials (${err.message}).\n` +
@@ -44,15 +43,15 @@ export async function initFirestore() {
   }
 
   console.log(`Auth: application-default credentials, project ${project}`);
-  return admin.firestore();
+  return getFirestore(app);
 }
 
 export async function closeFirestore() {
   try {
-    await Promise.all(admin.apps.filter(Boolean).map(a => a.delete()));
+    await Promise.all(getApps().map(deleteApp));
   } catch {
     // Nothing useful to do if teardown itself fails.
   }
 }
 
-export { admin };
+export { Timestamp };

@@ -1,0 +1,54 @@
+# Checks every pull request before it can reach main, where a merge deploys straight away.
+name: Check pull request
+
+on:
+  pull_request:
+
+# A newer push to the same pull request replaces the run still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Read only and no secrets, so a pull request from a fork or from Dependabot cannot touch the project.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+
+      - name: Lint and build the site
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Check the functions load
+        working-directory: functions
+        run: |
+          npm ci
+          node -e "require('./index.js')"
+        env:
+          GCLOUD_PROJECT: demo-portfolio-rules
+
+      # The emulators the rules tests run against need Java.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Test the database and storage rules
+        run: |
+          npm install -g firebase-tools@16.0.1
+          cd tests/rules
+          npm ci
+          npm test
