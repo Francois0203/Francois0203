@@ -23,7 +23,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      # Actions are pinned to a full commit, so a moved tag cannot swap in other code. Dependabot keeps them current.
+      # Actions are pinned to a full commit, so a moved tag cannot swap in other code. Bump them by hand now and then.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # The job never pushes, so git does not keep the token.

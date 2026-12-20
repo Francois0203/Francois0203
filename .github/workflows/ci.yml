@@ -13,7 +13,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Read only and no secrets, so a pull request from a fork or from Dependabot cannot touch the project.
+    # Read only and no secrets, so a pull request from a fork cannot touch the project.
     permissions:
       contents: read
     steps:
