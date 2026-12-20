@@ -172,7 +172,8 @@ async function main() {
   console.log(`Discovering repos in ${ORG} ...`);
 
   const repos = (await ghPaginate(`/orgs/${ORG}/repos?type=all&sort=pushed`))
-    .filter(r => !r.archived && !r.disabled);
+    // .github only holds the org's profile page, so it is not a client site.
+    .filter(r => !r.archived && !r.disabled && r.name !== '.github');
 
   if (repos.length === 0) {
     throw new Error(
